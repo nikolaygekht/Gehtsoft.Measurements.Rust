@@ -1,0 +1,38 @@
+# gehtsoft-measurements (Rust)
+
+Rust port of the C# `Gehtsoft.Measurements` library (`../../Gehtsoft.Measurements`, baseline
+**1.1.18 @ `bc3ce7c`**): strongly-typed physical measurements that **keep the unit they were
+created in** (`100yd` stays yards), convert between units with exactly the same floating-point
+operations as the C# library, and parse/format the `"<value><unit>"` text form (`"100yd"`,
+`"2600ft/s"`, `"1e3m"`).
+
+Consumer: `../BallisticCalculator` (path dependency during development).
+License: LGPL-2.1-or-later. Repo is private for now.
+Environment, build commands and shared conventions: `../CLAUDE.md`.
+
+Status: **planning** — see `CLAUDE/PLAN0.md`. No code yet.
+
+## Why not an existing crate
+
+There is no units library in Rust's std. `uom` and `measurements` normalize to base/SI units
+internally, so the original unit is lost and the conversion arithmetic differs from C#;
+`dimensioned` is a type-level design that is hard to extend; `Qty` (0.2, generated from .NET
+UnitsNet definitions) was not examined in detail. None was found to parse `"100yd"`. The calculator's results and the C# file
+formats depend on all three properties, hence a dedicated port.
+
+## Key facts to preserve (from the C# source)
+
+- A unit's conversion is **one or two arithmetic steps to the base unit**
+  (`[Conversion(op1, f1, op2, f2)]`); from-base applies the inverse ops in reverse order
+  (`CodeGenerator.cs` `ToBaseExpression`/`FromBaseExpression`). `Convert(v, from, to)` returns `v`
+  unchanged when `from == to`, else `FromBase(ToBase(v, from), to)`.
+- Constants are copied **verbatim**, including the C# π approximation `3.14159265358979` and
+  `6.28318530717958` in `AngularUnit` (not `std::f64::consts::PI`).
+- Equality/ordering are **tolerance-based**: compare in the base unit, equal when
+  `|v1 − v2| ≤ 1e-12 · max(|v1|, |v2|)`; hash quantizes to 10 significant digits.
+- Parse: the **longest unit name that ends the text wins**, retrying shorter names if the
+  remainder is not a number (keeps `mrad` vs `rad`, `in/100yd` unambiguous); number grammar =
+  .NET `NumberStyles.Float | AllowThousands`, invariant culture only.
+- Format: `"NF"` = all digits (.NET shortest round-trip), `"ND"` = `"N<default accuracy>"`,
+  `"N<k>"` = fixed decimals **with `,` group separators** (.NET `N` format). Text = value + unit
+  name, no space.
