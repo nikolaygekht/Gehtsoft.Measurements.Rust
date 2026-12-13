@@ -21,6 +21,8 @@ Status: **phases 1–3 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/fo
 - `src/number.rs` — `f64` read/write in the .NET invariant grammar and layouts; public as
   `dotnet::{parse_float, to_string, to_fixed}` (`src/dotnet.rs`) for the calculator.
 - `src/text.rs` — `Measurement::parse`/`FromStr`, `Format`, `format`, `Display`.
+- `src/math.rs` — the part of C# `MeasurementMath` the calculator uses (angle trigonometry,
+  `abs`, `kinetic_energy`); the rest comes with phase 4.
 - `src/typescript.rs` — TypeScript declarations of the measurement strings (used by the
   calculator wasm crate).
 - `src/units/*.rs` — one file per C# unit enum (`DistanceUnit.cs` → `distance.rs`); the

@@ -23,6 +23,7 @@
 mod conversion;
 pub mod dotnet;
 mod error;
+pub mod math;
 mod measurement;
 mod number;
 mod text;

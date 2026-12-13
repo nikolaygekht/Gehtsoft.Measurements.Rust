@@ -166,7 +166,9 @@ not dropped — see phase 6.)
      (C# has no counterpart).
    - ⏸ `OleDate`: **deferred until the calculator is done** (user, 2026-12-13) — see
      "Points in time"; it moves to phase 6 together with the `E`/`G` formats.
-4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests.
+4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests. (Already
+   done for the calculator, 2026-12-13, `src/math.rs`: angle `sin`/`cos`/`tan`, `atan`/`asin`/`acos`,
+   `abs`, `kinetic_energy`.)
 5. ~~TypeScript `.d.ts` generator~~ (done early, see Design); rustdoc; README; clippy/fmt clean.
 6. **Deferred until the calculator is done** (user, 2026-12-13): the remaining .NET numeric
    format strings — at least `E<k>` (exponent, `1.235E+003`: three-digit exponent) and
