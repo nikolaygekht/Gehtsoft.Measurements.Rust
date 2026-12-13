@@ -13,7 +13,7 @@ Claude's proposal, not yet reviewed in detail — raise deviations rather than t
 | Number type | `f64` only — `DecimalMeasurement<T>` is **not** ported |
 | Cross-dimension operators (`Distance / Time → Velocity`) | **Not** added; the plain `MeasurementMath` functions (`kinetic_energy`, `velocity`, …) are ported as functions |
 | Culture | Invariant only (no `CultureInfo`/`IFormatProvider` equivalents) |
-| Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = second. Points in time: `OleDate(f64)` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), see "Points in time" below |
+| Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = **millisecond** (changed from second by the user 2026-12-13). Points in time: `OleDate(f64)` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), see "Points in time" below |
 | Toolchain | Pinned in `rust-toolchain.toml` to **1.100.1** (2026-12-13); GitHub Actions CI deferred |
 | JS / TypeScript | Measurements cross the JS boundary **as strings** (`"100yd"`); TS gets template-literal types generated from the unit tables, e.g. ``type DistanceString = `${number}${"m" \| "yd" \| …}` `` |
 | Unit declaration (2026-12-13) | `define_units!` is a plain `macro_rules!` macro, no proc-macro crate |
@@ -80,9 +80,15 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
   align honoured. Precisions above what `format!` allows (65 535) are padded with zeros by
   hand (an `f64` has at most 1074 exact decimals), so no format string can panic. `Full` = Rust shortest round-trip digits laid out like .NET 8 `double.ToString()`
   (exponent form `d.dE+XX` when the decimal exponent is < −4 or ≥ 17 — 17, not 15, measured on
-  real .NET); `N`/`F` = Rust exact fixed-point (ties to even, as .NET Core 3.0+) plus `,`
-  groups; ±∞/NaN as `Infinity`/`-Infinity`/`NaN`. Other .NET format strings (`E`, `G`,
-  custom) are not supported (`Error::InvalidFormat`); the calculator only uses `NF` for files.
+  real .NET); `N`/`F` = Rust exact fixed-point plus `,`. **Rounding is as in C# (user,
+  2026-12-13)**: the exact stored binary value is rounded (`1.2345` is `1.23449999…` → `N3` =
+  `1.234`), exact ties go to even (`1.25` → `1.2`, `2.5` → `2`, `3.5` → `4`) — .NET Core
+  3.0+/.NET 8 behaviour (.NET Framework and Excel round a 15-digit approximation instead and
+  give `1.235`). The boundaries are pinned by `rounds_at_the_boundaries_exactly_as_dotnet`
+  (`src/number.rs`, expected strings taken from .NET 8) and checked in bulk by
+  `tools/csharp-compat` (exact and near ties for `N0`…`N3`). ±∞/NaN as
+  `Infinity`/`-Infinity`/`NaN`. Other .NET format strings (`E`, `G`, custom) are deferred to
+  phase 6 (`Error::InvalidFormat` until then); the calculator only uses `NF` for files.
   Verified 2026-12-13 against the real C# library (`tools/csharp-compat/`, rerun it in phase
   3 for the new kinds): for 37 units ×
   2002 values (random bit patterns, specials, midpoints) Rust's `NF`/`ND`/`N3`/`F3` output was
@@ -136,19 +142,34 @@ not dropped — see phase 6.)
    other ops — SubtractFromFactor, DivideFactor, Negate, Tan, Custom — are covered by porting the
    C# test-only `TestUnit` as an integration test, which also proves the macro works from
    outside the crate). Tests.
-2. ✅ (2026-12-13, uncommitted) **Parse and format** (.NET-grammar number reader,
+2. ✅ (2026-12-13) **Parse and format** (.NET-grammar number reader,
    `NF`/`ND`/`N<k>`/`F<k>` formatting) + text round-trip tests; ported `ParseSyntaxTest`,
    `SpanParseTest`, `FormatTest`, text parts of `CoreClassesTest`/`TemperatureTest`/
    `UnitNamesTest`/`ReadmeSampleTest` (minus culture-specific and gas-consumption cases, the
    latter come with phase 3). (The former phase 2, the C# golden generator, was dropped 2026-12-13.)
 3. **All 17 unit enums** + `TimeUnit` + `OleDate`; table comparison and conversion round
    trips for every kind.
+   - ✅ (2026-12-13, uncommitted) the 14 remaining C# enums (155 units in all 17 kinds; the 5
+     `[Obsolete]` members not ported). Tables **generated** from the C# sources by a one-off
+     script (not kept), C# doc slips fixed by hand (`AreaUnit` "units of volume", `Pound`
+     "points", `SquareMinute` "square degree", …); C# names kept, `BTU` and `kWh` with an
+     `allow`. Checks: `compare-unit-tables.js` 17/17, ported per-kind C# tests
+     (`tests/kinds.rs`), conversion and text round trips for every kind (`for_every_kind!` in
+     `tests/common`), `tools/csharp-compat` 930 155 lines × 7 formats, rounding boundaries included — Rust output character-identical
+     to C#, both sides read each other's strings exactly.
+   - ✅ (2026-12-13, uncommitted) `TimeUnit` (not in C#): base **millisecond** (user's
+     decision; the C# calculator stores durations as `TimeSpan.TotalMilliseconds`), units
+     `ns`, `µs`/`us`, `ms`, `s`, `min`, `h`, `d`; alias `Time`. Not in `tools/csharp-compat`
+     (C# has no counterpart).
+   - ⏸ `OleDate`: **deferred until the calculator is done** (user, 2026-12-13) — see
+     "Points in time"; it moves to phase 6 together with the `E`/`G` formats.
 4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests.
 5. **TypeScript `.d.ts` generator**; rustdoc; README; clippy/fmt clean.
 6. **Deferred until the calculator is done** (user, 2026-12-13): the remaining .NET numeric
    format strings — at least `E<k>` (exponent, `1.235E+003`: three-digit exponent) and
    `G<k>`/`G` (general), possibly `R` and custom patterns (`0.00`, `#,##0`) — as `Format`
    variants with `FromStr`, verified with `tools/csharp-compat` (add them to `gen`).
+   Also `OleDate` (points in time, see below).
 
 Phase 1–3 are what `BallisticCalculator` needs to start; 4–5 can overlap with its early phases;
 6 comes after the calculator.
@@ -171,4 +192,4 @@ comparing it with the astronomical Julian Date, which starts days at noon from 4
   text form ISO 8601 (`2000-01-01T12:00:00`).
 - Helper conversion to/from astronomical Julian Date (`JD = OLE + 2415018.5`, valid for
   dates after 1899-12-30) — cheap and handy for astronomy formulas.
-- Not needed by the calculator; can be implemented in phase 3 or later.
+- Not needed by the calculator; deferred to phase 6, after the calculator (user, 2026-12-13).

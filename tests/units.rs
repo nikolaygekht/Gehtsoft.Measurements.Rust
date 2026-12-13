@@ -116,9 +116,7 @@ fn every_name_finds_its_unit<U: Unit>() {
 
 #[test]
 fn unit_names() {
-    every_name_finds_its_unit::<DistanceUnit>();
-    every_name_finds_its_unit::<AngularUnit>();
-    every_name_finds_its_unit::<TemperatureUnit>();
+    common::for_every_kind!(every_name_finds_its_unit());
 }
 
 // Every value, converted from every unit to every other unit and back, comes back equal to
@@ -147,14 +145,41 @@ fn conversions_round_trip<U: Unit>(base_values: &[f64]) {
 
 #[test]
 fn conversions_round_trip_for_every_unit_pair() {
-    conversions_round_trip::<DistanceUnit>(&[1e-6, 0.03, 1.0, 39.37, 1234.5, 6.3e7, -250.0]);
+    // every kind with the general value set, except angles (the `tan` units are invertible only
+    // inside ±90°) and temperatures (scales with an offset: a base value near zero is not near
+    // zero in the other scales, so the relative test needs base values away from zero)
+    fn general<U: Unit>() {
+        use std::any::TypeId;
+        let own_values = [TypeId::of::<AngularUnit>(), TypeId::of::<TemperatureUnit>()];
+        if !own_values.contains(&TypeId::of::<U>()) {
+            conversions_round_trip::<U>(&[1e-6, 0.03, 1.0, 39.37, 1234.5, 6.3e7, -250.0]);
+        }
+    }
+    common::for_every_kind!(general());
     conversions_round_trip::<AngularUnit>(&[1e-6, 0.001, 0.25, 1.0, 1.5, -0.7]);
     conversions_round_trip::<TemperatureUnit>(&[-400.0, -40.0, 0.5, 59.0, 98.6, 212.0, 5000.0]);
 }
 
+// C# member counts minus the `[Obsolete]` members, which are not ported.
 #[test]
 fn unit_counts_match_csharp() {
-    assert_eq!(DistanceUnit::units().len(), 19);
+    use gehtsoft_measurements::*;
+    assert_eq!(AccelerationUnit::units().len(), 5);
     assert_eq!(AngularUnit::units().len(), 12);
+    assert_eq!(AreaUnit::units().len(), 11);
+    assert_eq!(DensityUnit::units().len(), 9 - 1);
+    assert_eq!(DistanceUnit::units().len(), 19);
+    assert_eq!(EnergyUnit::units().len(), 10);
+    assert_eq!(ForceUnit::units().len(), 5);
+    assert_eq!(GasConsumptionUnit::units().len(), 5);
+    assert_eq!(PowerUnit::units().len(), 9 - 2);
+    assert_eq!(PressureUnit::units().len(), 16 - 1);
+    assert_eq!(RotationalSpeedUnit::units().len(), 3);
+    assert_eq!(SolidAngularUnit::units().len(), 3);
     assert_eq!(TemperatureUnit::units().len(), 6);
+    assert_eq!(TimeUnit::units().len(), 7); // not in C#
+    assert_eq!(TorqueUnit::units().len(), 4);
+    assert_eq!(VelocityUnit::units().len(), 8);
+    assert_eq!(VolumeUnit::units().len(), 19);
+    assert_eq!(WeightUnit::units().len(), 16 - 1);
 }

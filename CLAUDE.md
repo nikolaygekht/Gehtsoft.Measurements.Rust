@@ -10,8 +10,8 @@ Consumer: `../BallisticCalculator` (path dependency during development).
 License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 1–2 done** (core, Distance/Angular/Temperature, parse/format) — see
-`CLAUDE/PLAN0.md`.
+Status: **phases 1–3 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/format;
+`OleDate` deferred) — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 
@@ -20,11 +20,15 @@ Status: **phases 1–2 done** (core, Distance/Angular/Temperature, parse/format)
 - `src/measurement.rs` — `Measurement<U>`: conversion, operators, tolerance comparison.
 - `src/number.rs` — `f64` read/write in the .NET invariant grammar and layouts.
 - `src/text.rs` — `Measurement::parse`/`FromStr`, `Format`, `format`, `Display`.
-- `src/units/*.rs` — one file per C# unit enum (`DistanceUnit.cs` → `distance.rs`).
+- `src/units/*.rs` — one file per C# unit enum (`DistanceUnit.cs` → `distance.rs`); the
+  tables were generated from the C# sources and are checked by the tool below.
 - `tests/` — ported C# xUnit tests; `tests/core.rs` re-declares the C# `TestUnit` with the
-  public macro (covers every conversion op and macro use from outside the crate).
+  public macro (covers every conversion op and macro use from outside the crate);
+  `tests/common` has `for_every_kind!`, which runs a generic check for all 17 kinds.
 - `tools/compare-unit-tables.js` — compares a C# unit enum with its Rust table (names by code
   point, accuracy, ops, factors). Run it for every new or changed unit file.
+- `tools/csharp-compat/` — two-way text compatibility check against the real C# library
+  (needs .NET on Windows); see its README.
 
 ## Why not an existing crate
 

@@ -321,6 +321,38 @@ mod tests {
         assert_eq!(fixed(f64::INFINITY, 2, true), "Infinity");
     }
 
+    /// Rounding boundaries; the expected strings are the output of .NET 8
+    /// `double.ToString("N<k>", CultureInfo.InvariantCulture)` (2026-12-13). `tools/csharp-compat`
+    /// checks the same kind of values in bulk.
+    #[test]
+    fn rounds_at_the_boundaries_exactly_as_dotnet() {
+        let cases = [
+            // not exactly representable: the stored value decides (1.2345 is 1.23449999…)
+            (1.2345, 3, "1.234"),
+            (1.23456, 3, "1.235"),
+            (1.2346, 3, "1.235"),
+            (2.675, 2, "2.67"),
+            // exact ties round to even
+            (1.25, 1, "1.2"),
+            (0.125, 2, "0.12"),
+            (2.5, 0, "2"),
+            (3.5, 0, "4"),
+            (-2.5, 0, "-2"),
+            (0.5, 0, "0"),
+            (1.5, 0, "2"),
+            (0.0625, 3, "0.062"),
+            (0.375, 2, "0.38"),
+            (1234.5, 0, "1,234"),
+        ];
+        for (value, decimals, expected) in cases {
+            assert_eq!(
+                fixed(value, decimals, true),
+                expected,
+                "{value} N{decimals}"
+            );
+        }
+    }
+
     #[test]
     fn a_precision_beyond_the_std_formatter_limit_does_not_panic() {
         for decimals in [1074, 1075, 65_535, 65_536, 200_000] {

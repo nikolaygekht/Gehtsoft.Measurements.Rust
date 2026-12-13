@@ -3,9 +3,7 @@
 //! Reads the C# strings (`<dir>/cs-out.tsv`), compares them with the Rust ones, parses them
 //! with Rust, and writes the Rust `NF` strings (`<dir>/rs-out.tsv`) for C# to parse. Exits
 //! with 1 on any difference.
-use gehtsoft_measurements::{
-    AngularUnit, DistanceUnit, Format, Measurement, TemperatureUnit, Unit,
-};
+use gehtsoft_measurements::*;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
@@ -29,6 +27,9 @@ fn check<U: Unit>(f: &[&str], stats: &mut Stats, out: &mut String) {
     for (i, (name, format)) in [
         ("NF", Format::Full),
         ("ND", Format::DefaultAccuracy),
+        ("N0", Format::Number(0)),
+        ("N1", Format::Number(1)),
+        ("N2", Format::Number(2)),
         ("N3", Format::Number(3)),
         ("F3", Format::Fixed(3)),
     ]
@@ -72,12 +73,34 @@ fn main() {
     let mut out = String::new();
     for line in text.lines() {
         let f: Vec<&str> = line.split('\t').collect();
-        match f[0] {
-            "distance" => check::<DistanceUnit>(&f, &mut stats, &mut out),
-            "angular" => check::<AngularUnit>(&f, &mut stats, &mut out),
-            "temperature" => check::<TemperatureUnit>(&f, &mut stats, &mut out),
-            _ => panic!("{line}"),
+        // the kind is the C# enum name, which is also the Rust one
+        macro_rules! dispatch {
+            ($($kind:ident),+) => {
+                match f[0] {
+                    $(stringify!($kind) => check::<$kind>(&f, &mut stats, &mut out),)+
+                    _ => panic!("unknown kind: {line}"),
+                }
+            };
         }
+        dispatch!(
+            AccelerationUnit,
+            AngularUnit,
+            AreaUnit,
+            DensityUnit,
+            DistanceUnit,
+            EnergyUnit,
+            ForceUnit,
+            GasConsumptionUnit,
+            PowerUnit,
+            PressureUnit,
+            RotationalSpeedUnit,
+            SolidAngularUnit,
+            TemperatureUnit,
+            TorqueUnit,
+            VelocityUnit,
+            VolumeUnit,
+            WeightUnit
+        );
     }
     std::fs::write(format!("{dir}/rs-out.tsv"), out).unwrap();
     println!("lines: {}", stats.lines);

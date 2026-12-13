@@ -306,9 +306,7 @@ fn every_name_parses_and_the_primary_name_is_formatted<U: Unit>() {
 #[test]
 fn unit_names_parse_and_format() {
     every_name_parses_and_the_primary_name_is_formatted::<TestUnit>();
-    every_name_parses_and_the_primary_name_is_formatted::<DistanceUnit>();
-    every_name_parses_and_the_primary_name_is_formatted::<AngularUnit>();
-    every_name_parses_and_the_primary_name_is_formatted::<TemperatureUnit>();
+    common::for_every_kind!(every_name_parses_and_the_primary_name_is_formatted());
 }
 
 // --- the serialization round trip: the text form reads back as exactly the same value ---
@@ -392,7 +390,5 @@ fn text_round_trips<U: Unit>() {
 #[test]
 fn text_round_trips_for_every_unit() {
     text_round_trips::<TestUnit>();
-    text_round_trips::<DistanceUnit>();
-    text_round_trips::<AngularUnit>();
-    text_round_trips::<TemperatureUnit>();
+    common::for_every_kind!(text_round_trips());
 }

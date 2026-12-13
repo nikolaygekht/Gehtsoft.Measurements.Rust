@@ -17,26 +17,34 @@ const num = s => {
   if (!Number.isFinite(value)) throw new Error(`non-finite factor: ${s}`);
   return value;
 };
-// Limitation: an attribute between [Conversion] and the member name (e.g. [Obsolete]) is not
-// matched; such a unit shows up as a count mismatch, not as a silent pass.
 const cp = s => [...s].map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ');
 
 const STR = '"(?:[^"\\\\]|\\\\.)*"';
 
+// A C# member is a run of attributes (in any order, comments between them allowed) followed by
+// the member name. [Obsolete] members are not ported (PLAN0 "Not ported") and are skipped.
 function parseCs(text) {
   const units = [];
-  const re = new RegExp(
-    `\\[Unit\\((${STR})(?:\\s*,\\s*(${STR}))?\\s*,\\s*(\\d+)\\)\\]\\s*` +
-    `\\[Conversion\\(([^\\]]*)\\)\\]\\s*(?://[^\\n]*\\s*)*(\\w+)`, 'g');
-  for (const m of text.matchAll(re)) {
-    const args = m[4].split(',').map(s => s.trim());
+  const member = /((?:\[[^\]]*\]\s*(?:\/\/[^\n]*\s*)*)+)([A-Za-z_]\w*)\s*(?:=\s*\d+\s*)?[,}\r\n]/g;
+  const unitRe = new RegExp(`\\[Unit\\((${STR})(?:\\s*,\\s*(${STR}))?\\s*,\\s*(\\d+)\\)\\]`);
+  for (const m of text.matchAll(member)) {
+    const attributes = m[1];
+    const u = attributes.match(unitRe);
+    const c = attributes.match(/\[Conversion\(([^\]]*)\)\]/);
+    if (!u && !c) continue;
+    if (!u || !c) throw new Error(`member ${m[2]}: [Unit] or [Conversion] not understood`);
+    if (/\[Obsolete\b/.test(attributes)) {
+      console.log(`  (skipped [Obsolete] ${m[2]})`);
+      continue;
+    }
+    const args = c[1].split(',').map(s => s.trim());
     const ops = [];
     for (let i = 0; i < args.length; i++) {
       const op = args[i].replace('ConversionOperation.', '');
       if (['Base', 'Negate', 'Tan', 'Atan'].includes(op)) { ops.push([op]); if (args[i + 1] !== undefined && !args[i + 1].startsWith('Conversion')) i++; }
       else { ops.push([op, num(args[i + 1])]); i++; }
     }
-    units.push({ id: m[5], name: lit(m[1]), alt: m[2] ? lit(m[2]) : null, acc: +m[3], ops });
+    units.push({ id: m[2], name: lit(u[1]), alt: u[2] ? lit(u[2]) : null, acc: +u[3], ops });
   }
   return units;
 }

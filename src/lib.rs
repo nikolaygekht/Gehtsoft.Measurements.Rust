@@ -33,7 +33,13 @@ pub use error::Error;
 pub use measurement::Measurement;
 pub use text::Format;
 pub use unit::{Unit, UnitInfo};
-pub use units::{Angle, AngularUnit, Distance, DistanceUnit, Temperature, TemperatureUnit};
+pub use units::{
+    Acceleration, AccelerationUnit, Angle, AngularUnit, Area, AreaUnit, Density, DensityUnit,
+    Distance, DistanceUnit, Energy, EnergyUnit, Force, ForceUnit, GasConsumption,
+    GasConsumptionUnit, Power, PowerUnit, Pressure, PressureUnit, RotationalSpeed,
+    RotationalSpeedUnit, SolidAngle, SolidAngularUnit, Temperature, TemperatureUnit, Time,
+    TimeUnit, Torque, TorqueUnit, Velocity, VelocityUnit, Volume, VolumeUnit, Weight, WeightUnit,
+};
 
 #[doc(hidden)]
 pub use unit::private as __private;
