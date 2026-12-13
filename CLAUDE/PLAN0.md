@@ -104,9 +104,12 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
   `force`, `density`, `weight`) — durations as `Measurement<TimeUnit>` instead of `TimeSpan`.
 - **Aggregation** (`MeasurementEnumerableExtensions`): `sum`/`average` over iterators (result in
   the first element's unit), via an extension trait.
-- **TypeScript support** (feature `typescript`): a function that emits `.d.ts` text with one
-  template-literal type per unit kind, generated from the unit tables, so the calculator's wasm
-  package can ship it.
+- **TypeScript support** — ✅ done early (2026-12-13, for the calculator's phase 0b; uncommitted):
+  module `typescript` (`src/typescript.rs`), **no** cargo feature (plain string building, no
+  dependencies). `declarations::<U>("Distance")` emits `DistanceUnitName` (union of every
+  primary and alternative name) and ``DistanceString = `${number}${DistanceUnitName}` ``;
+  `all_declarations()` covers all 18 kinds. Used by the calculator wasm crate's `build.rs`;
+  `tsc` there confirms wrong units are rejected.
 - `#![no_std]`-friendliness is **not** a goal; wasm32-unknown-unknown with std is enough, but
   `cargo check --target wasm32-unknown-unknown` runs from phase 1 on, so a dependency that does not
   build for wasm is caught immediately.
@@ -164,7 +167,7 @@ not dropped — see phase 6.)
    - ⏸ `OleDate`: **deferred until the calculator is done** (user, 2026-12-13) — see
      "Points in time"; it moves to phase 6 together with the `E`/`G` formats.
 4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests.
-5. **TypeScript `.d.ts` generator**; rustdoc; README; clippy/fmt clean.
+5. ~~TypeScript `.d.ts` generator~~ (done early, see Design); rustdoc; README; clippy/fmt clean.
 6. **Deferred until the calculator is done** (user, 2026-12-13): the remaining .NET numeric
    format strings — at least `E<k>` (exponent, `1.235E+003`: three-digit exponent) and
    `G<k>`/`G` (general), possibly `R` and custom patterns (`0.00`, `#,##0`) — as `Format`

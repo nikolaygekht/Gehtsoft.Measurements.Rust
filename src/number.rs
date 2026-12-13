@@ -22,10 +22,15 @@ fn is_white(c: u8) -> bool {
 /// an optional exponent (`e`/`E`, optional sign, digits). Also the symbols `Infinity`,
 /// `-Infinity`, `+Infinity`, `NaN`, `+NaN`, `-NaN` (case-insensitive).
 pub(crate) fn parse(text: &str) -> Option<f64> {
-    parse_digits(text).or_else(|| parse_symbol(text))
+    parse_with(text, true)
 }
 
-fn parse_digits(text: &str) -> Option<f64> {
+/// [`parse`] with or without `NumberStyles.AllowThousands` (`,` group separators).
+pub(crate) fn parse_with(text: &str, allow_thousands: bool) -> Option<f64> {
+    parse_digits(text, allow_thousands).or_else(|| parse_symbol(text))
+}
+
+fn parse_digits(text: &str, allow_thousands: bool) -> Option<f64> {
     let b = text.as_bytes();
     let mut i = 0;
     while i < b.len() && is_white(b[i]) {
@@ -54,7 +59,7 @@ fn parse_digits(text: &str) -> Option<f64> {
                 number.push('.');
             }
             // a group separator is skipped, but only after a digit and before the point
-            Some(b',') if digits && !decimal => {}
+            Some(b',') if allow_thousands && digits && !decimal => {}
             _ => break,
         }
         i += 1;
@@ -265,6 +270,8 @@ mod tests {
         for (text, expected) in ok {
             assert_eq!(parse(text), Some(expected), "{text:?}");
         }
+        assert_eq!(parse_with("1,234.5", false), None);
+        assert_eq!(parse_with("1234.5", false), Some(1234.5));
         assert!(parse("NaN").is_some_and(f64::is_nan));
         assert!(parse("-nan").is_some_and(f64::is_nan));
         assert!(parse("-0").is_some_and(|v| v == 0.0 && v.is_sign_negative()));
