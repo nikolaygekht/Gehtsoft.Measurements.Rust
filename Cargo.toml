@@ -11,3 +11,9 @@ publish = false
 
 [dependencies]
 thiserror = "2"
+
+# Stated here (and not only as attributes in lib.rs) so that a workspace using this crate as a
+# path dependency does not ask whether it should inherit that workspace's lints. `missing_docs`
+# stays an attribute in lib.rs: here it would apply to the test targets as well.
+[lints.rust]
+unsafe_code = "forbid"
