@@ -67,18 +67,28 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
   two C# behaviours: NaN == NaN sorted below everything, and ±∞ equal to every number (C#'s
   tolerance becomes infinite). There is no `compare_to`; use `partial_cmp`. Test
   `nan_and_infinity_compare_as_f64`.
-- **Parsing**: `FromStr` + `Measurement::parse(&str)`; returns `Result<_, Error>`.
-  Port `TryParseInternal` literally (longest-suffix-with-retry). The numeric part needs a small
-  hand-written .NET-compatible reader (leading/trailing whitespace, sign, `,` thousands, `.`,
-  exponent) feeding `f64::from_str`.
-- **Formatting**: `Display` = `"NF"` = the shortest text that parses back to the very same
-  `f64` (Rust's own shortest round-trip; exponent form for very large/small magnitudes so `1e300`
-  is not 301 digits). `format(&self, "ND" | "NF" | "N<k>")`; `N` keeps the `,` group separators
-  like .NET. The output must be readable by the Rust parser **and** by C# `double.Parse`
-  (`Float | AllowThousands`), but need not match the C# string character for character.
-  Acceptance: for every unit and a value set including negatives, `-0.0`, subnormal-adjacent,
-  huge and long-mantissa values, `parse(m.to_string())` returns exactly `m` (bit-equal value,
-  same unit); `ND`/`N<k>` round-trip within the rounding they apply.
+- **Parsing** (`src/text.rs`, `src/number.rs`): `FromStr` + `Measurement::parse(&str)` →
+  `Result<_, Error::InvalidMeasurement>`. `TryParseInternal` ported (longest-suffix-with-retry);
+  the number reader implements the .NET invariant `Float | AllowThousands` grammar (white space
+  around, one sign with no space after it, `,` only after a digit and before `.`, exponent
+  digits required or the `e` is garbage, trailing NULs, `Infinity`/`NaN` symbols
+  case-insensitive) and feeds a clean string to `f64::from_str`.
+- **Formatting**: `Format` enum `Full` (`"NF"`/`""`), `DefaultAccuracy` (`"ND"`), `Number(k)`
+  (`"N<k>"`), `Fixed(k)` (`"F<k>"`), also `FromStr` from those strings; `m.format(Format)`.
+  `Display`: `{}` = `Full`, `{:.k}` = `Number(k)` (like C# `{m:Nk}` — **with** `,` group
+  separators; confirmed by the user 2026-12-13: "as in C#"), width/fill/
+  align honoured. Precisions above what `format!` allows (65 535) are padded with zeros by
+  hand (an `f64` has at most 1074 exact decimals), so no format string can panic. `Full` = Rust shortest round-trip digits laid out like .NET 8 `double.ToString()`
+  (exponent form `d.dE+XX` when the decimal exponent is < −4 or ≥ 17 — 17, not 15, measured on
+  real .NET); `N`/`F` = Rust exact fixed-point (ties to even, as .NET Core 3.0+) plus `,`
+  groups; ±∞/NaN as `Infinity`/`-Infinity`/`NaN`. Other .NET format strings (`E`, `G`,
+  custom) are not supported (`Error::InvalidFormat`); the calculator only uses `NF` for files.
+  Verified 2026-12-13 against the real C# library (`tools/csharp-compat/`, rerun it in phase
+  3 for the new kinds): for 37 units ×
+  2002 values (random bit patterns, specials, midpoints) Rust's `NF`/`ND`/`N3`/`F3` output was
+  **character-identical** to C#'s, Rust read every C# string (`NF` bit-exact), and C# read every
+  Rust `NF` string bit-exact. In the test suite: `text_round_trips_for_every_unit`
+  (`tests/text.rs`), 3000 values per unit.
 - **Serde** (feature `serde`, default on): serialize as the `"NF"` string, deserialize via parse
   — matches C# `MeasurementJsonConverter`. Port the opt-in compact converter too.
 - **`MeasurementMath`** → free functions / methods: `sin`/`cos`/`tan` on angles,
@@ -101,7 +111,8 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
 those mistakes impossible or a compile error; anything left is covered by unit tests); span/UTF-8
 formatting interfaces (`fmt::Write` already writes without intermediate allocation); culture
 handling; `[Obsolete]` members (e.g. `DensityUnit.OuncesPerCubicFeet` — it no longer parses in C#
-either); generic-math operator interfaces.
+either); generic-math operator interfaces. (The other .NET numeric formats are **deferred**,
+not dropped — see phase 6.)
 
 ## Verification
 
@@ -119,20 +130,28 @@ either); generic-math operator interfaces.
 
 ## Phases
 
-1. ✅ (2026-12-13, uncommitted) **Skeleton**: `Cargo.toml` (edition 2024, LGPL-2.1-or-later), `Unit` trait, `define_units!`,
+1. ✅ (2026-12-13) **Skeleton**: `Cargo.toml` (edition 2024, LGPL-2.1-or-later), `Unit` trait, `define_units!`,
    `Measurement<U>` core (construction, conversion, operators, comparison), `DistanceUnit` +
    `AngularUnit` + `TemperatureUnit` (these use only Multiply/Divide/Add/Subtract/Atan; the
    other ops — SubtractFromFactor, DivideFactor, Negate, Tan, Custom — are covered by porting the
    C# test-only `TestUnit` as an integration test, which also proves the macro works from
    outside the crate). Tests.
-2. **Parse and format** (.NET-grammar number reader, `NF`/`ND`/`N<k>` formatting) + text
-   round-trip tests. (The former phase 2, the C# golden generator, was dropped 2026-12-13.)
+2. ✅ (2026-12-13, uncommitted) **Parse and format** (.NET-grammar number reader,
+   `NF`/`ND`/`N<k>`/`F<k>` formatting) + text round-trip tests; ported `ParseSyntaxTest`,
+   `SpanParseTest`, `FormatTest`, text parts of `CoreClassesTest`/`TemperatureTest`/
+   `UnitNamesTest`/`ReadmeSampleTest` (minus culture-specific and gas-consumption cases, the
+   latter come with phase 3). (The former phase 2, the C# golden generator, was dropped 2026-12-13.)
 3. **All 17 unit enums** + `TimeUnit` + `OleDate`; table comparison and conversion round
    trips for every kind.
 4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests.
 5. **TypeScript `.d.ts` generator**; rustdoc; README; clippy/fmt clean.
+6. **Deferred until the calculator is done** (user, 2026-12-13): the remaining .NET numeric
+   format strings — at least `E<k>` (exponent, `1.235E+003`: three-digit exponent) and
+   `G<k>`/`G` (general), possibly `R` and custom patterns (`0.00`, `#,##0`) — as `Format`
+   variants with `FromStr`, verified with `tools/csharp-compat` (add them to `gen`).
 
-Phase 1–3 are what `BallisticCalculator` needs to start; 4–5 can overlap with its early phases.
+Phase 1–3 are what `BallisticCalculator` needs to start; 4–5 can overlap with its early phases;
+6 comes after the calculator.
 The `.d.ts` generator is exercised early by the calculator's JS vertical slice (its phase 0b).
 
 ## Points in time (decided 2026-12-12)

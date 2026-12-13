@@ -10,13 +10,16 @@ Consumer: `../BallisticCalculator` (path dependency during development).
 License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phase 1 done** (core + Distance/Angular/Temperature) — see `CLAUDE/PLAN0.md`.
+Status: **phases 1–2 done** (core, Distance/Angular/Temperature, parse/format) — see
+`CLAUDE/PLAN0.md`.
 
 ## Layout
 
 - `src/conversion.rs` — `ConversionOp`/`Conversion`: port of `CodeGenerator.cs` arithmetic.
 - `src/unit.rs` — `Unit` trait, `UnitInfo`, `define_units!` macro and its compile-time checks.
 - `src/measurement.rs` — `Measurement<U>`: conversion, operators, tolerance comparison.
+- `src/number.rs` — `f64` read/write in the .NET invariant grammar and layouts.
+- `src/text.rs` — `Measurement::parse`/`FromStr`, `Format`, `format`, `Display`.
 - `src/units/*.rs` — one file per C# unit enum (`DistanceUnit.cs` → `distance.rs`).
 - `tests/` — ported C# xUnit tests; `tests/core.rs` re-declares the C# `TestUnit` with the
   public macro (covers every conversion op and macro use from outside the crate).

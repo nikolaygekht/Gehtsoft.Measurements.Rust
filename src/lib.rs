@@ -23,12 +23,15 @@
 mod conversion;
 mod error;
 mod measurement;
+mod number;
+mod text;
 mod unit;
 mod units;
 
 pub use conversion::{Conversion, ConversionOp};
 pub use error::Error;
 pub use measurement::Measurement;
+pub use text::Format;
 pub use unit::{Unit, UnitInfo};
 pub use units::{Angle, AngularUnit, Distance, DistanceUnit, Temperature, TemperatureUnit};
 
