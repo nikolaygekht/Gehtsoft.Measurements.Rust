@@ -13,7 +13,7 @@ Claude's proposal, not yet reviewed in detail — raise deviations rather than t
 | Number type | `f64` only — `DecimalMeasurement<T>` is **not** ported |
 | Cross-dimension operators (`Distance / Time → Velocity`) | **Not** added; the plain `MeasurementMath` functions (`kinetic_energy`, `velocity`, …) are ported as functions |
 | Culture | Invariant only (no `CultureInfo`/`IFormatProvider` equivalents) |
-| Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = second. Points in time as an `f64` day count "like Visual Basic" — exact form is an open question (see end) |
+| Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = second. Points in time: `OleDate(f64)` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), see "Points in time" below |
 | JS / TypeScript | Measurements cross the JS boundary **as strings** (`"100yd"`); TS gets template-literal types generated from the unit tables, e.g. ``type DistanceString = `${number}${"m" \| "yd" \| …}` `` |
 
 ## Design
@@ -105,9 +105,21 @@ either); generic-math operator interfaces.
 Phase 1–4 are what `BallisticCalculator` needs to start; 5–6 can overlap with its early phases.
 The `.d.ts` generator is exercised early by the calculator's JS vertical slice (its phase 0b).
 
-## Open questions
+## Points in time (decided 2026-12-12)
 
-- **Points in time.** The user asked for "Julian Date as a double, like Visual Basic". These are
-  two different conventions: a VB/OLE `Date` is days since **1899-12-30** (fraction = time of
-  day); a Julian Date is days since noon **4713 BC** (JD 2451545.0 = 2000-01-01 12:00 UTC). Confirm
-  which one (or both, with conversions) before implementing. Nothing in the calculator needs it.
+The user chose the **OLE Automation date** — the VB6/VBA/Excel/COM `Date` double (after
+comparing it with the astronomical Julian Date, which starts days at noon from 4713 BC). Design:
+
+- `OleDate(f64)`: whole part = days since **1899-12-30 00:00**, fraction = time of day
+  (2000-01-01 12:00 = `36526.5`). Same numbers as .NET `DateTime.ToOADate()`/`FromOADate()`.
+- ⚠️ OLE quirk for dates **before** 1899-12-30: the value is negative but the fraction is still
+  the time of day counted **forward** (`-1.25` = 1899-12-29 **06:00**, not 18:00). Calendar
+  conversion and arithmetic must follow .NET `FromOADate`/`ToOADate` semantics exactly
+  (test against values dumped from C#), so date ± duration is done through a linear day count,
+  not by adding to the raw double.
+- Calendar conversion both ways (proleptic Gregorian `year, month, day, hour, minute, second`),
+  arithmetic with `Measurement<TimeUnit>` (date ± duration, date − date → duration), ordering,
+  text form ISO 8601 (`2000-01-01T12:00:00`).
+- Helper conversion to/from astronomical Julian Date (`JD = OLE + 2415018.5`, valid for
+  dates after 1899-12-30) — cheap and handy for astronomy formulas.
+- Not needed by the calculator; can be implemented in phase 4 or later.
