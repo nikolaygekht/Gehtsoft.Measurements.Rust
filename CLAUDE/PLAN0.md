@@ -8,25 +8,33 @@ Claude's proposal, not yet reviewed in detail — raise deviations rather than t
 
 | Topic | Decision |
 |---|---|
-| Repository | Separate repo `Rust/measurements`, crate `gehtsoft-measurements` |
+| Repository | Separate repo `BallisticCalculator.Rust/measurements`, crate `gehtsoft-measurements` |
 | Scope | **Everything** in the C# library except the items in "Not ported" below |
 | Number type | `f64` only — `DecimalMeasurement<T>` is **not** ported |
 | Cross-dimension operators (`Distance / Time → Velocity`) | **Not** added; the plain `MeasurementMath` functions (`kinetic_energy`, `velocity`, …) are ported as functions |
 | Culture | Invariant only (no `CultureInfo`/`IFormatProvider` equivalents) |
 | Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = second. Points in time: `OleDate(f64)` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), see "Points in time" below |
+| Toolchain | Pinned in `rust-toolchain.toml` to **1.100.1** (2026-12-13); GitHub Actions CI deferred |
 | JS / TypeScript | Measurements cross the JS boundary **as strings** (`"100yd"`); TS gets template-literal types generated from the unit tables, e.g. ``type DistanceString = `${number}${"m" \| "yd" \| …}` `` |
+| Unit declaration (2026-12-13) | `define_units!` is a plain `macro_rules!` macro, no proc-macro crate |
+| API (2026-12-13) | `Measurement::new(v, u)`, `.value()`, `.unit()`, `.value_in(u)`, `.to(u)`, sugar `DistanceUnit::Yard.new(100.0)`; **no** `100.0.as_(Yard)` |
+| Comparison (2026-12-13) | `PartialEq`/`PartialOrd` with the C# tolerance; **no** `Eq`/`Ord`/`Hash` — a measurement cannot be a `HashMap`/`BTreeMap` key |
+| Errors (2026-12-13, Claude's call — user delegated) | One crate-wide `Error` enum (`thiserror`), variants added as needed (`UnknownUnit`, later parse errors); no separate `ParseError` type |
+| Accuracy vs. C# (2026-12-13) | **Bit-exact agreement with C# is not required** — no golden-data generator. Conversions pass when the ported C# tests pass and every value survives a round trip through every unit pair. What **must** hold exactly: text serialization round trip (`parse(format(m))` gives the same value and unit) |
+| Text compatibility with C# (2026-12-13) | Both ways: Rust reads what C# writes (the parser accepts the .NET `Float \| AllowThousands` invariant grammar), and C# reads what Rust writes (the formatter emits only forms `double.Parse` accepts). Character-for-character identical output is not required |
+| Serde (2026-12-13, Claude's call — user delegated) | Optional cargo feature `serde`, **on by default** (the calculator's file formats need it); added in phase 4 |
 
 ## Design
+
+As implemented in phase 1 (`src/unit.rs`, `src/measurement.rs`):
 
 ```rust
 pub trait Unit: Copy + Eq + Hash + Debug + 'static {
     const BASE: Self;
-    fn all() -> &'static [Self];
-    fn name(self) -> &'static str;            // primary name, used by formatting
-    fn names(self) -> &'static [&'static str]; // primary + alternates, used by parsing
-    fn default_accuracy(self) -> u32;
-    fn to_base(self, v: f64) -> f64;
-    fn from_base(self, v: f64) -> f64;
+    fn units() -> &'static [UnitInfo<Self>];   // declaration order
+    fn info(self) -> &'static UnitInfo<Self>;  // name, alternative_name, default_accuracy, conversion
+    // provided: name, alternative_name, default_accuracy, conversion, to_base, from_base,
+    //           from_name(&str) -> Option<Self>, new(self, v) -> Measurement<Self>
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -36,25 +44,41 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
 
 - **`define_units!` macro** (public, so consumers can declare their own unit enums — the C#
   "consumer-defined enums" extension point). One line per unit: name(s), default accuracy, and the
-  conversion as `Base | Mul(f) | Div(f) | Add(f) | Sub(f) | SubFrom(f) | DivFactor(f) | Negate |
-  Tan | Atan | Custom(to_fn, from_fn)` with an optional second op. It generates the enum, the
-  `Unit` impl as `match` arms, and the parse table. Replaces `UnitAttribute`,
-  `ConversionAttribute`, `CodeGenerator` and the reflection-based custom-type lookup.
+  conversion with the C# operation names — `Base | Add(f) | Subtract(f) | SubtractFromFactor(f) |
+  Multiply(f) | Divide(f) | DivideFactor(f) | Negate | Tan | Atan | Custom(to_fn, from_fn)` —
+  with an optional second op. It generates the enum and a static per-unit table
+  (`UnitInfo`: names, accuracy, `Conversion`). Replaces `UnitAttribute`, `ConversionAttribute`,
+  `CodeGenerator` and the reflection-based custom-type lookup. A `const` check in the expansion
+  turns the `UnitUtils.GetBase`/`AddParseName` runtime errors into **compile errors**: exactly
+  one `Base`, no duplicate names, `Base`/`Custom` not combined with a second op.
 - **API naming** (`in` is a Rust keyword): `Measurement::new(v, u)`, `.value()`, `.unit()`,
   `.value_in(u) -> f64`, `.to(u) -> Measurement`, `Measurement::convert(v, from, to)`,
-  `Measurement::zero()`, `.abs()`, `.round(digits)`, `.sign()`, `Unit::new(v)` sugar
-  (`DistanceUnit::Yard.new(100.0)`), `trait As { fn as_(self, u) }` for `100.0.as_(Yard)`.
+  `Measurement::zero()`, `Unit::new(v)` sugar (`DistanceUnit::Yard.new(100.0)`), tuple
+  conversions `From<(f64, U)>` both ways (C# `Tuple` / value-tuple operators). `.abs()`,
+  `.round(digits)`, `.sign()` belong to `MeasurementMath` (phase 4; `.round` must follow .NET
+  `Math.Round(double, int)`, banker's rounding — not `f64::round`).
 - **Operators**: `+`/`-` (rhs converted into lhs unit), `*`/`/` by `f64` (both sides for `*`),
-  `M / M → f64`, unary `-`. `PartialEq`/`PartialOrd` with the C# tolerance; **no** `Eq`/`Ord`/
-  `Hash` (the tolerance is not transitive, and `HashMap` needs `Eq`). The C# 10-significant-digit
-  hash quantization is not needed without `Hash`.
-- **Parsing**: `FromStr` + `Measurement::parse(&str)`; returns `Result<_, ParseError>`.
+  `M / M → f64`, unary `-`, plus the `…Assign` forms. `PartialEq`/`PartialOrd` with the C#
+  tolerance; **no** `Eq`/`Ord`/`Hash` (the tolerance is not transitive, and `HashMap` needs
+  `Eq`). The C# 10-significant-digit hash quantization is not needed without `Hash`.
+  NaN/∞ follow **Rust `f64` semantics** (user, 2026-12-13: "as is customary in Rust"; not a
+  practical case): the tolerance applies to two finite values only, otherwise `f64::partial_cmp`
+  — ∞ equals only the same ∞, NaN is unordered and unequal to itself. This deliberately drops
+  two C# behaviours: NaN == NaN sorted below everything, and ±∞ equal to every number (C#'s
+  tolerance becomes infinite). There is no `compare_to`; use `partial_cmp`. Test
+  `nan_and_infinity_compare_as_f64`.
+- **Parsing**: `FromStr` + `Measurement::parse(&str)`; returns `Result<_, Error>`.
   Port `TryParseInternal` literally (longest-suffix-with-retry). The numeric part needs a small
   hand-written .NET-compatible reader (leading/trailing whitespace, sign, `,` thousands, `.`,
   exponent) feeding `f64::from_str`.
-- **Formatting**: `Display` = `"NF"`. `format(&self, "ND" | "NF" | "N<k>" | "F<k>" | "E<k>")`
-  emulating .NET output (group separators for `N`, .NET exponent style `E+XX` for shortest
-  round-trip outside `1e-5 ≤ |x| < 1e15`). Exact .NET compatibility is verified by golden data.
+- **Formatting**: `Display` = `"NF"` = the shortest text that parses back to the very same
+  `f64` (Rust's own shortest round-trip; exponent form for very large/small magnitudes so `1e300`
+  is not 301 digits). `format(&self, "ND" | "NF" | "N<k>")`; `N` keeps the `,` group separators
+  like .NET. The output must be readable by the Rust parser **and** by C# `double.Parse`
+  (`Float | AllowThousands`), but need not match the C# string character for character.
+  Acceptance: for every unit and a value set including negatives, `-0.0`, subnormal-adjacent,
+  huge and long-mantissa values, `parse(m.to_string())` returns exactly `m` (bit-equal value,
+  same unit); `ND`/`N<k>` round-trip within the rounding they apply.
 - **Serde** (feature `serde`, default on): serialize as the `"NF"` string, deserialize via parse
   — matches C# `MeasurementJsonConverter`. Port the opt-in compact converter too.
 - **`MeasurementMath`** → free functions / methods: `sin`/`cos`/`tan` on angles,
@@ -84,25 +108,31 @@ either); generic-math operator interfaces.
 1. **Port the C# tests** (xUnit, `../../Gehtsoft.Measurements/Gehtsoft.Measurements.Test`):
    per-unit conversion tests, core-class, parse syntax, format, JSON, math, aggregation,
    consumer-defined units. Skip decimal, allocation and validator tests.
-2. **Golden data from C#**: `tools/golden/` — a small .NET 8 console referencing the C# project by
-   relative path. It dumps, for every kind, every `(from, to)` unit pair over a fixed value set,
-   the `Convert` result as exact bits (`BitConverter.DoubleToInt64Bits`), plus parse and
-   `ToString("NF"/"ND"/"N3")` samples. Committed as test data under `tests/golden/`.
-   Acceptance: **bit-exact** for arithmetic-only conversions; ≤ 1 ulp where `tan`/`atan` is
-   involved (libm differences); format strings identical.
+2. **Round trips** (replaces the C# golden data, which was dropped 2026-12-13):
+   - conversions: every value through every `(from, to)` pair and back equals itself
+     (`conversions_round_trip_for_every_unit_pair` in `tests/units.rs`; extend the call list
+     with each new kind);
+   - text: `parse(format(m))` round trip as described under "Formatting".
+3. **Unit tables vs. C# source**: `node tools/compare-unit-tables.js <C# enum file> <Rust file>`
+   for every unit file — names by code point (catches `µ` U+00B5 vs `μ` U+03BC, `°` U+00B0 vs
+   `º` U+00BA), alternative names, accuracy, ops and factors.
 
 ## Phases
 
-1. **Skeleton**: `Cargo.toml` (edition 2024, LGPL-2.1-or-later), `Unit` trait, `define_units!`,
+1. ✅ (2026-12-13, uncommitted) **Skeleton**: `Cargo.toml` (edition 2024, LGPL-2.1-or-later), `Unit` trait, `define_units!`,
    `Measurement<U>` core (construction, conversion, operators, comparison), `DistanceUnit` +
-   `AngularUnit` + `TemperatureUnit` (covers every conversion op kind). Tests.
-2. **Golden generator** (`tools/golden`, C#) and the golden test harness.
-3. **Parse and format** (.NET-compatible number reader and `N`/`NF`/`ND` formatting) + golden.
-4. **All 17 unit enums** + `TimeUnit` + `JulianDate`; full conversion golden passes.
-5. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests.
-6. **TypeScript `.d.ts` generator**; rustdoc; README; clippy/fmt clean.
+   `AngularUnit` + `TemperatureUnit` (these use only Multiply/Divide/Add/Subtract/Atan; the
+   other ops — SubtractFromFactor, DivideFactor, Negate, Tan, Custom — are covered by porting the
+   C# test-only `TestUnit` as an integration test, which also proves the macro works from
+   outside the crate). Tests.
+2. **Parse and format** (.NET-grammar number reader, `NF`/`ND`/`N<k>` formatting) + text
+   round-trip tests. (The former phase 2, the C# golden generator, was dropped 2026-12-13.)
+3. **All 17 unit enums** + `TimeUnit` + `OleDate`; table comparison and conversion round
+   trips for every kind.
+4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests.
+5. **TypeScript `.d.ts` generator**; rustdoc; README; clippy/fmt clean.
 
-Phase 1–4 are what `BallisticCalculator` needs to start; 5–6 can overlap with its early phases.
+Phase 1–3 are what `BallisticCalculator` needs to start; 4–5 can overlap with its early phases.
 The `.d.ts` generator is exercised early by the calculator's JS vertical slice (its phase 0b).
 
 ## Points in time (decided 2026-12-12)
@@ -122,4 +152,4 @@ comparing it with the astronomical Julian Date, which starts days at noon from 4
   text form ISO 8601 (`2000-01-01T12:00:00`).
 - Helper conversion to/from astronomical Julian Date (`JD = OLE + 2415018.5`, valid for
   dates after 1899-12-30) — cheap and handy for astronomy formulas.
-- Not needed by the calculator; can be implemented in phase 4 or later.
+- Not needed by the calculator; can be implemented in phase 3 or later.

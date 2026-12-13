@@ -1,0 +1,13 @@
+[package]
+name = "gehtsoft-measurements"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "LGPL-2.1-or-later"
+description = "Strongly-typed physical measurements that keep their unit; a port of the C# Gehtsoft.Measurements library"
+repository = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust"
+readme = false
+publish = false
+
+[dependencies]
+thiserror = "2"

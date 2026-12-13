@@ -10,7 +10,18 @@ Consumer: `../BallisticCalculator` (path dependency during development).
 License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **planning** — see `CLAUDE/PLAN0.md`. No code yet.
+Status: **phase 1 done** (core + Distance/Angular/Temperature) — see `CLAUDE/PLAN0.md`.
+
+## Layout
+
+- `src/conversion.rs` — `ConversionOp`/`Conversion`: port of `CodeGenerator.cs` arithmetic.
+- `src/unit.rs` — `Unit` trait, `UnitInfo`, `define_units!` macro and its compile-time checks.
+- `src/measurement.rs` — `Measurement<U>`: conversion, operators, tolerance comparison.
+- `src/units/*.rs` — one file per C# unit enum (`DistanceUnit.cs` → `distance.rs`).
+- `tests/` — ported C# xUnit tests; `tests/core.rs` re-declares the C# `TestUnit` with the
+  public macro (covers every conversion op and macro use from outside the crate).
+- `tools/compare-unit-tables.js` — compares a C# unit enum with its Rust table (names by code
+  point, accuracy, ops, factors). Run it for every new or changed unit file.
 
 ## Why not an existing crate
 
