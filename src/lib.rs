@@ -16,6 +16,9 @@
 //!
 //! Unit kinds are enums declared with [`define_units!`], which consumers can use to declare
 //! their own.
+//!
+//! With the cargo feature `serde` (on by default) a measurement serializes as its text form,
+//! `"100yd"`, and a unit of this crate as its name, `"yd"` (module `serde_unit`).
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -26,6 +29,8 @@ mod error;
 pub mod math;
 mod measurement;
 mod number;
+#[cfg(feature = "serde")]
+mod serde_impl;
 mod text;
 pub mod typescript;
 mod unit;
@@ -34,6 +39,8 @@ mod units;
 pub use conversion::{Conversion, ConversionOp};
 pub use error::Error;
 pub use measurement::Measurement;
+#[cfg(feature = "serde")]
+pub use serde_impl::serde_unit;
 pub use text::Format;
 pub use unit::{Unit, UnitInfo};
 pub use units::{

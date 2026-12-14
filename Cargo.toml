@@ -10,6 +10,7 @@ readme = false
 publish = false
 
 [dependencies]
+serde = { version = "1.0.230", features = ["derive"], optional = true }
 thiserror = "2"
 
 # Stated here (and not only as attributes in lib.rs) so that a workspace using this crate as a
@@ -17,3 +18,11 @@ thiserror = "2"
 # stays an attribute in lib.rs: here it would apply to the test targets as well.
 [lints.rust]
 unsafe_code = "forbid"
+
+[features]
+# JSON etc.: a measurement (de)serializes as its text form, "100yd" (PLAN0 "Serde")
+default = ["serde"]
+serde = ["dep:serde"]
+
+[dev-dependencies]
+serde_json = "1.0.157"

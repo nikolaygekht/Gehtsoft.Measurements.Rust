@@ -95,8 +95,9 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
   **character-identical** to C#'s, Rust read every C# string (`NF` bit-exact), and C# read every
   Rust `NF` string bit-exact. In the test suite: `text_round_trips_for_every_unit`
   (`tests/text.rs`), 3000 values per unit.
-- **Serde** (feature `serde`, default on): serialize as the `"NF"` string, deserialize via parse
-  — matches C# `MeasurementJsonConverter`. Port the opt-in compact converter too.
+- **Serde** (feature `serde`, default on; ✅ done, see phase 4): serialize as the `"NF"` string,
+  deserialize via parse — matches the opt-in C# `MeasurementJsonConverter`; the default C#
+  `{"value":"…"}` object form is read too.
 - **`MeasurementMath`** → free functions / methods: `sin`/`cos`/`tan` on angles,
   `asin`/`acos`/`atan` → angle, `sqrt`/`pow`/`abs`/`min`/`max`/`clamp`/`round`, and the
   cross-kind helpers (`kinetic_energy`, `velocity`, `acceleration`, `travel_time`,
@@ -169,6 +170,16 @@ not dropped — see phase 6.)
 4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests. (Already
    done for the calculator, 2026-12-13, `src/math.rs`: angle `sin`/`cos`/`tan`, `atan`/`asin`/`acos`,
    `abs`, `kinetic_energy`.)
+   ✅ **Serde part done** (2026-12-13, uncommitted; for the calculator's phase 5), `src/serde_impl.rs`,
+   feature `serde` (default on): a `Measurement` is written as its bare full-precision string
+   (`"100yd"`, `Format::Full` — the C# `MeasurementJsonConverter` form, the only one written);
+   reading accepts that string and also the default C# `System.Text.Json` object form
+   `{"value":"100yd"}` (other properties ignored; binary formats read only the string). The unit
+   enums of the crate are (de)serialized as their primary name (reading accepts alternative
+   names, `"\""` for inches); for unit enums a consumer declares with `define_units!`,
+   `#[serde(with = "gehtsoft_measurements::serde_unit")]` does the same. Tests:
+   `tests/serde.rs` (port of the C# `JsonConverterTest`, the unit enums, the JSON round trip of
+   every kind). Still open in phase 4: the rest of `MeasurementMath`, aggregation.
 5. ~~TypeScript `.d.ts` generator~~ (done early, see Design); rustdoc; README; clippy/fmt clean.
 6. **Deferred until the calculator is done** (user, 2026-12-13): the remaining .NET numeric
    format strings — at least `E<k>` (exponent, `1.235E+003`: three-digit exponent) and

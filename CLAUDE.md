@@ -11,7 +11,8 @@ License: LGPL-2.1-or-later. Repo is private for now.
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
 Status: **phases 1–3 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/format;
-`OleDate` deferred) — see `CLAUDE/PLAN0.md`.
+`OleDate` deferred), and the serde part of phase 4 (bare-string JSON form, the C#
+`{"value":…}` object read too) — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 
@@ -23,6 +24,9 @@ Status: **phases 1–3 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/fo
 - `src/text.rs` — `Measurement::parse`/`FromStr`, `Format`, `format`, `Display`.
 - `src/math.rs` — the part of C# `MeasurementMath` the calculator uses (angle trigonometry,
   `abs`, `kinetic_energy`); the rest comes with phase 4.
+- `src/serde_impl.rs` — serde (feature `serde`, default on): a `Measurement` as its
+  full-precision string `"100yd"` (reads the C# `{"value":"100yd"}` object too), the unit enums
+  as their names, `serde_unit` for unit enums declared with `define_units!`.
 - `src/typescript.rs` — TypeScript declarations of the measurement strings (used by the
   calculator wasm crate).
 - `src/units/*.rs` — one file per C# unit enum (`DistanceUnit.cs` → `distance.rs`); the
