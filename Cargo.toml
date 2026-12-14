@@ -6,7 +6,14 @@ rust-version = "1.100"
 license = "LGPL-2.1-or-later"
 description = "Strongly-typed physical measurements that keep their unit; a port of the C# Gehtsoft.Measurements library"
 repository = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust"
-readme = false
+homepage = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust"
+documentation = "https://nikolaygekht.github.io/Gehtsoft.Measurements.Rust/"
+readme = "README.md"
+keywords = ["units", "measurement", "conversion", "physics", "ballistics"]
+categories = ["science", "mathematics", "parsing"]
+# the documentation site, the C# compatibility tools and the test data are not part of the crate
+exclude = ["/doc", "/docs", "/tools", "/tests/data", "/CLAUDE", "/CLAUDE.md"]
+# released through GitHub (git dependency with a tag), not crates.io yet
 publish = false
 
 [dependencies]
