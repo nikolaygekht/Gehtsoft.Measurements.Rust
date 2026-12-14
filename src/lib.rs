@@ -29,6 +29,7 @@ mod error;
 pub mod math;
 mod measurement;
 mod number;
+mod oledate;
 #[cfg(feature = "serde")]
 mod serde_impl;
 mod text;
@@ -39,6 +40,7 @@ mod units;
 pub use conversion::{Conversion, ConversionOp};
 pub use error::Error;
 pub use measurement::Measurement;
+pub use oledate::OleDate;
 #[cfg(feature = "serde")]
 pub use serde_impl::serde_unit;
 pub use text::Format;

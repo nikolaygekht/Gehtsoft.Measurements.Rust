@@ -3,9 +3,10 @@
 //! The text form must be readable by both libraries in both directions (PLAN0 "Text
 //! compatibility with C#"), so the reader accepts the .NET grammar
 //! `NumberStyles.Float | NumberStyles.AllowThousands` and the writers produce the strings .NET
-//! produces for the formats the library uses (`"R"`/general, `"N<k>"`, `"F<k>"`). The decimal
-//! digits themselves come from the Rust standard library, which, like .NET Core 3.0+, gives the
-//! shortest round-trip digits and correctly rounded fixed-point digits.
+//! produces for the standard numeric formats the library supports (`"G"`/`"G<k>"`/`"R"`,
+//! `"E<k>"`, `"N<k>"`, `"F<k>"`). The decimal digits themselves come from the Rust standard
+//! library, which, like .NET Core 3.0+, gives the shortest round-trip digits and correctly
+//! rounded digits for a given precision (the exact binary value, ties to even).
 
 use std::fmt::Write;
 
@@ -127,12 +128,34 @@ fn write_symbol(out: &mut String, value: f64) -> bool {
     true
 }
 
+/// More significant digits than any `f64` has in its exact decimal expansion (at most 767), so
+/// asking the std formatter for this many gives every non-zero digit; the rest are zeros.
+/// (`format!` panics on a precision above `u16::MAX`, so larger precisions are capped to this.)
+const EXACT_SIGNIFICANT_DIGITS: usize = 800;
+
+/// Splits the std scientific form `d[.ddd]e<exp>` of a non-negative finite value into its
+/// digits (no point) and the decimal exponent.
+fn split_scientific(scientific: &str) -> (String, i32) {
+    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((scientific, "0"));
+    let digits = mantissa.chars().filter(|c| *c != '.').collect();
+    (digits, exponent.parse().unwrap_or(0))
+}
+
 /// Writes the shortest text that reads back as the same `f64`, laid out as .NET
 /// `double.ToString()` lays it out (general format, shortest round-trip digits): fixed-point
 /// unless the decimal exponent is below −4 or at least 17, then `d.dddE+XX` with at least two
 /// exponent digits. Negative zero is `-0`. (The threshold is .NET 8's `max(digit count, 17)`,
 /// checked against the real C# library: `1E-05`, `0.0001`, `10000000000000000`, `1E+17`.)
 pub(crate) fn write_shortest(out: &mut String, value: f64) {
+    write_general(out, value, 0, false);
+}
+
+/// Writes the value as .NET `"G<digits>"` (`lower_case`: `"g<digits>"`, exponent letter `e`):
+/// `digits` significant digits (the exact binary value rounded half to even), trailing zeros
+/// dropped, fixed-point unless the decimal exponent after rounding is below −4 or at least
+/// `digits`, then `d.dddE+XX` (at least two exponent digits). `digits == 0` is `"G"`/`"R"`: the
+/// shortest round-trip digits, with the threshold `max(digit count, 17)` instead of `digits`.
+pub(crate) fn write_general(out: &mut String, value: f64, digits: usize, lower_case: bool) {
     if write_symbol(out, value) {
         return;
     }
@@ -144,16 +167,37 @@ pub(crate) fn write_shortest(out: &mut String, value: f64) {
         return;
     }
 
-    // `{:e}` is the shortest round-trip form `d[.ddd]e<exp>`
-    let scientific = format!("{:e}", value.abs());
-    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
-    let exponent: i32 = exponent.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
-    let count = i32::try_from(digits.len()).unwrap_or(i32::MAX);
+    let (mut significant, exponent, threshold) = if digits == 0 {
+        // `{:e}` is the shortest round-trip form `d[.ddd]e<exp>`
+        let (significant, exponent) = split_scientific(&format!("{:e}", value.abs()));
+        let count = i32::try_from(significant.len()).unwrap_or(i32::MAX);
+        (significant, exponent, count.max(17))
+    } else {
+        // `{:.*e}` rounds the exact value half to even, as .NET does since Core 3.0
+        let decimals = digits.min(EXACT_SIGNIFICANT_DIGITS) - 1;
+        let (significant, exponent) = split_scientific(&format!("{:.*e}", decimals, value.abs()));
+        (
+            significant,
+            exponent,
+            i32::try_from(digits).unwrap_or(i32::MAX),
+        )
+    };
+    let kept = significant.trim_end_matches('0').len().max(1);
+    significant.truncate(kept);
+    write_general_layout(out, &significant, exponent, threshold, lower_case);
+}
 
-    // .NET FormatGeneral: scale = exponent + 1, scientific when scale > max(count, 17) or
-    // scale < -3
-    if exponent >= count.max(17) || exponent < -4 {
+/// .NET `FormatGeneral` for the significant `digits` (no trailing zeros) of a non-zero value
+/// with the decimal exponent `exponent`: scientific when `exponent >= threshold` or
+/// `exponent < -4` (scale = exponent + 1 > threshold or < −3), fixed-point otherwise.
+fn write_general_layout(
+    out: &mut String,
+    digits: &str,
+    exponent: i32,
+    threshold: i32,
+    lower_case: bool,
+) {
+    if exponent >= threshold || exponent < -4 {
         out.push_str(&digits[..1]);
         if digits.len() > 1 {
             out.push('.');
@@ -161,7 +205,8 @@ pub(crate) fn write_shortest(out: &mut String, value: f64) {
         }
         let _ = write!(
             out,
-            "E{}{:02}",
+            "{}{}{:02}",
+            if lower_case { 'e' } else { 'E' },
             if exponent < 0 { '-' } else { '+' },
             exponent.unsigned_abs()
         );
@@ -170,12 +215,12 @@ pub(crate) fn write_shortest(out: &mut String, value: f64) {
         for _ in 0..(-exponent - 1) {
             out.push('0');
         }
-        out.push_str(&digits);
+        out.push_str(digits);
     } else {
         // the point goes after `exponent + 1` digits; pad with zeros if the digits run out
         let point = usize::try_from(exponent).unwrap_or(0) + 1;
         if digits.len() <= point {
-            out.push_str(&digits);
+            out.push_str(digits);
             for _ in digits.len()..point {
                 out.push('0');
             }
@@ -185,6 +230,32 @@ pub(crate) fn write_shortest(out: &mut String, value: f64) {
             out.push_str(&digits[point..]);
         }
     }
+}
+
+/// Writes the value as .NET `"E<decimals>"` (`lower_case`: `"e<decimals>"`): one digit, the
+/// point (none when `decimals` is 0), `decimals` digits — the exact binary value rounded half
+/// to even — then `E`, the exponent sign and at least three exponent digits:
+/// `1.234560E+003`, `-0.000E+000`, `4.941E-324`.
+pub(crate) fn write_exponential(out: &mut String, value: f64, decimals: usize, lower_case: bool) {
+    if write_symbol(out, value) {
+        return;
+    }
+    if value.is_sign_negative() {
+        out.push('-');
+    }
+    let exact = decimals.min(EXACT_SIGNIFICANT_DIGITS);
+    let scientific = format!("{:.*e}", exact, value.abs());
+    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+    out.push_str(mantissa);
+    out.extend(std::iter::repeat_n('0', decimals - exact));
+    let _ = write!(
+        out,
+        "{}{}{:03}",
+        if lower_case { 'e' } else { 'E' },
+        if exponent < 0 { '-' } else { '+' },
+        exponent.unsigned_abs()
+    );
 }
 
 /// Writes the value with exactly `decimals` digits after the point, as .NET `"N<k>"`
@@ -358,6 +429,184 @@ mod tests {
                 "{value} N{decimals}"
             );
         }
+    }
+
+    fn exponential(v: f64, decimals: usize, lower_case: bool) -> String {
+        let mut s = String::new();
+        write_exponential(&mut s, v, decimals, lower_case);
+        s
+    }
+
+    fn general(v: f64, digits: usize, lower_case: bool) -> String {
+        let mut s = String::new();
+        write_general(&mut s, v, digits, lower_case);
+        s
+    }
+
+    /// The expected strings are the output of .NET 8 `double.ToString("E<k>",
+    /// CultureInfo.InvariantCulture)` (2026-12-14); `tools/csharp-compat` checks E0/E3/E6/e3 in
+    /// bulk.
+    #[test]
+    fn writes_the_dotnet_exponential_format() {
+        let cases = [
+            (0.0, 6, "0.000000E+000"),
+            (-0.0, 6, "-0.000000E+000"),
+            (1234.56, 6, "1.234560E+003"),
+            (1234.5678, 3, "1.235E+003"),
+            (1234.56, 0, "1E+003"),
+            (-1.0, 3, "-1.000E+000"),
+            (0.125, 6, "1.250000E-001"),
+            (1e100, 3, "1.000E+100"),
+            (1e-100, 3, "1.000E-100"),
+            (f64::MAX, 3, "1.798E+308"),
+            (5e-324, 3, "4.941E-324"),
+            (5e-324, 0, "5E-324"),
+            (1e21, 1, "1.0E+021"),
+            // exact ties go to even
+            (2.5, 0, "2E+000"),
+            (1.5, 0, "2E+000"),
+            (3.5, 0, "4E+000"),
+            (1.25, 1, "1.2E+000"),
+            (0.125, 1, "1.2E-001"),
+            (12.5, 1, "1.2E+001"),
+            // not exact: the stored value decides
+            (0.00125, 1, "1.3E-003"),
+            (4.35, 1, "4.3E+000"),
+            (4.45, 1, "4.5E+000"),
+            (2.675, 1, "2.7E+000"),
+            (9.995, 2, "9.99E+000"),
+            // the carry moves the exponent
+            (9.9995, 2, "1.00E+001"),
+            (9.995, 0, "1E+001"),
+            (99999.5, 3, "1.000E+005"),
+            (9.99999e-5, 3, "1.000E-004"),
+            (0.95, 0, "9E-001"),
+            // exact digits beyond 17
+            (1234.56, 20, "1.23455999999999994543E+003"),
+            (0.1, 20, "1.00000000000000005551E-001"),
+            (f64::NAN, 3, "NaN"),
+            (f64::NEG_INFINITY, 3, "-Infinity"),
+        ];
+        for (value, decimals, expected) in cases {
+            assert_eq!(
+                exponential(value, decimals, false),
+                expected,
+                "{value:e} E{decimals}"
+            );
+        }
+        assert_eq!(exponential(1234.5678, 3, true), "1.235e+003");
+        assert_eq!(exponential(-0.0, 6, true), "-0.000000e+000");
+        assert_eq!(exponential(f64::INFINITY, 3, true), "Infinity");
+    }
+
+    /// The expected strings are the output of .NET 8 `double.ToString("G<k>",
+    /// CultureInfo.InvariantCulture)` (2026-12-14); `tools/csharp-compat` checks
+    /// G/G3/G7/G15/G17/R/g3 in bulk.
+    #[test]
+    fn writes_the_dotnet_general_format_with_a_precision() {
+        let cases = [
+            (0.0, 3, "0"),
+            (-0.0, 3, "-0"),
+            (1.0, 1, "1"),
+            (-1.0, 3, "-1"),
+            (1234.56, 3, "1.23E+03"),
+            (1234.56, 5, "1234.6"),
+            (1234.56, 17, "1234.5599999999999"),
+            (1234.56, 20, "1234.5599999999999454"),
+            (123.456, 3, "123"),
+            (1.0 / 3.0, 3, "0.333"),
+            (2.0 / 3.0, 15, "0.666666666666667"),
+            (0.1, 17, "0.10000000000000001"),
+            (0.1, 20, "0.10000000000000000555"),
+            // exact ties go to even
+            (1.25, 2, "1.2"),
+            (0.125, 2, "0.12"),
+            (12.5, 2, "12"),
+            (2.5, 1, "2"),
+            (3.5, 1, "4"),
+            // not exact: the stored value decides
+            (9.995, 3, "9.99"),
+            (2.675, 3, "2.67"),
+            (4.45, 2, "4.5"),
+            (0.00125, 2, "0.0013"),
+            // exponent form when the exponent after rounding is >= digits or < -4
+            (125.0, 3, "125"),
+            (1250.0, 3, "1.25E+03"),
+            (999.5, 3, "1E+03"),
+            (99.95, 3, "100"),
+            (9.9995, 3, "10"),
+            (9.995, 2, "10"),
+            (99.95, 2, "1E+02"),
+            (1e6, 7, "1000000"),
+            (1e7, 7, "1E+07"),
+            (1e15, 15, "1E+15"),
+            (1e15, 16, "1000000000000000"),
+            (1e16, 16, "1E+16"),
+            (1e16, 17, "10000000000000000"),
+            (1e17, 17, "1E+17"),
+            (1e17, 20, "100000000000000000"),
+            (0.0001, 3, "0.0001"),
+            (1e-5, 3, "1E-05"),
+            (1e-5, 17, "1.0000000000000001E-05"),
+            (9.5e-5, 2, "9.5E-05"),
+            (9.5e-5, 1, "0.0001"),
+            (9.999e-5, 3, "0.0001"),
+            (0.00015, 1, "0.0001"),
+            (1.5e-5, 1, "2E-05"),
+            (f64::MAX, 3, "1.8E+308"),
+            (f64::MAX, 15, "1.79769313486232E+308"),
+            (5e-324, 3, "4.94E-324"),
+            (5e-324, 17, "4.9406564584124654E-324"),
+            (f64::NAN, 3, "NaN"),
+            (f64::INFINITY, 3, "Infinity"),
+        ];
+        for (value, digits, expected) in cases {
+            assert_eq!(
+                general(value, digits, false),
+                expected,
+                "{value:e} G{digits}"
+            );
+        }
+        assert_eq!(general(1234.56, 3, true), "1.23e+03");
+        assert_eq!(general(1e-5, 0, true), "1e-05");
+        assert_eq!(general(1e17, 0, true), "1e+17");
+        assert_eq!(general(1e16, 0, false), "10000000000000000");
+        assert_eq!(
+            general(1234.5678, 30, false),
+            "1234.56780000000003383320290595"
+        );
+        assert_eq!(
+            general(1e300, 30, false),
+            "1.0000000000000000525047602552E+300"
+        );
+        assert_eq!(
+            general(1234.5678, 400, false),
+            "1234.567800000000033833202905952930450439453125"
+        );
+    }
+
+    #[test]
+    fn huge_exponential_and_general_precisions_do_not_panic() {
+        let text = exponential(5e-324, 1000, false);
+        assert_eq!(text.len(), 1007);
+        assert!(text.starts_with("4.940656458412465441765687928682213723650598026143247644"));
+        let (mantissa, exponent) = text.split_once('E').unwrap();
+        assert_eq!(exponent, "-324");
+        // 751 exact significant digits, then zeros (as .NET prints it)
+        let exact = mantissa.trim_end_matches('0');
+        assert_eq!(exact.len(), "4.".len() + 750);
+        assert!(exact.ends_with("8682506419718265533447265625"));
+        let text = exponential(1.5, 70_000, false);
+        assert_eq!(text.len(), 70_007);
+        // all exact digits, then the G threshold uses the requested digits, not the cap
+        let text = general(1e300, 400, false);
+        assert_eq!(text.len(), 301);
+        assert!(text.starts_with("1000000000000000052504760255204420248704468581108159154915"));
+        assert!(general(1e300, 999_999_999, false).len() == 301);
+        assert_eq!(
+            general(5e-324, 800, false).len(),
+            "4.".len() + 750 + "E-324".len()
+        );
     }
 
     #[test]

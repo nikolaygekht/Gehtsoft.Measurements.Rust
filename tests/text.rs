@@ -229,7 +229,45 @@ fn format_strings() {
     assert_eq!("n0".parse::<Format>(), Ok(Format::Number(0)));
     assert_eq!("N100".parse::<Format>(), Ok(Format::Number(100)));
     assert_eq!("F3".parse::<Format>(), Ok(Format::Fixed(3)));
-    for bad in ["nf", "X", "N-1", "N1.5", "E3", "G", "N1000000000", "0.00"] {
+    let exponential = |decimals, lower_case| Format::Exponential {
+        decimals,
+        lower_case,
+    };
+    let general = |digits, lower_case| Format::General { digits, lower_case };
+    assert_eq!("E".parse::<Format>(), Ok(exponential(6, false)));
+    assert_eq!("E0".parse::<Format>(), Ok(exponential(0, false)));
+    assert_eq!("e3".parse::<Format>(), Ok(exponential(3, true)));
+    assert_eq!("E03".parse::<Format>(), Ok(exponential(3, false)));
+    assert_eq!(
+        "E999999999".parse::<Format>(),
+        Ok(exponential(999_999_999, false))
+    );
+    assert_eq!("G".parse::<Format>(), Ok(general(0, false)));
+    assert_eq!("G0".parse::<Format>(), Ok(general(0, false)));
+    assert_eq!("G17".parse::<Format>(), Ok(general(17, false)));
+    assert_eq!("g3".parse::<Format>(), Ok(general(3, true)));
+    assert_eq!("R".parse::<Format>(), Ok(general(0, false)));
+    assert_eq!("r".parse::<Format>(), Ok(general(0, true)));
+    // .NET ignores the precision of R
+    assert_eq!("R5".parse::<Format>(), Ok(general(0, false)));
+    for bad in [
+        "nf",
+        "X",
+        "N-1",
+        "N1.5",
+        "N1000000000",
+        "E1000000000",
+        "R1000000000",
+        "E+3",
+        "G 3",
+        "E-1",
+        "0.00",
+        "#,##0",
+        "D",
+        "C",
+        "P",
+        "Z3",
+    ] {
         assert_eq!(
             bad.parse::<Format>(),
             Err(Error::InvalidFormat(bad.to_owned())),
@@ -243,6 +281,19 @@ fn format_strings() {
     assert_eq!(m.format(Format::Number(2)), "-1,234.57u2");
     assert_eq!(m.format(Format::Number(0)), "-1,235u2");
     assert_eq!(m.format(Format::Fixed(3)), "-1234.568u2");
+    assert_eq!(m.format(exponential(3, false)), "-1.235E+003u2");
+    assert_eq!(m.format(exponential(6, true)), "-1.234568e+003u2");
+    assert_eq!(m.format(general(3, false)), "-1.23E+03u2");
+    assert_eq!(m.format(general(5, true)), "-1234.6u2");
+    assert_eq!(m.format(general(0, false)), "-1234.5678u2");
+    for format in ["E0", "E3", "e3", "G", "G3", "g3", "G7", "G17", "R", "r"] {
+        let text = m.format(format.parse().unwrap());
+        let back: Measurement<TestUnit> = text.parse().unwrap();
+        assert_eq!(back.unit(), TestUnit::Unit2, "{text}");
+        if ["G", "G17", "R", "r"].contains(&format) {
+            assert_eq!(back.value().to_bits(), m.value().to_bits(), "{text}");
+        }
+    }
 }
 
 #[test]

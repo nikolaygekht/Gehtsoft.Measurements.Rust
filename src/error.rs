@@ -17,7 +17,15 @@ pub enum Error {
     #[error("`{0}` is not a valid measurement")]
     InvalidMeasurement(String),
 
-    /// The format string is not one of `"NF"`, `""`, `"ND"`, `"N<k>"`, `"F<k>"`.
+    /// The format string is not one of the supported .NET numeric formats: `"NF"`, `""`, `"ND"`,
+    /// `"N<k>"`, `"F<k>"`, `"E<k>"`, `"G<k>"`, `"R"` (custom patterns such as `"0.00"` and the
+    /// `C`/`P`/`D`/`X` formats are not supported).
     #[error("unsupported measurement format `{0}`")]
     InvalidFormat(String),
+
+    /// An argument is out of its range: a range whose lowest value is above its highest one
+    /// (`clamp`), a number of decimals .NET does not round to (`round`, more than 15), a date
+    /// outside the supported range (C# `ArgumentException` / `ArgumentOutOfRangeException`).
+    #[error("invalid argument: {0}")]
+    InvalidArgument(String),
 }

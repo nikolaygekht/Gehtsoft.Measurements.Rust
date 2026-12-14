@@ -7,6 +7,15 @@ use gehtsoft_measurements::*;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+/// The columns of `cs gen` after kind, unit and bits (the same list as `Formats` in
+/// ../cs/Program.cs).
+const FORMATS: [&str; 18] = [
+    "NF", "ND", "N0", "N1", "N2", "N3", "F3", "E0", "E3", "E6", "e3", "G", "G3", "g3", "G7", "G15",
+    "G17", "R",
+];
+/// The formats whose text must read back as exactly the same value.
+const ROUND_TRIP: [&str; 4] = ["NF", "G", "G17", "R"];
+
 #[derive(Default)]
 struct Stats {
     lines: usize,
@@ -24,34 +33,24 @@ fn check<U: Unit>(f: &[&str], stats: &mut Stats, out: &mut String) {
             stats.examples.push(s);
         }
     };
-    for (i, (name, format)) in [
-        ("NF", Format::Full),
-        ("ND", Format::DefaultAccuracy),
-        ("N0", Format::Number(0)),
-        ("N1", Format::Number(1)),
-        ("N2", Format::Number(2)),
-        ("N3", Format::Number(3)),
-        ("F3", Format::Fixed(3)),
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    for (i, &name) in FORMATS.iter().enumerate() {
+        let format: Format = name.parse().expect("format");
         let cs = f[3 + i];
         let rs = m.format(format);
         if rs != cs {
             *stats.format_diff.entry(name).or_default() += 1;
             example(format!("{name} {:e}: C# {cs:?} Rust {rs:?}", value), stats);
         }
-        // Rust reads every C# string; NF must come back exactly
+        // Rust reads every C# string; the round-trip formats must come back exactly
         match Measurement::<U>::parse(cs) {
             Ok(back) if back.unit() == unit => {
-                if name == "NF"
+                if ROUND_TRIP.contains(&name)
                     && !(back.value().to_bits() == value.to_bits()
                         || (value.is_nan() && back.value().is_nan()))
                 {
                     stats.parse_fail += 1;
                     example(
-                        format!("NF read back wrong: {cs:?} -> {:e}", back.value()),
+                        format!("{name} read back wrong: {cs:?} -> {:e}", back.value()),
                         stats,
                     );
                 }

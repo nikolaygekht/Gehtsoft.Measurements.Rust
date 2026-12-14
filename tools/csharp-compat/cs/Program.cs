@@ -3,13 +3,23 @@ using Gehtsoft.Measurements;
 
 // The C# half of the text compatibility check, see ../README.md.
 //
-// gen <file>:   kind \t unit name \t value bits \t NF \t ND \t N0 \t N1 \t N2 \t N3 \t F3   (C# output)
-// check <file>: kind \t unit name \t value bits \t text                   (Rust output, parsed by C#)
-// grammar:      prints how .NET reads the number-grammar cases of src/number.rs tests
+// gen <file>:     kind \t unit name \t value bits \t one column per format in Formats   (C# output)
+// check <file>:   kind \t unit name \t value bits \t text                 (Rust output, parsed by C#)
+// grammar:        prints how .NET reads the number-grammar cases of src/number.rs tests
+// oledate <file>: dumps DateTime.FromOADate/ToOADate results for tests/data/oledate.tsv
 //
 // When unit kinds are added on the Rust side, add them to `Gen` calls and `Check` dispatch here
 // and to the dispatch in ../rs/src/main.rs.
 var inv = CultureInfo.InvariantCulture;
+// the order of the columns of `gen`; ../rs/src/main.rs has the same list
+string[] Formats = { "NF", "ND", "N0", "N1", "N2", "N3", "F3", "E0", "E3", "E6", "e3", "G", "G3", "g3", "G7", "G15", "G17", "R" };
+
+if (args[0] == "oledate")
+{
+    using var w = new StreamWriter(args[1]) { NewLine = "\n" };
+    OleDate.Dump(w);
+    return;
+}
 
 if (args[0] == "grammar")
 {
@@ -103,9 +113,8 @@ void Gen<T>(StreamWriter w, List<double> values) where T : Enum
         foreach (var v in values)
         {
             var m = new Measurement<T>(v, unit);
-            w.WriteLine(string.Join("\t", kind, name, BitConverter.DoubleToInt64Bits(v).ToString("X16"),
-                m.ToString("NF", inv), m.ToString("ND", inv), m.ToString("N0", inv), m.ToString("N1", inv),
-                m.ToString("N2", inv), m.ToString("N3", inv), m.ToString("F3", inv)));
+            w.WriteLine(string.Join("\t", new[] { kind, name, BitConverter.DoubleToInt64Bits(v).ToString("X16") }
+                .Concat(Formats.Select(f => m.ToString(f, inv)))));
         }
 }
 
@@ -120,6 +129,25 @@ static List<double> Values()
         // rounding boundaries checked by hand against .NET 8
         1.2345, 1.23456, 1.2346, 2.675, 3.5, 0.0625, 0.375, 1.005, 1.015, 0.285, -1.2345, -2.675,
     };
+    // E/G: ties and carries at a number of significant digits (exact: i + 0.5 for i < 2^52;
+    // decimal: (i + 0.5) * 10^k), and the thresholds of the G exponent form
+    foreach (double i in new[] { 1.0, 9, 12, 99, 123, 999, 1234, 9999, 12345, 99999, 123456, 999999, 1234567, 9999999, 99999999999999 })
+        for (int k = -8; k <= 8; k++)
+        {
+            values.Add((i + 0.5) * Math.Pow(10, k));
+            values.Add(-(i + 0.5) * Math.Pow(10, k));
+            values.Add((i + 0.5) * Math.Pow(2, k));
+        }
+    for (int k = -7; k <= 22; k++)
+    {
+        double p = double.Parse("1e" + k, CultureInfo.InvariantCulture);
+        values.Add(p);
+        values.Add(Math.BitDecrement(p));
+        values.Add(Math.BitIncrement(p));
+        values.Add(p * 0.99995);
+        values.Add(p * 9.9995);
+        values.Add(-p * 0.9995);
+    }
     // Rounding boundaries in bulk, for N0…N3:
     // - exact ties (binary fractions ending in 5 in decimal): ±i/2, ±i/4, ±i/8, ±i/16
     // - near ties (decimal ties that are not exact in binary, so the stored value decides):
@@ -138,7 +166,7 @@ static List<double> Values()
         }
     }
     ulong state = 0x9E3779B97F4A7C15;
-    while (values.Count < 6000)
+    while (values.Count < 7000)
     {
         state ^= state >> 12; state ^= state << 25; state ^= state >> 27;
         double v = BitConverter.Int64BitsToDouble((long)(state * 0x2545F4914F6CDD1D));

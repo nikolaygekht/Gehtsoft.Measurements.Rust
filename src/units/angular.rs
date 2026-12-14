@@ -21,7 +21,8 @@ crate::define_units! {
         Mil: "mil", 2 => Divide(3200.0), Multiply(3.14159265358979);
         /// Milliradian (1/1000 of a radian).
         MRad: "mrad", 2 => Divide(1000.0);
-        /// Thousand (Soviet/Russian or Finnish military unit, 1/3000 of a circle).
+        /// Thousand (Soviet/Russian or Finnish military unit): π/3000 rad, 1/6000 of a circle (the C#
+        /// comment says 1/3000; the conversion is the same).
         Thousand: "ths", 2 => Divide(3000.0), Multiply(3.14159265358979);
         /// Inches per 100 yards.
         InchesPer100Yards: "in/100yd", 2 => Divide(3600.0), Atan;

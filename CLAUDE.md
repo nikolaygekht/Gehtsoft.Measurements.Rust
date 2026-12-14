@@ -7,12 +7,13 @@ operations as the C# library, and parse/format the `"<value><unit>"` text form (
 `"2600ft/s"`, `"1e3m"`).
 
 Consumer: `../BallisticCalculator` (path dependency during development).
-License: LGPL-2.1-or-later. Repo is private for now.
+License: LGPL-2.1-or-later. The repository is public (github.com/nikolaygekht/Gehtsoft.Measurements.Rust).
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 1–3 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/format;
-`OleDate` deferred), and the serde part of phase 4 (bare-string JSON form, the C#
-`{"value":…}` object read too) — see `CLAUDE/PLAN0.md`.
+Status: **phases 1–4 and 6 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/format with
+the .NET `NF`/`ND`/`N`/`F`/`E`/`G`/`R` formats, serde, all of `MeasurementMath` and the
+aggregation, `OleDate` points in time); phase 5 (rustdoc, README) and the documentation site are
+next — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 
@@ -20,10 +21,16 @@ Status: **phases 1–3 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/fo
 - `src/unit.rs` — `Unit` trait, `UnitInfo`, `define_units!` macro and its compile-time checks.
 - `src/measurement.rs` — `Measurement<U>`: conversion, operators, tolerance comparison.
 - `src/number.rs` — `f64` read/write in the .NET invariant grammar and layouts; public as
-  `dotnet::{parse_float, to_string, to_fixed}` (`src/dotnet.rs`) for the calculator.
-- `src/text.rs` — `Measurement::parse`/`FromStr`, `Format`, `format`, `Display`.
-- `src/math.rs` — the part of C# `MeasurementMath` the calculator uses (angle trigonometry,
-  `abs`, `kinetic_energy`); the rest comes with phase 4.
+  `dotnet::{parse_float, to_string, to_fixed, to_exponential, to_general}` (`src/dotnet.rs`)
+  for the calculator.
+- `src/text.rs` — `Measurement::parse`/`FromStr`, `Format` (`NF`, `ND`, `N`, `F`, `E`, `G`,
+  `R`), `format`, `Display`.
+- `src/oledate.rs` — `OleDate`, a point in time as an OLE Automation date, stored as .NET
+  `DateTime.Ticks` (100 ns since 0001-01-01); .NET `FromOADate`/`ToOADate`/`AddMilliseconds`/
+  `TotalMilliseconds` ported literally, ISO 8601 text (`…ss.FFFFFFF`), Julian Date, serde.
+- `src/math.rs` — C# `MeasurementMath` (methods: sign, abs, sqrt, pow, min, max, clamp, .NET
+  `round`, angle trigonometry; free functions across kinds: velocity, travel time, energy, area,
+  volume, pressure, power, force, density, weight) and the aggregation (`Sum`, `AverageExt`).
 - `src/serde_impl.rs` — serde (feature `serde`, default on): a `Measurement` as its
   full-precision string `"100yd"` (reads the C# `{"value":"100yd"}` object too), the unit enums
   as their names, `serde_unit` for unit enums declared with `define_units!`.
@@ -33,7 +40,9 @@ Status: **phases 1–3 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/fo
   tables were generated from the C# sources and are checked by the tool below.
 - `tests/` — ported C# xUnit tests; `tests/core.rs` re-declares the C# `TestUnit` with the
   public macro (covers every conversion op and macro use from outside the crate);
-  `tests/common` has `for_every_kind!`, which runs a generic check for all 17 kinds.
+  `tests/common` has `for_every_kind!`, which runs a generic check for all 17 kinds;
+  `tests/oledate.rs` checks `OleDate` bit for bit against the .NET dump
+  `tests/data/oledate.tsv` (regenerate it with `tools/csharp-compat`, `cs oledate`).
 - `tools/compare-unit-tables.js` — compares a C# unit enum with its Rust table (names by code
   point, accuracy, ops, factors). Run it for every new or changed unit file.
 - `tools/csharp-compat/` — two-way text compatibility check against the real C# library

@@ -13,7 +13,7 @@ Claude's proposal, not yet reviewed in detail — raise deviations rather than t
 | Number type | `f64` only — `DecimalMeasurement<T>` is **not** ported |
 | Cross-dimension operators (`Distance / Time → Velocity`) | **Not** added; the plain `MeasurementMath` functions (`kinetic_energy`, `velocity`, …) are ported as functions |
 | Culture | Invariant only (no `CultureInfo`/`IFormatProvider` equivalents) |
-| Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = **millisecond** (changed from second by the user 2026-12-13). Points in time: `OleDate(f64)` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), see "Points in time" below |
+| Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = **millisecond** (changed from second by the user 2026-12-13). Points in time: `OleDate` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), stored as .NET 100 ns ticks (user, 2026-12-14), the OLE double available through `value()`/`from_value()`; see "Points in time" below |
 | Toolchain | Pinned in `rust-toolchain.toml` to **1.100.1** (2026-12-13); GitHub Actions CI deferred |
 | JS / TypeScript | Measurements cross the JS boundary **as strings** (`"100yd"`); TS gets template-literal types generated from the unit tables, e.g. ``type DistanceString = `${number}${"m" \| "yd" \| …}` `` |
 | Unit declaration (2026-12-13) | `define_units!` is a plain `macro_rules!` macro, no proc-macro crate |
@@ -87,8 +87,8 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
   give `1.235`). The boundaries are pinned by `rounds_at_the_boundaries_exactly_as_dotnet`
   (`src/number.rs`, expected strings taken from .NET 8) and checked in bulk by
   `tools/csharp-compat` (exact and near ties for `N0`…`N3`). ±∞/NaN as
-  `Infinity`/`-Infinity`/`NaN`. Other .NET format strings (`E`, `G`, custom) are deferred to
-  phase 6 (`Error::InvalidFormat` until then); the calculator only uses `NF` for files.
+  `Infinity`/`-Infinity`/`NaN`. `E<k>`/`G<k>`/`R` added in phase 6 (see there); custom
+  formats stay `Error::InvalidFormat`; the calculator only uses `NF` for files.
   Verified 2026-12-13 against the real C# library (`tools/csharp-compat/`, rerun it in phase
   3 for the new kinds): for 37 units ×
   2002 values (random bit patterns, specials, midpoints) Rust's `NF`/`ND`/`N3`/`F3` output was
@@ -105,7 +105,7 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
   `force`, `density`, `weight`) — durations as `Measurement<TimeUnit>` instead of `TimeSpan`.
 - **Aggregation** (`MeasurementEnumerableExtensions`): `sum`/`average` over iterators (result in
   the first element's unit), via an extension trait.
-- **TypeScript support** — ✅ done early (2026-12-13, for the calculator's phase 0b; uncommitted):
+- **TypeScript support** — ✅ done early (2026-12-13, for the calculator's phase 0b):
   module `typescript` (`src/typescript.rs`), **no** cargo feature (plain string building, no
   dependencies). `declarations::<U>("Distance")` emits `DistanceUnitName` (union of every
   primary and alternative name) and ``DistanceString = `${number}${DistanceUnitName}` ``;
@@ -153,7 +153,7 @@ not dropped — see phase 6.)
    latter come with phase 3). (The former phase 2, the C# golden generator, was dropped 2026-12-13.)
 3. **All 17 unit enums** + `TimeUnit` + `OleDate`; table comparison and conversion round
    trips for every kind.
-   - ✅ (2026-12-13, uncommitted) the 14 remaining C# enums (155 units in all 17 kinds; the 5
+   - ✅ (2026-12-13) the 14 remaining C# enums (155 units in all 17 kinds; the 5
      `[Obsolete]` members not ported). Tables **generated** from the C# sources by a one-off
      script (not kept), C# doc slips fixed by hand (`AreaUnit` "units of volume", `Pound`
      "points", `SquareMinute` "square degree", …); C# names kept, `BTU` and `kWh` with an
@@ -161,16 +161,30 @@ not dropped — see phase 6.)
      (`tests/kinds.rs`), conversion and text round trips for every kind (`for_every_kind!` in
      `tests/common`), `tools/csharp-compat` 930 155 lines × 7 formats, rounding boundaries included — Rust output character-identical
      to C#, both sides read each other's strings exactly.
-   - ✅ (2026-12-13, uncommitted) `TimeUnit` (not in C#): base **millisecond** (user's
+   - ✅ (2026-12-13) `TimeUnit` (not in C#): base **millisecond** (user's
      decision; the C# calculator stores durations as `TimeSpan.TotalMilliseconds`), units
      `ns`, `µs`/`us`, `ms`, `s`, `min`, `h`, `d`; alias `Time`. Not in `tools/csharp-compat`
      (C# has no counterpart).
-   - ⏸ `OleDate`: **deferred until the calculator is done** (user, 2026-12-13) — see
-     "Points in time"; it moves to phase 6 together with the `E`/`G` formats.
-4. **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests. (Already
-   done for the calculator, 2026-12-13, `src/math.rs`: angle `sin`/`cos`/`tan`, `atan`/`asin`/`acos`,
-   `abs`, `kinetic_energy`.)
-   ✅ **Serde part done** (2026-12-13, uncommitted; for the calculator's phase 5), `src/serde_impl.rs`,
+   - `OleDate`: moved to phase 6 (user, 2026-12-13), done there.
+4. ✅ (2026-12-14) **MeasurementMath, aggregation, serde (both converters)**, remaining ported tests.
+   **MeasurementMath** (`src/math.rs`): methods `sign` (NaN gives 1, as C#), `abs`, `sqrt`, `pow`,
+   `min`/`max` (physical value; tie or NaN keeps `self`), `clamp` (`Result`: `Error::InvalidArgument`
+   for min above max, the C# `ArgumentException`), `round(digits)` = .NET `Math.Round(double, int)`
+   (`Result`, digits 0..=15; times 10^k, `round_ties_even`, divided back for magnitudes below 1e16 —
+   so `2.675` gives `2.68` like .NET; checked **bit for bit** against 6848 .NET 8 results in
+   `tests/data/dotnet-round.tsv`, written by a one-off console), `round_to_default_accuracy` (C#
+   `Round()`), angle `sin`/`cos`/`tan`/`asin`/`acos`/`atan`; free functions in `math` (C# overloads
+   renamed): `velocity`, `velocity_from_acceleration`, `acceleration`, `travel_time` (a
+   `Measurement<TimeUnit>`: the exact quotient, not the C# `TimeSpan` ticks — deliberate),
+   `distance_traveled`, `distance_traveled_with_acceleration`, `kinetic_energy`, `rectangle_area`,
+   `rectangular_prism_volume` (the misspelled C# alias not ported), `pressure`, `power`, `force`,
+   `density`, `weight`. **Aggregation**: `std::iter::Sum` for `Measurement<U>` and
+   `&Measurement<U>` (the first element's unit; empty = zero of the base unit) and
+   `math::AverageExt::average` (`Option`: `None` for an empty iterator, C# throws). `Error` got
+   `InvalidArgument(String)`. Tests: `tests/math.rs` (31: the `double` parts of
+   `MeasurementMathTest`, `CrossDimensionMathTest`, `AggregationTest`; `GenericMathTest` tests the
+   operator interfaces, not ported).
+   ✅ **Serde part done** (2026-12-13; for the calculator's phase 5), `src/serde_impl.rs`,
    feature `serde` (default on): a `Measurement` is written as its bare full-precision string
    (`"100yd"`, `Format::Full` — the C# `MeasurementJsonConverter` form, the only one written);
    reading accepts that string and also the default C# `System.Text.Json` object form
@@ -179,13 +193,34 @@ not dropped — see phase 6.)
    names, `"\""` for inches); for unit enums a consumer declares with `define_units!`,
    `#[serde(with = "gehtsoft_measurements::serde_unit")]` does the same. Tests:
    `tests/serde.rs` (port of the C# `JsonConverterTest`, the unit enums, the JSON round trip of
-   every kind). Still open in phase 4: the rest of `MeasurementMath`, aggregation.
+   every kind).
 5. ~~TypeScript `.d.ts` generator~~ (done early, see Design); rustdoc; README; clippy/fmt clean.
-6. **Deferred until the calculator is done** (user, 2026-12-13): the remaining .NET numeric
-   format strings — at least `E<k>` (exponent, `1.235E+003`: three-digit exponent) and
-   `G<k>`/`G` (general), possibly `R` and custom patterns (`0.00`, `#,##0`) — as `Format`
-   variants with `FromStr`, verified with `tools/csharp-compat` (add them to `gen`).
-   Also `OleDate` (points in time, see below).
+6. ✅ (2026-12-14; originally deferred until after the calculator, done early on
+   request) **More .NET formats and `OleDate`.**
+   - **Formats** (`src/text.rs`, `src/number.rs`, `dotnet::{to_exponential, to_general}`):
+     `Format::Exponential { decimals, lower_case }` (`"E<k>"`/`"e<k>"`, default 6) and
+     `Format::General { digits, lower_case }` (`"G<k>"`/`"g<k>"`; `G`, `G0`, `R`, `R<k>` →
+     `digits: 0`, the shortest round-trip text — .NET ignores the precision of `R`). Measured
+     on .NET 8 (8.0.34): digits are the exact binary value rounded **half to even** for both
+     (`E0` of 2.5 = `2E+000`, `E1` of 1.25 = `1.2E+000`, `G2` of 12.5 = `12`; 2.675 → `2.67`),
+     i.e. Rust `{:.*e}`; a carry moves the exponent (`E2` of 9.9995 = `1.00E+001`, `G3` of 999.5
+     = `1E+03`). `E`: mantissa `d.ddd`, exponent sign + at least 3 digits, no point for `E0`.
+     `G<k>`: trailing zeros dropped, exponent form when the exponent **after rounding** is
+     `>= k` or `< -4` (so `1E-05` but `0.0001`; `G1` of 9.5e-5 = `0.0001`), at least 2
+     exponent digits; `G` alone uses the threshold `max(digits, 17)` (= `NF`). Precision up to
+     999 999 999 (`E1000000000` is a `FormatException`); `E1000` gives all 751 exact digits of
+     5e-324 then zeros, as Rust does — Rust's `format!` precision is capped at 800 digits
+     (≥ 767, the most an `f64` has) and padded with zeros. `e`/`g`/`r` write a lower-case `e`.
+     Custom (`0.00`, `#,##0`) and `C`/`P`/`D`/`X` stay `InvalidFormat`. `Display` unchanged.
+     Checks: `writes_the_dotnet_exponential_format`, `…general_format_with_a_precision`,
+     `huge_exponential_and_general_precisions_do_not_panic` (`src/number.rs`, expected strings
+     from .NET 8), `format_strings` (`tests/text.rs`), and `tools/csharp-compat` with 18 formats
+     (`E0 E3 E6 e3 G G3 g3 G7 G15 G17 R` added) and significant-digit ties/carries and G
+     thresholds added to the values: 1 085 000 lines, zero differences, Rust reads every C#
+     string (`NF`/`G`/`G17`/`R` bit-exact), C# reads every Rust `NF` string bit-exact.
+   - **`OleDate`** (`src/oledate.rs`): .NET ticks inside (user, 2026-12-14), .NET 8
+     `FromOADate`/`ToOADate`/`AddMilliseconds`/`TotalMilliseconds`/`FFFFFFF` text reproduced
+     bit for bit; see "Points in time" for the design as built.
 
 Phase 1–3 are what `BallisticCalculator` needs to start; 4–5 can overlap with its early phases;
 6 comes after the calculator.
@@ -196,8 +231,62 @@ The `.d.ts` generator is exercised early by the calculator's JS vertical slice (
 The user chose the **OLE Automation date** — the VB6/VBA/Excel/COM `Date` double (after
 comparing it with the astronomical Julian Date, which starts days at noon from 4713 BC). Design:
 
-- `OleDate(f64)`: whole part = days since **1899-12-30 00:00**, fraction = time of day
+- `OleDate`: whole part = days since **1899-12-30 00:00**, fraction = time of day
   (2000-01-01 12:00 = `36526.5`). Same numbers as .NET `DateTime.ToOADate()`/`FromOADate()`.
+  **As built (phase 6) it does not store the `f64`**: it stores .NET **ticks** — an `i64`
+  count of 100 ns since 0001-01-01T00:00, exactly `DateTime.Ticks` (user, 2026-12-14; it first
+  held whole milliseconds since 1899-12-30). The raw double is not ordered before 1899-12-30
+  (`-1.75` is later than `-1.25`, `-0.25` is the same instant as `0.25`), the ticks are, so
+  `Eq`/`Ord`/`Hash` are derived and exact. The origin is the .NET one so that the .NET
+  constants and conversions port literally (`DoubleDateOffset`, `OADateMinAsTicks`,
+  `MaxTicks`, `DayOfWeek = (ticks / TicksPerDay + 1) % 7`) and `ticks()`/`from_ticks()`
+  exchange values with C# `DateTime.Ticks` directly. `from_value(f64)` ports
+  `DoubleDateToTicks` (`(long)(d * 86400000.0 ± 0.5)`, then `ms -= (ms % MsPerDay) * 2` for
+  negatives — `-1.99999999999` lands on 1899-12-28, two days back, as in .NET), `value()` ports
+  `TicksToOADate` (ticks → ms **truncated towards 1899-12-30**, so before that day a fraction of
+  a millisecond moves the value one millisecond *later*: 1800-01-01T12:00:00.0009999 →
+  `-36522.500000011576`; negative fix-up; `ms / 86400000.0`). So `from_value(d).value()` is
+  .NET's `FromOADate(d).ToOADate()`.
+- Range: **0100-01-01T00:00:00 … 9999-12-31T23:59:59.9999999** (`OleDate::MIN`/`MAX`, the
+  ticks `OADateMinAsTicks` … `MaxTicks`), the dates `ToOADate` accepts. `from_value` requires
+  `-657435 < d < 2958466` like .NET, and also rejects values .NET rounds to 0099-12-31 (within
+  0.5 ms above −657435: .NET's `FromOADate` returns that `DateTime`, its own `ToOADate` then
+  throws) — a deliberate deviation; values within 0.5 ms below 2958466 throw in .NET too.
+- Arithmetic (measured on .NET 8.0.34): `date + Time`/`date - Time` (and
+  `add_duration`/`sub_duration`) are .NET `AddMilliseconds(duration in ms)` (`AddUnits`):
+  `(long)trunc(ms) * 10000 + (long)(frac(ms) * 10000)` — the fraction is **truncated** to
+  100 ns, towards zero (2.675 ms, stored as 2.67499…, adds 26 749 ticks; 0.00005 ms adds 0);
+  `|ms| > MaxMillis` (315 537 897 600 000), NaN, ±∞ and results beyond the range are errors
+  (.NET: `ArgumentOutOfRangeException`; results before 0100-01-01, which .NET allows down to
+  0001-01-01, are errors because `ToOADate` rejects them). They return `Result`, so `(date +
+  d)?`. `date - date` (and `duration_since`) is a `Time` in milliseconds computed as .NET
+  `TimeSpan.TotalMilliseconds`, `(double)ticks / 10000` — measured equal to it in 100 000 of
+  100 000 random cases (`ticks * 0.0001` differs in 31 %); above 2^53 ticks it is not the exact
+  quotient (1 ulp), deliberately, to match .NET.
+- Components: `from_parts(year, month, day, hour, minute, second, millisecond)`,
+  `from_date(y, m, d)` (validated, `Error::InvalidArgument`), accessors `year()`…`millisecond()`,
+  `microsecond()`, `nanosecond()` (.NET `DateTime.Microsecond`/`Nanosecond`), `day_of_week()`
+  (0 = Sunday, .NET `DayOfWeek`), `ticks()`/`from_ticks()`. Civil conversion: H. Hinnant's
+  `days_from_civil`/`civil_from_days` (tested against a day-by-day walk of the whole range and
+  against every .NET date in the dump).
+- Text: `Display` = the .NET custom format `yyyy-MM-ddTHH:mm:ss.FFFFFFF` (ISO 8601 without a
+  zone; the fraction of the second with up to 7 digits, trailing zeros dropped, and no point
+  when it is zero: `2000-01-01T12:00:00`, `…:00.25`, `…:00.0000001`); character-identical to
+  .NET for every date in the dump. `FromStr` reads `yyyy-MM-dd[(T|t| )HH:mm[:ss[.f{1,7}]]]`,
+  no zone (an OLE date has none). Serde (feature `serde`): written as that string; read from
+  the string, and in self-describing formats also from a number (the raw OLE value).
+- Julian Date: `to_julian_date`/`from_julian_date` from the ticks (`JD = (ticks −
+  DoubleDateOffset) / TicksPerDay + 2415018.5`), so equal to `OLE + 2415018.5` from 1899-12-30
+  on and correct before it too; proleptic Gregorian (dates before 1582-10-15 differ from
+  historical Julian-calendar dates); `f64` resolution ≈ 40 µs, so `from_julian_date` rounds to
+  whole milliseconds (a millisecond-aligned date round-trips exactly).
+- Verified bit for bit against .NET 8: `tests/data/oledate.tsv` (written by `tools/csharp-compat`
+  `cs oledate`, fixed seed, 556 KB): 2779 raw values (specials, range ends with their
+  neighbouring doubles, ±0.5 ms ties around whole days, negative fractions, random) → ticks,
+  text, day of week, `ToOADate`; 850 dates as ticks (leap/century years,
+  1899-12-28…1900-03-01, 1582-10-04/15, range ends, each also ±1/9999/−5000 ticks, random) →
+  text, `ToOADate`; 1848 `AddMilliseconds` (whole, fractional, negative, huge, NaN/±∞, to and
+  past both range ends); 297 `TotalMilliseconds`. Checked in `tests/oledate.rs`.
 - ⚠️ OLE quirk for dates **before** 1899-12-30: the value is negative but the fraction is still
   the time of day counted **forward** (`-1.25` = 1899-12-29 **06:00**, not 18:00). Calendar
   conversion and arithmetic must follow .NET `FromOADate`/`ToOADate` semantics exactly
@@ -207,5 +296,6 @@ comparing it with the astronomical Julian Date, which starts days at noon from 4
   arithmetic with `Measurement<TimeUnit>` (date ± duration, date − date → duration), ordering,
   text form ISO 8601 (`2000-01-01T12:00:00`).
 - Helper conversion to/from astronomical Julian Date (`JD = OLE + 2415018.5`, valid for
-  dates after 1899-12-30) — cheap and handy for astronomy formulas.
-- Not needed by the calculator; deferred to phase 6, after the calculator (user, 2026-12-13).
+  dates after 1899-12-30) — cheap and handy for astronomy formulas. (As built: from the linear
+  count, valid over the whole range, see above.)
+- Not needed by the calculator; deferred to phase 6 (user, 2026-12-13); done 2026-12-14.

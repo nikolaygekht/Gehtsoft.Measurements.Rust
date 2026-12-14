@@ -11,15 +11,25 @@ use crate::measurement::Measurement;
 use crate::number;
 use crate::unit::Unit;
 
-/// A format of the text form (C# format strings `"NF"`, `"ND"`, `"N<k>"`, `"F<k>"`).
+/// A format of the text form: the .NET standard numeric format applied to the value, followed by
+/// the unit name (C# `Measurement.ToString(format)`, invariant culture).
 ///
 /// [`Full`](Format::Full) is what files are written with: it reads back as exactly the same
-/// value. The other .NET numeric formats (`E<k>`, `G<k>`, …) are planned, not yet supported.
+/// value; the others round it (`General` with 17 or more digits still reads back exactly).
+/// [`Measurement::parse`] reads the output of every format, and the output is the same text C#
+/// writes for the same format string (checked by `tools/csharp-compat` for `NF`, `ND`,
+/// `N0`–`N3`, `F3`, `E0`, `E3`, `E6`, `e3`, `G`, `G3`, `g3`, `G7`, `G15`, `G17`, `R`), so C#
+/// reads it as well.
+///
+/// The digits are those of .NET Core 3.0+/.NET 8: the exact binary value rounded half to even
+/// (`1.25` with one decimal is `1.2`, `2.675` is stored as `2.67499999…` and gives `2.67`).
+/// .NET custom numeric formats (`"0.00"`, `"#,##0"`) and the other standard ones (`C`, `P`,
+/// `D`, `X`) are not supported.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Format {
     /// `"NF"` (or `""`): all the digits needed to read the value back exactly; exponent
-    /// notation for very large and very small magnitudes (`1E+15`, `1E-05`).
+    /// notation for very large and very small magnitudes (`1E+17`, `1E-05`).
     Full,
     /// `"ND"`: [`Number`](Format::Number) with the default accuracy of the unit.
     DefaultAccuracy,
@@ -27,6 +37,28 @@ pub enum Format {
     Number(usize),
     /// `"F<k>"`: `k` digits after the point, no group separators (`1234.50`).
     Fixed(usize),
+    /// `"E<k>"`/`"e<k>"`: exponent notation with `decimals` digits after the point (6 when the
+    /// format string has no number), the exponent with a sign and at least three digits:
+    /// `1.234560E+003`, `1.235e+003` (`lower_case`), `-0.000E+000`.
+    Exponential {
+        /// Digits after the point.
+        decimals: usize,
+        /// `e` instead of `E` (the format string `"e<k>"`).
+        lower_case: bool,
+    },
+    /// `"G<k>"`/`"g<k>"`: `digits` significant digits, trailing zeros dropped; fixed-point
+    /// unless the decimal exponent (after rounding) is below −4 or at least `digits`, then
+    /// exponent notation with at least two exponent digits (`1.23E+03`, `1E-05`, `0.0001`).
+    ///
+    /// `digits == 0` (`"G"`, `"G0"`, `"R"`, `"R<k>"` — .NET ignores the precision of `R`) is
+    /// the shortest text that reads back exactly, the same as [`Full`](Format::Full) when
+    /// `lower_case` is `false`.
+    General {
+        /// Significant digits; 0 for the shortest round-trip digits.
+        digits: usize,
+        /// `e` instead of `E` in the exponent (the format strings `"g<k>"`, `"r"`).
+        lower_case: bool,
+    },
 }
 
 /// The largest precision .NET accepts in a standard numeric format string.
@@ -35,8 +67,11 @@ const MAX_PRECISION: usize = 999_999_999;
 impl FromStr for Format {
     type Err = Error;
 
-    /// Parses `"NF"`, `""`, `"ND"`, `"N"`/`"N<k>"` and `"F"`/`"F<k>"` (the letters `N`/`F` of
-    /// the numeric formats also in lower case; `N`/`F` alone mean two digits, as in .NET).
+    /// Parses `"NF"`, `""`, `"ND"`, and the .NET standard numeric formats `"N<k>"`, `"F<k>"`,
+    /// `"E<k>"`, `"G<k>"`, `"R"` (the letter in either case; without the number `N`/`F` mean
+    /// two digits, `E` six, `G` the shortest round-trip digits, as in .NET; `k` up to
+    /// 999 999 999). Anything else, custom formats such as `"0.00"` included, is
+    /// [`Error::InvalidFormat`].
     fn from_str(text: &str) -> Result<Self, Error> {
         let invalid = || Error::InvalidFormat(text.to_owned());
         match text {
@@ -48,19 +83,34 @@ impl FromStr for Format {
         let kind = chars.next().ok_or_else(invalid)?;
         let digits = chars.as_str();
         let precision = if digits.is_empty() {
-            2
+            None
         } else if digits.bytes().all(|b| b.is_ascii_digit()) {
-            digits
-                .parse::<usize>()
-                .ok()
-                .filter(|p| *p <= MAX_PRECISION)
-                .ok_or_else(invalid)?
+            Some(
+                digits
+                    .parse::<usize>()
+                    .ok()
+                    .filter(|p| *p <= MAX_PRECISION)
+                    .ok_or_else(invalid)?,
+            )
         } else {
             return Err(invalid());
         };
+        let lower_case = kind.is_ascii_lowercase();
         match kind {
-            'N' | 'n' => Ok(Format::Number(precision)),
-            'F' | 'f' => Ok(Format::Fixed(precision)),
+            'N' | 'n' => Ok(Format::Number(precision.unwrap_or(2))),
+            'F' | 'f' => Ok(Format::Fixed(precision.unwrap_or(2))),
+            'E' | 'e' => Ok(Format::Exponential {
+                decimals: precision.unwrap_or(6),
+                lower_case,
+            }),
+            'G' | 'g' => Ok(Format::General {
+                digits: precision.unwrap_or(0),
+                lower_case,
+            }),
+            'R' | 'r' => Ok(Format::General {
+                digits: 0,
+                lower_case,
+            }),
             _ => Err(invalid()),
         }
     }
@@ -91,6 +141,8 @@ impl<U: Unit> Measurement<U> {
     /// assert_eq!(m.format(Format::DefaultAccuracy), "1,234.6m");
     /// assert_eq!(m.format(Format::Number(2)), "1,234.57m");
     /// assert_eq!(m.format("F3".parse().unwrap()), "1234.568m");
+    /// assert_eq!(m.format("E3".parse().unwrap()), "1.235E+003m");
+    /// assert_eq!(m.format("G3".parse().unwrap()), "1.23E+03m");
     /// ```
     pub fn format(self, format: Format) -> String {
         let mut out = String::new();
@@ -107,6 +159,13 @@ impl<U: Unit> Measurement<U> {
             }
             Format::Number(decimals) => number::write_fixed(out, self.value(), decimals, true),
             Format::Fixed(decimals) => number::write_fixed(out, self.value(), decimals, false),
+            Format::Exponential {
+                decimals,
+                lower_case,
+            } => number::write_exponential(out, self.value(), decimals, lower_case),
+            Format::General { digits, lower_case } => {
+                number::write_general(out, self.value(), digits, lower_case);
+            }
         }
         out.push_str(self.unit().name());
     }
@@ -164,7 +223,7 @@ impl<U: Unit> Display for Measurement<U> {
 }
 
 /// `Formatter::pad` would treat the precision as a maximum width, so the padding is done here.
-fn write_padded(f: &mut fmt::Formatter<'_>, text: &str) -> fmt::Result {
+pub(crate) fn write_padded(f: &mut fmt::Formatter<'_>, text: &str) -> fmt::Result {
     let length = text.chars().count();
     let padding = f.width().map_or(0, |width| width.saturating_sub(length));
     if padding == 0 {
