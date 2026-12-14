@@ -1,0 +1,76 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Text and formats</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Text and formats</h1>
+<h2>Brief</h2>
+<p>Reading and writing measurements as text, the .NET way.</p>
+<h2>Details</h2><p>The text form of a measurement is the number followed by the unit name, without a space:
+<code class="ctag">&quot;100yd&quot;</code>, <code class="ctag">&quot;2600ft/s&quot;</code>, <code class="ctag">&quot;-1.5e-3rad&quot;</code>, <code class="ctag">&quot;68°F&quot;</code>.</p>
+<p></p>
+<h1>Reading</h1>
+<p><code class="ctag">&quot;100yd&quot;.parse::&lt;Distance&gt;()</code>, or <code class="ctag">Measurement::&lt;DistanceUnit&gt;::parse(&quot;100yd&quot;)</code>:</p><ul class="main">
+  <li><p>the number follows the .NET invariant grammar: white space around it, one leading sign,
+<code class="ctag">,</code> group separators, <code class="ctag">.</code> as the decimal point, an exponent (<code class="ctag">&quot;1,000.5yd&quot;</code>, <code class="ctag">&quot; 1e3 m&quot;</code>);</p></li>
+  <li><p>the unit must end the text, and its name must be a unit of the kind; when several names
+could end it, the longest one that leaves a number in front wins (<code class="ctag">&quot;1.5mrad&quot;</code> is
+milliradians, not &quot;1.5m&quot; + &quot;rad&quot;; <code class="ctag">&quot;2in/100yd&quot;</code> is inches per 100 yards);</p></li>
+  <li><p>an error is <code class="ctag">Error::InvalidMeasurement</code> (not a measurement of this kind).</p></li>
+</ul><p></p>
+<h1>Writing</h1>
+<p><code class="ctag">Display</code> (<code class="ctag">to_string()</code>, <code class="ctag">{}</code>) writes all the digits needed to read the value back exactly
+(.NET <code class="ctag">&quot;NF&quot;</code>): <code class="ctag">&quot;274.32m&quot;</code>. <code class="ctag">{:.k}</code> writes <code class="ctag">k</code> decimals with group separators (.NET <code class="ctag">&quot;N&lt;k&gt;&quot;</code>):
+<code class="ctag">format!(&quot;{:.1}&quot;, d)</code> is <code class="ctag">&quot;1,234.5ft&quot;</code>. Width, fill and alignment work as usual.</p>
+<p><code class="ctag">format(Format::...)</code> gives the other forms; <a href="rust.Format.html"><code>Format</code></a> also parses the
+.NET format strings (<code class="ctag">&quot;N2&quot;.parse()</code>):</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="18%"><p>String</p></td>
+    <td class="thdr" width="30%"><p>Format</p></td>
+    <td class="thdr" width="52%"><p>Result for 1234.5 ft</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">NF</code>, <code class="ctag">&quot;&quot;</code></p></td>
+    <td class="tmain"><p><code class="ctag">Format::Full</code></p></td>
+    <td class="tmain"><p><code class="ctag">1234.5ft</code> — all the digits, the exact value</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">ND</code></p></td>
+    <td class="tmain"><p><code class="ctag">Format::DefaultAccuracy</code></p></td>
+    <td class="tmain"><p><code class="ctag">1,234.50ft</code> — <code class="ctag">N</code> with the unit's default accuracy</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">N&lt;k&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">Format::Number(k)</code></p></td>
+    <td class="tmain"><p><code class="ctag">N2</code>: <code class="ctag">1,234.50ft</code> — <code class="ctag">k</code> decimals, group separators</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">F&lt;k&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">Format::Fixed(k)</code></p></td>
+    <td class="tmain"><p><code class="ctag">F1</code>: <code class="ctag">1234.5ft</code> — <code class="ctag">k</code> decimals, no separators</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">E&lt;k&gt;</code>, <code class="ctag">e&lt;k&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">Format::Exponential</code></p></td>
+    <td class="tmain"><p><code class="ctag">E3</code>: <code class="ctag">1.234E+003ft</code> — an exponent of at least 3 digits</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">G&lt;k&gt;</code>, <code class="ctag">g&lt;k&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">Format::General</code></p></td>
+    <td class="tmain"><p><code class="ctag">G3</code>: <code class="ctag">1.23E+03ft</code> — <code class="ctag">k</code> significant digits; <code class="ctag">G</code> alone = <code class="ctag">NF</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">R</code></p></td>
+    <td class="tmain"><p><code class="ctag">Format::General</code></p></td>
+    <td class="tmain"><p><code class="ctag">1234.5ft</code> — round-trip, the same as <code class="ctag">NF</code></p></td>
+  </tr>
+</table><p>Rounding is that of .NET 8: the exact binary value is rounded, and exact ties go to even —
+<code class="ctag">1234.5</code> in <code class="ctag">E3</code> is <code class="ctag">1.234E+003</code>, <code class="ctag">1.25</code> in <code class="ctag">N1</code> is <code class="ctag">1.2</code>. Custom .NET patterns (<code class="ctag">0.00</code>,
+<code class="ctag">#,##0</code>) and the <code class="ctag">C</code>/<code class="ctag">P</code>/<code class="ctag">D</code>/<code class="ctag">X</code> formats are not supported (<code class="ctag">Error::InvalidFormat</code>).</p>
+<p></p>
+<h1>Compatibility with C#</h1>
+<p>The text is checked against the real C# library in both directions: for every unit and
+thousands of values (random, special, rounding boundaries) the output of all these formats is
+character-identical to the C# output, every C# string is read back here, and C# reads every
+string written here to the same bits. Only the invariant culture is supported.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

@@ -1,0 +1,74 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Format</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>enum <b>Format</b></code></h1>
+<h2>Brief</h2>
+<p>A format of the text form: a .NET standard numeric format of the value, then the unit name.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::Format</code> (<code class="ctag">#[non_exhaustive]</code>; derives <code class="ctag">Clone</code>, <code class="ctag">Copy</code>, <code class="ctag">Debug</code>,
+<code class="ctag">PartialEq</code>, <code class="ctag">Eq</code>), the argument of
+<a href="rust.Measurement.format.html"><code>Measurement::format</code></a> (C# <code class="ctag">Measurement.ToString(format)</code>,
+invariant culture). <code class="ctag">Full</code> is what files are written with: it reads back as exactly the same
+value; the others round it (<code class="ctag">General</code> with 17 or more digits still reads back exactly).
+<a href="rust.Measurement.parse.html"><code>Measurement::parse</code></a> reads the output of every format,
+and the output is the text C# writes for the same format string, so C# reads it as well.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="30%"><p>Variant</p></td>
+    <td class="thdr" width="15%"><p>Format string</p></td>
+    <td class="thdr" width="55%"><p>Text</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Full</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;NF&quot;</code>, <code class="ctag">&quot;&quot;</code></p></td>
+    <td class="tmain"><p>All the digits needed to read the value back exactly (shortest round trip); exponent notation for very large and very small magnitudes: <code class="ctag">1234.5678m</code>, <code class="ctag">1E+17m</code>, <code class="ctag">1E-05m</code>. <code class="ctag">{}</code> of <code class="ctag">Display</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">DefaultAccuracy</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;ND&quot;</code></p></td>
+    <td class="tmain"><p><code class="ctag">Number</code> with the default accuracy of the unit: <code class="ctag">1,234.6m</code> (a meter has 1 decimal).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Number(usize)</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;N&lt;k&gt;&quot;</code>, <code class="ctag">&quot;N&quot;</code> = <code class="ctag">&quot;N2&quot;</code></p></td>
+    <td class="tmain"><p><code class="ctag">k</code> digits after the point, <code class="ctag">,</code> between groups of thousands: <code class="ctag">1,234.57m</code>. <code class="ctag">{:.k}</code> of <code class="ctag">Display</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Fixed(usize)</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;F&lt;k&gt;&quot;</code>, <code class="ctag">&quot;F&quot;</code> = <code class="ctag">&quot;F2&quot;</code></p></td>
+    <td class="tmain"><p><code class="ctag">k</code> digits after the point, no group separators: <code class="ctag">1234.568m</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Exponential { decimals: usize, lower_case: bool }</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;E&lt;k&gt;&quot;</code>, <code class="ctag">&quot;e&lt;k&gt;&quot;</code>, <code class="ctag">&quot;E&quot;</code> = <code class="ctag">&quot;E6&quot;</code></p></td>
+    <td class="tmain"><p>Exponent notation with <code class="ctag">decimals</code> digits after the point, the exponent with a sign and at least three digits: <code class="ctag">1.235E+003m</code>, <code class="ctag">1.235e+003m</code> (<code class="ctag">lower_case</code>), <code class="ctag">-0.000E+000m</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">General { digits: usize, lower_case: bool }</code></p></td>
+    <td class="tmain"><p><code class="ctag">&quot;G&lt;k&gt;&quot;</code>, <code class="ctag">&quot;g&lt;k&gt;&quot;</code>, <code class="ctag">&quot;G&quot;</code>, <code class="ctag">&quot;R&quot;</code>, <code class="ctag">&quot;r&quot;</code></p></td>
+    <td class="tmain"><p><code class="ctag">digits</code> significant digits, trailing zeros dropped; fixed point unless the decimal exponent (after rounding) is below -4 or at least <code class="ctag">digits</code>, then exponent notation with at least two exponent digits: <code class="ctag">1.23E+03m</code>, <code class="ctag">0.0001m</code>, <code class="ctag">1E-05m</code>. <code class="ctag">digits == 0</code> (<code class="ctag">&quot;G&quot;</code>, <code class="ctag">&quot;G0&quot;</code>, <code class="ctag">&quot;R&quot;</code>, <code class="ctag">&quot;R&lt;k&gt;&quot;</code>: .NET ignores the precision of <code class="ctag">R</code>) is the shortest round-trip text, as <code class="ctag">Full</code> when not <code class="ctag">lower_case</code>.</p></td>
+  </tr>
+</table><p>The digits are those of .NET Core 3.0 and later: the exact binary value rounded half to even
+(<code class="ctag">1.25</code> with one decimal is <code class="ctag">1.2</code>; <code class="ctag">2.675</code>, stored as <code class="ctag">2.67499999...</code>, gives <code class="ctag">2.67</code>). .NET
+custom numeric formats (<code class="ctag">&quot;0.00&quot;</code>, <code class="ctag">&quot;#,##0&quot;</code>) and the other standard ones (<code class="ctag">C</code>, <code class="ctag">P</code>, <code class="ctag">D</code>, <code class="ctag">X</code>)
+are not supported.</p>
+<p><b>FromStr.</b> <code class="ctag">Format</code> implements <code class="ctag">FromStr</code> for the C# format strings: <code class="ctag">&quot;NF&quot;</code>, <code class="ctag">&quot;&quot;</code>, <code class="ctag">&quot;ND&quot;</code>,
+and <code class="ctag">&quot;N&lt;k&gt;&quot;</code>, <code class="ctag">&quot;F&lt;k&gt;&quot;</code>, <code class="ctag">&quot;E&lt;k&gt;&quot;</code>, <code class="ctag">&quot;G&lt;k&gt;&quot;</code>, <code class="ctag">&quot;R&quot;</code> with the letter in either case (the case
+matters only for <code class="ctag">E</code>, <code class="ctag">G</code> and <code class="ctag">R</code>, as the case of the exponent letter) and <code class="ctag">k</code> from 0 to
+999 999 999. Without the number <code class="ctag">N</code> and <code class="ctag">F</code> mean two digits, <code class="ctag">E</code> six, <code class="ctag">G</code> the shortest
+round-trip digits, as in .NET. Anything else is <code class="ctag">Error::InvalidFormat</code>
+(<a href="rust.Error.html"><code>Error</code></a>).</p><div id="open16" style="display:none">
+  <p>Formats&nbsp;<a href="javascript: showdiv('close16'); hidediv('open16');" onclick="javascript: showdiv('close16'); hidediv('open16');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close16" style="display:inline">
+  <p>Formats&nbsp;<a href="javascript: showdiv('open16'); hidediv('close16');" onclick="javascript: showdiv('open16'); hidediv('close16');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example16"><code class="rust">use gehtsoft_measurements::{DistanceUnit, Format};
+ 
+let m = DistanceUnit::Meter.new(1234.5678);
+assert_eq!(m.format(Format::Full), &quot;1234.5678m&quot;);
+assert_eq!(m.format(Format::DefaultAccuracy), &quot;1,234.6m&quot;);
+assert_eq!(m.format(Format::Fixed(3)), &quot;1234.568m&quot;);
+assert_eq!(m.format(&quot;E3&quot;.parse::&lt;Format&gt;()?), &quot;1.235E+003m&quot;);
+assert_eq!(format!(&quot;{:.2}&quot;, m), &quot;1,234.57m&quot;);</code></pre>
+</div><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

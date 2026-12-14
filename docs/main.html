@@ -1,0 +1,71 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Gehtsoft Measurements for Rust</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Gehtsoft Measurements for Rust</h1><p>Physical values that <b>remember their unit</b>. A distance of 300 yards stays 300 yards until
+you ask for it in meters; you can add feet to meters, compare grains with grams, read
+<code class="ctag">&quot;2600ft/s&quot;</code> from a file and write <code class="ctag">&quot;91.44m&quot;</code> back — and nothing silently turns into a bare
+number.</p>
+<p>The crate <code class="ctag">gehtsoft-measurements</code> is the Rust port of the C# library
+<a href="https://github.com/gehtsoft-usa/Gehtsoft.Measurements" target="_blank">Gehtsoft.Measurements</a>
+1.1.18: the same units, the same conversion arithmetic and the same text form, so values
+written by one are read by the other exactly. It was ported for, and is used by, the
+<a href="https://nikolaygekht.github.io/BallisticCalculator.Rust/" target="_blank">ballistic calculator for Rust,
+JavaScript and C</a>.</p><p>A taste</p>
+<pre class="example" id="example1"><code class="rust">use gehtsoft_measurements::*;
+ 
+let range = DistanceUnit::Yard.new(300.0);
+assert_eq!(range.to_string(), &quot;300yd&quot;);                   // still yards
+assert!((range.value_in(DistanceUnit::Meter) - 274.32).abs() &lt; 1e-9);
+ 
+let total = range + DistanceUnit::Meter.new(100.0);      // in the unit of the left side
+assert_eq!(total.unit(), DistanceUnit::Yard);
+assert!(DistanceUnit::Yard.new(1.0) == DistanceUnit::Inch.new(36.0));
+ 
+let velocity: Velocity = &quot;2600ft/s&quot;.parse()?;
+assert_eq!(velocity.to(VelocityUnit::MetersPerSecond).format(Format::Fixed(1)), &quot;792.5m/s&quot;);</code></pre><p></p>
+<h1>What is inside</h1><ul class="main">
+  <li><p><b>18 kinds, 162 units</b>: distance, velocity, angle (MOA, mrad, NATO mil, inches per 100
+yards included), weight, energy, pressure, temperature, time, area, volume, density, force,
+power, torque, acceleration, rotational speed, solid angle, fuel consumption; see
+<a href="units.html">Units</a>.</p></li>
+  <li><p><b>Arithmetic and comparison</b> across the units of a kind; see <a href="guide.measurements.html">Measurements</a>.</p></li>
+  <li><p><b>Text</b> in the .NET style, read and written exactly as the C# library does; see <a href="guide.text.html">Text and formats</a>.</p></li>
+  <li><p><b>Math</b>: rounding, min, max, clamp, trigonometry, formulas across kinds, sum and average; see <a href="guide.math.html">Math</a>.</p></li>
+  <li><p><b>Points in time</b>: <code class="ctag">OleDate</code>; see <a href="guide.time.html">Time and dates</a>.</p></li>
+  <li><p><b>JSON</b> (serde) and <b>TypeScript</b> declarations; see <a href="guide.serde.html">JSON</a> and <a href="guide.typescript.html">TypeScript</a>.</p></li>
+  <li><p><b>Your own units</b> with <code class="ctag">define_units!</code>; see <a href="guide.custom.html">Your own units</a>.</p></li>
+</ul><p>Start with <a href="guide.start.html">Getting started</a>; the complete API is in the
+<a href="rust.html">API reference</a>.</p>
+<p>The source is at
+<a href="https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust" target="_blank">github.com/nikolaygekht/Gehtsoft.Measurements.Rust</a>.
+Version 0.1.0; distributed under the <a href="license.html">LGPL 2.1</a>.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Articles</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="license.html">License Information</a></p>
+    <p>The library is distributed under the LGPL 2.1 or later.</p>
+  </td>
+</tr></table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Groups</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.html">Units</a></p>
+    <p>Every unit of every kind: names, default accuracy, conversion.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="guide.html">Guide</a></p>
+    <p>How to use the library.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="rust.html">API reference</a></p>
+    <p>The Rust API of the crate gehtsoft-measurements: every public type, function and macro.</p>
+  </td>
+</tr></table><script language="javascript" type="text/javascript">syncList();</script></body></html>

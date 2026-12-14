@@ -1,0 +1,27 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Differences from the C# library</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Differences from the C# library</h1>
+<h2>Brief</h2>
+<p>What is the same, what is different, and what is not ported.</p>
+<h2>Details</h2><p><b>The same:</b> the units of the 17 C# kinds with their names, accuracies and conversion factors
+(the C# constants are copied verbatim, π approximation included); the conversion arithmetic;
+the tolerance of comparisons; the text form and the numeric formats; the C# tests, ported with
+their data.</p>
+<p><b>Different, on purpose:</b></p><ul class="main">
+  <li><p>Measurements are not <code class="ctag">Eq</code>/<code class="ctag">Ord</code>/<code class="ctag">Hash</code> (the tolerance is not transitive); NaN and infinities
+compare by the <code class="ctag">f64</code> rules (C# sorts NaN first and makes infinity equal to every number).</p></li>
+  <li><p>Errors are <code class="ctag">Result</code>s, not exceptions; <code class="ctag">average</code> of nothing is <code class="ctag">None</code>.</p></li>
+  <li><p>The overloads of <code class="ctag">MeasurementMath</code> have distinct names (<code class="ctag">velocity</code> /
+<code class="ctag">velocity_from_acceleration</code>, <code class="ctag">distance_traveled</code> / <code class="ctag">distance_traveled_with_acceleration</code>);
+<code class="ctag">RecangularPrismVolume</code> (misspelled) is not ported.</p></li>
+  <li><p>Durations are <code class="ctag">Measurement&lt;TimeUnit&gt;</code> instead of <code class="ctag">TimeSpan</code> (no rounding to 100 ns ticks in
+<code class="ctag">travel_time</code>); <code class="ctag">TimeUnit</code> and <code class="ctag">OleDate</code> are new.</p></li>
+  <li><p>Unit enums are declared with <code class="ctag">define_units!</code> instead of attributes and reflection, and
+their mistakes are compile errors.</p></li>
+</ul><p><b>Not ported:</b> <code class="ctag">DecimalMeasurement</code> (the <code class="ctag">decimal</code> version), cultures (the invariant format
+only), custom .NET format patterns, the operator interfaces of .NET generic math, the
+<code class="ctag">[Obsolete]</code> units, and the unit validator (the macro makes its findings impossible).</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

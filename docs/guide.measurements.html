@@ -1,0 +1,68 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Measurements</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Measurements</h1>
+<h2>Brief</h2>
+<p>Create, convert, compute and compare values with units.</p>
+<h2>Details</h2><p>A <a href="rust.Measurement.html"><code>Measurement&lt;U&gt;</code></a> is a number and a unit of one kind <code class="ctag">U</code> (a unit
+enum such as <code class="ctag">DistanceUnit</code>). It keeps the unit it was created in.</p>
+<p></p>
+<h1>Creating</h1><ul class="main">
+  <li><p><code class="ctag">DistanceUnit::Yard.new(300.0)</code> — the short form, available on every unit;</p></li>
+  <li><p><code class="ctag">Measurement::new(300.0, DistanceUnit::Yard)</code>;</p></li>
+  <li><p><code class="ctag">&quot;300yd&quot;.parse::&lt;Distance&gt;()</code> — from text, see <a href="guide.text.html">Text and formats</a>;</p></li>
+  <li><p><code class="ctag">Measurement::&lt;DistanceUnit&gt;::zero()</code> — a zero of the base unit.</p></li>
+</ul><p><code class="ctag">value()</code> and <code class="ctag">unit()</code> give the parts back; <code class="ctag">value_in(unit)</code> gives the number in another unit,
+<code class="ctag">to(unit)</code> the measurement in another unit. <code class="ctag">Measurement::convert(value, from, to)</code> converts a
+bare number.</p>
+<p></p>
+<h1>Converting</h1>
+<p>Each kind has a <b>base unit</b> (<code class="ctag">in</code> for distances, <code class="ctag">rad</code> for angles, ...); a conversion goes
+from the unit to the base unit and from there to the target unit, with one or two arithmetic
+steps each way — the same operations, in the same order, as the C# library. A conversion to
+the same unit returns the value unchanged. The steps of every unit are in <a href="units.html">Units</a>.</p>
+<p></p>
+<h1>Arithmetic</h1><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="30%"><p>Expression</p></td>
+    <td class="thdr" width="70%"><p>Result</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a + b</code>, <code class="ctag">a - b</code></p></td>
+    <td class="tmain"><p>In the unit of <code class="ctag">a</code>; <code class="ctag">b</code> is converted into it first.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a * 2.0</code>, <code class="ctag">2.0 * a</code>, <code class="ctag">a / 2.0</code></p></td>
+    <td class="tmain"><p>In the unit of <code class="ctag">a</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a / b</code></p></td>
+    <td class="tmain"><p>A plain <code class="ctag">f64</code>: the ratio of the physical values.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">-a</code></p></td>
+    <td class="tmain"><p>In the unit of <code class="ctag">a</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a += b</code>, <code class="ctag">a -= b</code>, <code class="ctag">a *= 2.0</code>, <code class="ctag">a /= 2.0</code></p></td>
+    <td class="tmain"><p>In place.</p></td>
+  </tr>
+</table><p>There are no operators between different kinds (a distance divided by a time is not a
+velocity by itself); the formulas of the module <code class="ctag">math</code> do that, see <a href="guide.math.html">Math</a>.</p>
+<p></p>
+<h1>Comparing</h1>
+<p><code class="ctag">==</code>, <code class="ctag">!=</code>, <code class="ctag">&lt;</code>, <code class="ctag">&lt;=</code>, <code class="ctag">&gt;</code>, <code class="ctag">&gt;=</code> compare the physical values: <code class="ctag">1yd == 36in</code>. As in the C#
+library, two values are equal when they differ by at most <code class="ctag">1e-12</code> of the larger one (compared
+in the base unit), so the small errors of a conversion do not break equality. Because this
+tolerance is not transitive, a measurement implements <code class="ctag">PartialEq</code>/<code class="ctag">PartialOrd</code> but not <code class="ctag">Eq</code>,
+<code class="ctag">Ord</code> or <code class="ctag">Hash</code>: it cannot be a key of a <code class="ctag">HashMap</code> or <code class="ctag">BTreeMap</code>. NaN and infinities follow the
+<code class="ctag">f64</code> rules.</p>
+<p></p>
+<h1>Units and their names</h1>
+<p>A unit enum implements the trait <a href="rust.Unit.html"><code>Unit</code></a>: <code class="ctag">DistanceUnit::Inch.name()</code> is
+<code class="ctag">&quot;in&quot;</code>; <code class="ctag">Measurement::&lt;DistanceUnit&gt;::parse_unit_name(&quot;yd&quot;)</code> finds a unit by its name or its
+alternative name; <code class="ctag">Measurement::&lt;DistanceUnit&gt;::unit_names()</code> lists all of them. The
+aliases of the measurement types are in <a href="rust.aliases.html">Type aliases</a>.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

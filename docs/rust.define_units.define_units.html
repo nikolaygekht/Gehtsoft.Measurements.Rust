@@ -1,0 +1,81 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>define_units!</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>define_units!</b></code></h1><h2>Brief</h2>
+<p>Declares an enum of units and implements the trait Unit for it.</p>
+<h2>Details</h2><p>The syntax: optional attributes and doc comments of the enum, its visibility and name, then
+one line per unit, with optional attributes and doc comments of the variant:</p><pre class="example" id="example17"><code class="text">define_units! {
+    (attributes and doc comments of the enum)
+    [vis] enum Name {
+        (attributes and doc comments of the variant)
+        Variant: &quot;name&quot; [| &quot;alternative name&quot;], default_accuracy =&gt; first_step [, second_step];
+        ...
+    }
+}</code></pre><ul class="main">
+  <li><p><code class="ctag">&quot;name&quot;</code>: the primary name (a string literal), used to write and to parse; the
+optional <code class="ctag">| &quot;alternative&quot;</code> is accepted by parsing only.</p></li>
+  <li><p><code class="ctag">default_accuracy</code>: an integer literal, the digits of <code class="ctag">Format::DefaultAccuracy</code>.</p></li>
+  <li><p>A step is a <a href="rust.ConversionOp.html"><code>ConversionOp</code></a> variant without the enum name:
+<code class="ctag">Base</code>, <code class="ctag">Add(f)</code>, <code class="ctag">Subtract(f)</code>, <code class="ctag">SubtractFromFactor(f)</code>, <code class="ctag">Multiply(f)</code>, <code class="ctag">Divide(f)</code>,
+<code class="ctag">DivideFactor(f)</code>, <code class="ctag">Negate</code>, <code class="ctag">Tan</code>, <code class="ctag">Atan</code> or <code class="ctag">Custom(to_base_fn, from_base_fn)</code>. The
+steps describe the conversion <b>from the unit to the base unit</b>; the reverse is
+derived. Factors are <code class="ctag">f64</code> expressions (<code class="ctag">12.0</code>, <code class="ctag">4.54609 / 1.609344</code>); the functions of
+<code class="ctag">Custom</code> are <code class="ctag">fn(f64) -&gt; f64</code>.</p></li>
+</ul><p>The macro generates the enum with <code class="ctag">#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]</code>
+and the variants in the declaration order (no explicit discriminants), an inherent
+<code class="ctag">pub const fn new(self, value: f64) -&gt; Measurement&lt;Self&gt;</code>, and the implementation of
+<a href="rust.Unit.html"><code>Unit</code></a>. For serde of the new enum use
+<a href="rust.serde_unit.html"><code>serde_unit</code></a>; a <a href="rust.Measurement.html"><code>Measurement</code></a>
+of it serializes without anything more.</p>
+<p>The rules C# checks at run time (<code class="ctag">UnitUtils.GetBase</code>, <code class="ctag">UnitUtils.AddParseName</code>) are
+<b>compile errors</b> here: exactly one unit must be <code class="ctag">Base</code>; the names must be unique and
+not empty across the primary and the alternative names; <code class="ctag">Base</code> and <code class="ctag">Custom</code> must be the
+only step of their unit.</p>
+<p>A ruler (the example of the rustdoc):</p><pre class="example" id="example18"><code class="rust">use gehtsoft_measurements::{define_units, Measurement, Unit};
+
+define_units! {
+    /// Lengths of a ruler.
+    pub enum RulerUnit {
+        /// Inch (the base unit).
+        Inch: &quot;in&quot; | &quot;\&quot;&quot;, 1 =&gt; Base;
+        /// Centimeter.
+        Centimeter: &quot;cm&quot;, 1 =&gt; Divide(2.54);
+        /// Meter.
+        Meter: &quot;m&quot;, 2 =&gt; Divide(25.4), Multiply(1000.0);
+    }
+}
+
+let m = RulerUnit::Meter.new(1.0);
+assert!((m.value_in(RulerUnit::Inch) - 39.37007874015748).abs() &lt; 1e-12);
+assert_eq!(RulerUnit::BASE, RulerUnit::Inch);
+assert_eq!(RulerUnit::from_name(&quot;\&quot;&quot;), Some(RulerUnit::Inch));
+let parsed: Measurement&lt;RulerUnit&gt; = &quot;2.5cm&quot;.parse()?;</code></pre><p>Every kind of step, with custom conversion functions (the C# test unit, re-declared in
+<code class="ctag">tests/core.rs</code> of the repository):</p><pre class="example" id="example19"><code class="rust">fn custom_to_base(value: f64) -&gt; f64 {
+    (2.0 / value) - 1.0
+}
+
+fn custom_from_base(value: f64) -&gt; f64 {
+    2.0 / (value + 1.0)
+}
+
+define_units! {
+    /// C# `Gehtsoft.Measurements.Test.TestUnit`: one unit per conversion operation.
+    pub enum TestUnit {
+        Unit1: &quot;\&quot;&quot; | &quot;u1&quot;, 3 =&gt; Add(2.0);
+        Unit2: &quot;u2&quot;, 2 =&gt; Subtract(2.0);
+        Unit3: &quot;u3&quot;, 2 =&gt; SubtractFromFactor(2.0);
+        Unit4: &quot;u4&quot;, 2 =&gt; Multiply(2.0);
+        Unit5: &quot;u5&quot;, 2 =&gt; Divide(2.0);
+        Unit6: &quot;u6&quot;, 2 =&gt; DivideFactor(2.0);
+        Unit7: &quot;u7&quot;, 2 =&gt; Multiply(2.0), Add(4.0);
+        Unit8: &quot;u8&quot;, 2 =&gt; Custom(custom_to_base, custom_from_base);
+        Unit9: &quot;u9&quot;, 2 =&gt; Custom(custom_to_base, custom_from_base);
+        Unit10: &quot;u10&quot;, 2 =&gt; Tan;
+        Unit11: &quot;u11&quot;, 2 =&gt; Atan;
+        Unit12: &quot;u12&quot;, 2 =&gt; Negate;
+        Base: &quot;n1&quot; | &quot;n2&quot;, 5 =&gt; Base;
+    }
+}</code></pre><p>
+  <center><a href="rust.define_units.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.define_units');</script></body></html>

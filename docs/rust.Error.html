@@ -1,0 +1,39 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Error</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>enum <b>Error</b></code></h1>
+<h2>Brief</h2>
+<p>The error of every fallible operation of the crate.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::Error</code> (<code class="ctag">thiserror</code>, <code class="ctag">#[non_exhaustive]</code>; derives <code class="ctag">Debug</code>, <code class="ctag">Clone</code>,
+<code class="ctag">PartialEq</code>, <code class="ctag">Eq</code>). The crate never panics on bad input: everything that can fail on data
+coming from outside returns <code class="ctag">Result&lt;_, Error&gt;</code>. The messages (<code class="ctag">Display</code>) are in the last
+column.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Variant</p></td>
+    <td class="thdr" width="45%"><p>When</p></td>
+    <td class="thdr" width="30%"><p>Message</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">UnknownUnit(String)</code></p></td>
+    <td class="tmain"><p>The name belongs to no unit of the kind: <a href="rust.Measurement.parse_unit_name.html"><code>parse_unit_name</code></a>, serde of a unit (C# <code class="ctag">ParseUnitName</code> throws <code class="ctag">ArgumentException</code>).</p></td>
+    <td class="tmain"><p>unknown unit name, then the name in backquotes</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidMeasurement(String)</code></p></td>
+    <td class="tmain"><p>The text is not a measurement of the kind: no unit name of it ends the text, or the part in front of the name is not a number (<a href="rust.Measurement.parse.html"><code>parse</code></a>; C# <code class="ctag">Parse</code> throws <code class="ctag">FormatException</code>).</p></td>
+    <td class="tmain"><p>the text in backquotes, then is not a valid measurement</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidFormat(String)</code></p></td>
+    <td class="tmain"><p>The format string is not one of the supported .NET numeric formats (<a href="rust.Format.html"><code>Format</code></a>).</p></td>
+    <td class="tmain"><p>unsupported measurement format, then the text in backquotes</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">InvalidArgument(String)</code></p></td>
+    <td class="tmain"><p>An argument is out of its range: a range whose lowest value is above its highest one (<a href="rust.Measurement.clamp.html"><code>clamp</code></a>), more than 15 decimals (<a href="rust.Measurement.round.html"><code>round</code></a>), a date outside the range of <a href="rust.OleDate.html"><code>OleDate</code></a> or a text that is not a date (C# <code class="ctag">ArgumentException</code>, <code class="ctag">ArgumentOutOfRangeException</code>).</p></td>
+    <td class="tmain"><p>invalid argument: (the detail)</p></td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

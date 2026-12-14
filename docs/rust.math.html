@@ -1,0 +1,152 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>math</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>math</b></code></h1>
+<h2>Brief</h2>
+<p>Functions that combine measurements of different kinds (C# MeasurementMath).</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::math</code>, the C# <code class="ctag">MeasurementMath</code> and <code class="ctag">MeasurementEnumerableExtensions</code>:</p><ul class="main">
+  <li><p>the math of one measurement (<code class="ctag">sign</code>, <code class="ctag">abs</code>, <code class="ctag">sqrt</code>, <code class="ctag">pow</code>, <code class="ctag">min</code>, <code class="ctag">max</code>, <code class="ctag">clamp</code>, <code class="ctag">round</code>,
+<code class="ctag">round_to_default_accuracy</code>, and for angles <code class="ctag">sin</code>, <code class="ctag">cos</code>, <code class="ctag">tan</code>, <code class="ctag">asin</code>, <code class="ctag">acos</code>, <code class="ctag">atan</code>)
+are methods of <a href="rust.Measurement.html"><code>Measurement</code></a>, declared in this module;</p></li>
+  <li><p>the functions below combine kinds. The C# overloads get distinct names
+(<code class="ctag">velocity_from_acceleration</code>, <code class="ctag">distance_traveled_with_acceleration</code>). Each converts its
+arguments to SI (or, for <code class="ctag">pressure</code>, to pounds and square inches), computes, and returns
+the result in a fixed unit; convert it with <code class="ctag">to</code> as needed. Durations are
+<code class="ctag">Measurement&lt;TimeUnit&gt;</code> (<code class="ctag">Time</code>) instead of the C# <code class="ctag">TimeSpan</code>, so there are no 100 ns
+ticks;</p></li>
+  <li><p>the average of measurements is <a href="rust.AverageExt.html"><code>AverageExt</code></a>; their sum is the
+<code class="ctag">Sum</code> implementation of <a href="rust.Measurement.html"><code>Measurement</code></a>. Both accumulate in
+the unit of the first element, as C# does.</p></li>
+</ul><p>The C# <code class="ctag">RecangularPrismVolume</code> (a misspelled alias) is not ported. See
+<a href="guide.math.html">Math</a>.</p><div id="open20" style="display:none">
+  <p>Kinetic energy of a bullet&nbsp;<a href="javascript: showdiv('close20'); hidediv('open20');" onclick="javascript: showdiv('close20'); hidediv('open20');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close20" style="display:inline">
+  <p>Kinetic energy of a bullet&nbsp;<a href="javascript: showdiv('open20'); hidediv('close20');" onclick="javascript: showdiv('open20'); hidediv('close20');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example20"><code class="rust">use gehtsoft_measurements::{EnergyUnit, VelocityUnit, WeightUnit};
+use gehtsoft_measurements::math::kinetic_energy;
+ 
+let e = kinetic_energy(WeightUnit::Grain.new(168.0), VelocityUnit::FeetPerSecond.new(2700.0));
+assert_eq!(e.unit(), EnergyUnit::Joule);
+println!(&quot;{:.0}&quot;, e.to(EnergyUnit::FootPound));   // 2,719ft·lb</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.velocity.html">velocity</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity that covers distance in time, in m/s (C# MeasurementMath.Velocity(distance, time)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.velocity_from_acceleration.html">velocity_from_acceleration</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity reached from rest with acceleration in time, in m/s (C# MeasurementMath.Velocity(acceleration, time)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.acceleration.html">acceleration</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The acceleration that reaches velocity from rest in time, in m/s² (C# MeasurementMath.Acceleration).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.travel_time.html">travel_time</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The time to cover distance at velocity, in seconds (C# MeasurementMath.TravelTime).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.distance_traveled.html">distance_traveled</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance covered at a constant velocity in time, in meters (C# MeasurementMath.DistanceTraveled(velocity, time)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.distance_traveled_with_acceleration.html">distance_traveled_with_acceleration</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The distance covered from rest with a constant acceleration in time, a·t²/2, in meters (C# MeasurementMath.DistanceTraveled(acceleration, time)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.kinetic_energy.html">kinetic_energy</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The kinetic energy m·v²/2, in joules (C# MeasurementMath.KineticEnergy).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.rectangle_area.html">rectangle_area</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The area of a rectangle, in square meters (C# MeasurementMath.RectangleArea).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.rectangular_prism_volume.html">rectangular_prism_volume</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The volume of a rectangular prism with the base area and the depth, in cubic meters (C# MeasurementMath.RectangularPrismVolume).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.pressure.html">pressure</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The pressure of a weight on an area, in pounds per square inch (C# MeasurementMath.Pressure).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.power.html">power</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The mechanical power of a torque at a rotational speed, in watts (C# MeasurementMath.Power).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.force.html">force</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The force that gives a mass an acceleration, in newtons (C# MeasurementMath.Force).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.density.html">density</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The density of a mass filling a volume, in kilograms per cubic meter (C# MeasurementMath.Density).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.weight.html">weight</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The mass of a volume of a substance of a density, in kilograms (C# MeasurementMath.Weight).</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

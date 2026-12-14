@@ -1,0 +1,33 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>OleDate.from_value</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>static public method <b>OleDate.from_value</b></code></h1><h2>Brief</h2>
+<p>The date of an OLE Automation value, as .NET DateTime.FromOADate reads it.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>from_value</b>(value: f64) -&gt; Result&lt;Self, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>.NET <code class="ctag">DoubleDateToTicks</code>: the value is rounded to whole milliseconds, half away from zero,
+computed as <code class="ctag">(long)(value * 86400000.0 + 0.5)</code> (<code class="ctag">- 0.5</code> for a negative value); a negative
+value has its fraction counted forward. So a value read and written back may differ from
+the original in the last bits.</p>
+<p>Errors: NaN, a value not strictly between <code class="ctag">-657435.0</code> and <code class="ctag">2958466.0</code> (as in .NET), or a
+value that rounds out of the range <a href="rust.OleDate.MIN.html"><code>MIN</code></a> ...
+<a href="rust.OleDate.MAX.html"><code>MAX</code></a>. (.NET turns a value within half a millisecond above
+<code class="ctag">-657435.0</code> into 0099-12-31, a <code class="ctag">DateTime</code> its own <code class="ctag">ToOADate</code> then rejects; such a value is
+an error here.)</p><p>Declared in <a href="rust.OleDate.html">OleDate</a></p>
+<p>
+  <center><a href="rust.OleDate.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.OleDate');</script></body></html>

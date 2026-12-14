@@ -1,0 +1,30 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>OleDate.to_julian_date</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>OleDate.to_julian_date</b></code></h1><h2>Brief</h2>
+<p>The astronomical Julian Date.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>to_julian_date</b>(self) -&gt; f64</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>Days since 4713-01-01 BC 12:00 UT in the proleptic Julian calendar:
+<code class="ctag">OLE value + 2415018.5</code> for dates from 1899-12-30 on. Computed from the ticks, so it is correct before
+1899-12-30 as well, where the OLE value runs backwards within a day. The calendar of an
+<code class="ctag">OleDate</code> is proleptic Gregorian, so for dates before 1582-10-15 the result differs from
+that of the same historical (Julian-calendar) date; the time is whatever scale the date
+is in (UT, TT, local). The resolution of an <code class="ctag">f64</code> here is about 40 µs.</p><p>Declared in <a href="rust.OleDate.html">OleDate</a></p>
+<p>
+  <center><a href="rust.OleDate.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.OleDate');</script></body></html>

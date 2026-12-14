@@ -1,0 +1,487 @@
+@class
+    @name=OleDate
+    @key=rust.OleDate
+    @ingroup=rust
+    @brief=A point in time as an OLE Automation date, stored as .NET DateTime ticks.
+    @type=struct
+    @sort=no
+
+    `gehtsoft_measurements::OleDate`: the `Date` of VB6, VBA, Excel and COM, and .NET
+    `DateTime.ToOADate()` / `DateTime.FromOADate()`: a number of days since **1899-12-30 00:00**
+    with the time of day in the fraction (2000-01-01 12:00 is `36526.5`). No time zone. See
+    [link=guide.time]Points in time[/link].
+
+    It is stored like a .NET `DateTime`: an `i64` count of 100-nanosecond **ticks** since
+    0001-01-01T00:00 ([clink=rust.OleDate.ticks]ticks[/clink] is `DateTime.Ticks`). The OLE value
+    is converted from and to it exactly as .NET 8 `FromOADate` / `ToOADate` do, arithmetic with
+    durations is .NET `AddMilliseconds`, and the difference of two dates is .NET
+    `TimeSpan.TotalMilliseconds`; all checked bit for bit against values dumped from .NET 8.
+
+    **Before 1899-12-30** the OLE value is negative, but the fraction still counts the time of
+    day **forward**: `-1.25` is 1899-12-29 **06:00**, `-1.75` is 1899-12-29 18:00, and `-0.25`
+    is the same instant as `0.25`. The raw value is neither ordered nor linear there; comparison,
+    hashing and arithmetic use the ticks.
+
+    The range is **0100-01-01T00:00:00 to 9999-12-31T23:59:59.9999999** (the dates `ToOADate`
+    accepts), proleptic Gregorian calendar.
+
+    **Traits.**
+
+    |!30%,Trait|70%,Behaviour| >
+    |`Clone`, `Copy`, `Debug`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Hash`|derived, by the ticks: exact, in time order|
+    |`Default`|1899-12-30T00:00:00, the OLE value `0.0`|
+    |`Add<Time>`, `Sub<Time>`|`date + duration` and `date - duration` give `Result<OleDate, Error>`: [clink=rust.OleDate.add_duration]add_duration[/clink], [clink=rust.OleDate.sub_duration]sub_duration[/clink]; write `(date + duration)?`|
+    |`Sub`|`later - earlier` gives a `Time` in milliseconds: [clink=rust.OleDate.duration_since]duration_since[/clink]|
+    |`TryFrom<f64>`|[clink=rust.OleDate.from_value]from_value[/clink]|
+    |`From<OleDate> for f64`|[clink=rust.OleDate.value]value[/clink]|
+    |`Display`|ISO 8601 without a zone, the .NET custom format `yyyy-MM-ddTHH:mm:ss.FFFFFFF`: `2000-01-01T12:00:00`, with the fraction of the second when it is not zero, up to 7 digits with trailing zeros dropped (`2000-01-01T12:00:00.25`, `...:00.0000001`); width, fill and alignment are honoured|
+    |`FromStr`|ISO 8601 without a zone: `yyyy-MM-dd`, optionally followed by `T` (or `t` or a space) and `HH:mm`, `HH:mm:ss` or `HH:mm:ss.f` with one to seven fraction digits; a four-digit year. Malformed text, a date that does not exist, or a zone (`Z`, `+01:00`) is `Error::InvalidArgument`|
+    |`Serialize`, `Deserialize`|feature `serde`: the ISO 8601 text; reading also accepts a number in self-describing formats such as JSON, the raw OLE value|
+
+    Every error of the type is `Error::InvalidArgument` ([clink=rust.Error]Error[/clink]).
+
+    @example
+        @title=Dates
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{OleDate, TimeUnit};
+        !
+        !let noon = OleDate::from_parts(2000, 1, 1, 12, 0, 0, 0)?;
+        !assert_eq!(noon.value(), 36526.5);
+        !assert_eq!(noon.ticks(), 630_823_248_000_000_000);
+        !assert_eq!(noon.to_string(), "2000-01-01T12:00:00");
+        !
+        !let morning = OleDate::from_value(-1.25)?;
+        !assert_eq!(morning.to_string(), "1899-12-29T06:00:00");
+        !
+        !let later = (morning + TimeUnit::Hour.new(36.0))?;
+        !assert_eq!(later.to_string(), "1899-12-30T18:00:00");
+        !assert_eq!(later.value(), 0.75);
+        !assert_eq!((later - morning).value_in(TimeUnit::Hour), 36.0);
+        !
+        !assert_eq!("2000-01-01T12:00:00".parse::<OleDate>()?, noon);
+        !assert_eq!(noon.to_julian_date(), 2_451_545.0);
+    @end
+
+    @member
+        @type=field
+        @name=MIN
+        @key=MIN
+        @scope=class
+        @visibility=public
+        @brief=The earliest date, 0100-01-01T00:00:00 (OLE value -657434.0).
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=MIN
+            @return=OleDate
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=MAX
+        @key=MAX
+        @scope=class
+        @visibility=public
+        @brief=The latest date, 9999-12-31T23:59:59.9999999 (.NET DateTime.MaxValue).
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=MAX
+            @return=OleDate
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=from_ticks
+        @key=from_ticks
+        @scope=class
+        @visibility=public
+        @brief=The date of a .NET DateTime.Ticks value (100 ns since 0001-01-01T00:00).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_ticks
+            @params=ticks: i64
+            @return=Result<Self, Error>
+        @end
+
+        Errors: a value outside [clink=rust.OleDate.MIN]MIN[/clink] ...
+        [clink=rust.OleDate.MAX]MAX[/clink], i.e. before 0100-01-01 (`ToOADate` rejects those)
+        or after 9999-12-31T23:59:59.9999999.
+    @end
+
+    @member
+        @type=method
+        @name=ticks
+        @key=ticks
+        @scope=instance
+        @visibility=public
+        @brief=The .NET DateTime.Ticks: 100 ns since 0001-01-01T00:00.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=ticks
+            @params=self
+            @return=i64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=from_value
+        @key=from_value
+        @scope=class
+        @visibility=public
+        @brief=The date of an OLE Automation value, as .NET DateTime.FromOADate reads it.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_value
+            @params=value: f64
+            @return=Result<Self, Error>
+        @end
+
+        .NET `DoubleDateToTicks`: the value is rounded to whole milliseconds, half away from zero,
+        computed as `(long)(value * 86400000.0 + 0.5)` (`- 0.5` for a negative value); a negative
+        value has its fraction counted forward. So a value read and written back may differ from
+        the original in the last bits.
+
+        Errors: NaN, a value not strictly between `-657435.0` and `2958466.0` (as in .NET), or a
+        value that rounds out of the range [clink=rust.OleDate.MIN]MIN[/clink] ...
+        [clink=rust.OleDate.MAX]MAX[/clink]. (.NET turns a value within half a millisecond above
+        `-657435.0` into 0099-12-31, a `DateTime` its own `ToOADate` then rejects; such a value is
+        an error here.)
+    @end
+
+    @member
+        @type=method
+        @name=value
+        @key=value
+        @scope=instance
+        @visibility=public
+        @brief=The OLE Automation value, as .NET DateTime.ToOADate computes it.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=value
+            @params=self
+            @return=f64
+        @end
+
+        .NET `TicksToOADate`: the ticks are truncated to whole milliseconds **towards
+        1899-12-30** (so before that day a fraction of a millisecond moves the value one
+        millisecond later), then divided by 86 400 000.
+    @end
+
+    @member
+        @type=method
+        @name=from_parts
+        @key=from_parts
+        @scope=class
+        @visibility=public
+        @brief=The date and time from calendar components.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_parts
+            @params=year: i32, month: u32, day: u32, hour: u32, minute: u32, second: u32, millisecond: u32
+            @return=Result<Self, Error>
+        @end
+
+        Proleptic Gregorian `year` 100 to 9999, `month` 1 to 12, `day` 1 to the length of the
+        month, `hour` 0 to 23, `minute` 0 to 59, `second` 0 to 59, `millisecond` 0 to 999.
+        Anything else is an error. For a finer time add a duration or use
+        [clink=rust.OleDate.from_ticks]from_ticks[/clink].
+    @end
+
+    @member
+        @type=method
+        @name=from_date
+        @key=from_date
+        @scope=class
+        @visibility=public
+        @brief=Midnight of the given day.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_date
+            @params=year: i32, month: u32, day: u32
+            @return=Result<Self, Error>
+        @end
+
+        [clink=rust.OleDate.from_parts]from_parts[/clink] with a zero time.
+    @end
+
+    @member
+        @type=method
+        @name=year
+        @key=year
+        @scope=instance
+        @visibility=public
+        @brief=The year, 100 to 9999.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=year
+            @params=self
+            @return=i32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=month
+        @key=month
+        @scope=instance
+        @visibility=public
+        @brief=The month, 1 to 12.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=month
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=day
+        @key=day
+        @scope=instance
+        @visibility=public
+        @brief=The day of the month, 1 to 31.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=day
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=hour
+        @key=hour
+        @scope=instance
+        @visibility=public
+        @brief=The hour, 0 to 23.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=hour
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=minute
+        @key=minute
+        @scope=instance
+        @visibility=public
+        @brief=The minute, 0 to 59.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=minute
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=second
+        @key=second
+        @scope=instance
+        @visibility=public
+        @brief=The second, 0 to 59.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=second
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=millisecond
+        @key=millisecond
+        @scope=instance
+        @visibility=public
+        @brief=The millisecond, 0 to 999 (.NET DateTime.Millisecond).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=millisecond
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=microsecond
+        @key=microsecond
+        @scope=instance
+        @visibility=public
+        @brief=The microsecond within the millisecond, 0 to 999 (.NET DateTime.Microsecond).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=microsecond
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=nanosecond
+        @key=nanosecond
+        @scope=instance
+        @visibility=public
+        @brief=The nanosecond within the microsecond, 0 to 900 in steps of 100 (.NET DateTime.Nanosecond).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=nanosecond
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=day_of_week
+        @key=day_of_week
+        @scope=instance
+        @visibility=public
+        @brief=The day of the week as .NET DayOfWeek: 0 = Sunday, 1 = Monday, ..., 6 = Saturday.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=day_of_week
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=add_duration
+        @key=add_duration
+        @scope=instance
+        @visibility=public
+        @brief=The date a duration later (earlier for a negative duration), as .NET DateTime.AddMilliseconds.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=add_duration
+            @params=self, duration: Time
+            @return=Result<Self, Error>
+        @end
+
+        Exactly as .NET 8 `AddMilliseconds(duration in ms)`: the whole milliseconds and the
+        fraction are converted to ticks separately, the fraction **truncated** towards zero to
+        100 ns (so `2.675ms`, stored as 2.67499..., adds 26 749 ticks). The `+` operator does the
+        same.
+
+        Errors: NaN, a duration of more than 315 537 897 600 000 ms either way (.NET
+        `MaxMillis`), or a result outside [clink=rust.OleDate.MIN]MIN[/clink] ...
+        [clink=rust.OleDate.MAX]MAX[/clink] (.NET throws `ArgumentOutOfRangeException` in each
+        case, except below 0100-01-01, where its `ToOADate` throws later).
+    @end
+
+    @member
+        @type=method
+        @name=sub_duration
+        @key=sub_duration
+        @scope=instance
+        @visibility=public
+        @brief=The date a duration earlier: add_duration of the negated duration.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sub_duration
+            @params=self, duration: Time
+            @return=Result<Self, Error>
+        @end
+
+        .NET `AddMilliseconds(-ms)`. The `-` operator with a `Time` does the same.
+    @end
+
+    @member
+        @type=method
+        @name=duration_since
+        @key=duration_since
+        @scope=instance
+        @visibility=public
+        @brief=The time from earlier to self (negative when earlier is later), in milliseconds.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=duration_since
+            @params=self, earlier: OleDate
+            @return=Time
+        @end
+
+        Computed as .NET `TimeSpan.TotalMilliseconds` does, `(double)ticks / 10000` (the tick
+        count may exceed 2^53, so this is not always the exact quotient). The `-` operator between
+        two dates does the same. Convert the result with
+        [clink=rust.Measurement.to]Measurement::to[/clink] for other units.
+    @end
+
+    @member
+        @type=method
+        @name=to_julian_date
+        @key=to_julian_date
+        @scope=instance
+        @visibility=public
+        @brief=The astronomical Julian Date.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_julian_date
+            @params=self
+            @return=f64
+        @end
+
+        Days since 4713-01-01 BC 12:00 UT in the proleptic Julian calendar:
+        `OLE value + 2415018.5` for dates from 1899-12-30 on. Computed from the ticks, so it is correct before
+        1899-12-30 as well, where the OLE value runs backwards within a day. The calendar of an
+        `OleDate` is proleptic Gregorian, so for dates before 1582-10-15 the result differs from
+        that of the same historical (Julian-calendar) date; the time is whatever scale the date
+        is in (UT, TT, local). The resolution of an `f64` here is about 40 µs.
+    @end
+
+    @member
+        @type=method
+        @name=from_julian_date
+        @key=from_julian_date
+        @scope=class
+        @visibility=public
+        @brief=The date of an astronomical Julian Date, rounded to whole milliseconds.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_julian_date
+            @params=julian_date: f64
+            @return=Result<Self, Error>
+        @end
+
+        Rounded half away from zero: finer digits are not meaningful at the resolution of an
+        `f64` Julian Date (about 40 µs), and so a millisecond-aligned date survives the round trip
+        exactly; see [clink=rust.OleDate.to_julian_date]to_julian_date[/clink]. Errors: NaN,
+        infinities and dates outside [clink=rust.OleDate.MIN]MIN[/clink] ...
+        [clink=rust.OleDate.MAX]MAX[/clink] (JD 1 757 584.5 to 5 373 484.5).
+    @end
+@end

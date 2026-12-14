@@ -1,0 +1,27 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Measurement.clamp</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>Measurement.clamp</b></code></h1><h2>Brief</h2>
+<p>The measurement limited to the range min...max (C# MeasurementMath.Clamp).</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>clamp</b>(self, min: Self, max: Self) -&gt; Result&lt;Self, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p><code class="ctag">min</code> when the measurement is below the range, <code class="ctag">max</code> when above, itself otherwise (also
+when it cannot be compared, NaN). Errors: <code class="ctag">Error::InvalidArgument</code> when <code class="ctag">min</code> is above
+<code class="ctag">max</code> (C# <code class="ctag">ArgumentException</code>).</p><p>Declared in <a href="rust.Measurement.html">Measurement</a></p>
+<p>
+  <center><a href="rust.Measurement.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.Measurement');</script></body></html>

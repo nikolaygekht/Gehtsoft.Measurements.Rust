@@ -1,0 +1,138 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Unit</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>trait <b>Unit</b></code></h1>
+<h2>Brief</h2>
+<p>A unit of one kind of measurement: the trait of the unit enums.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::Unit</code>, declared as
+<code class="ctag">pub trait Unit: Copy + Eq + Hash + Debug + 'static</code>. Every unit enum of the crate
+(<code class="ctag">DistanceUnit</code>, <code class="ctag">AngularUnit</code>, ..., see <a href="units.html">Units</a>) implements it, and so does
+every enum declared with <a href="rust.define_units.html"><code>define_units!</code></a>: use the macro rather
+than implementing the trait by hand. It replaces the C# convention of an <code class="ctag">enum</code> with
+<code class="ctag">[Unit]</code> and <code class="ctag">[Conversion]</code> attributes read through reflection.</p>
+<p><code class="ctag">BASE</code>, <a href="rust.Unit.units.html"><code>units</code></a> and <a href="rust.Unit.info.html"><code>info</code></a> are what
+an implementation provides; the other methods have default implementations that read the
+unit's <a href="rust.UnitInfo.html"><code>UnitInfo</code></a>. The enums of <code class="ctag">define_units!</code> also have an
+inherent <code class="ctag">pub const fn new(self, value: f64) -&gt; Measurement&lt;Self&gt;</code>, the same as
+<a href="rust.Unit.new.html"><code>Unit::new</code></a> but usable in constants; <code class="ctag">DistanceUnit::Yard.new(100.0)</code>
+calls it without importing the trait.</p><div id="open12" style="display:none">
+  <p>A unit and its description&nbsp;<a href="javascript: showdiv('close12'); hidediv('open12');" onclick="javascript: showdiv('close12'); hidediv('open12');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close12" style="display:inline">
+  <p>A unit and its description&nbsp;<a href="javascript: showdiv('open12'); hidediv('close12');" onclick="javascript: showdiv('open12'); hidediv('close12');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example12"><code class="rust">use gehtsoft_measurements::{DistanceUnit, Unit};
+ 
+assert_eq!(DistanceUnit::BASE, DistanceUnit::Inch);
+assert_eq!(DistanceUnit::Yard.name(), &quot;yd&quot;);
+assert_eq!(DistanceUnit::from_name(&quot;\&quot;&quot;), Some(DistanceUnit::Inch));
+assert_eq!(DistanceUnit::Foot.to_base(1.0), 12.0);
+for info in DistanceUnit::units() {
+    println!(&quot;{:?} {} {}&quot;, info.unit, info.name, info.default_accuracy);
+}</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.BASE.html">BASE</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The base unit of the kind: every conversion goes through it.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.units.html">units</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>All units of the kind, in declaration order.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.from_name.html">from_name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Finds the unit by its primary or alternative name; the comparison is exact (ordinal).</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.info.html">info</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The description of this unit.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.name.html">name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The primary name, used for formatting and parsing (C# Measurement&lt;T&gt;.GetUnitName).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.alternative_name.html">alternative_name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The alternative name, if the unit has one; accepted by parsing only.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.default_accuracy.html">default_accuracy</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The default number of digits after the decimal point (C# Measurement&lt;T&gt;.GetUnitDefaultAccuracy).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.conversion.html">conversion</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The conversion of the unit to the base unit.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.to_base.html">to_base</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a value in this unit to the base unit (C# Measurement&lt;T&gt;.ToBase).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.from_base.html">from_base</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a value in the base unit to this unit (C# Measurement&lt;T&gt;.FromBase).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Unit.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Creates a measurement of value in this unit (C# unit.New(value)).</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

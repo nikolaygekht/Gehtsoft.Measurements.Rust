@@ -1,0 +1,118 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Math</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Math</h1>
+<h2>Brief</h2>
+<p>Rounding, limits, trigonometry, formulas across kinds, sum and average.</p>
+<h2>Details</h2><p></p>
+<h1>On a measurement</h1><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="32%"><p>Method</p></td>
+    <td class="thdr" width="68%"><p>What it does</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">abs()</code>, <code class="ctag">sign()</code></p></td>
+    <td class="tmain"><p>The absolute value (same unit); the sign as <code class="ctag">-1</code>, <code class="ctag">0</code> or <code class="ctag">1</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">sqrt()</code>, <code class="ctag">pow(e)</code></p></td>
+    <td class="tmain"><p>The number rooted or raised as it is expressed; the unit stays.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">min(b)</code>, <code class="ctag">max(b)</code></p></td>
+    <td class="tmain"><p>The smaller or larger by physical value: <code class="ctag">min(1ft, 6in)</code> is <code class="ctag">6in</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">clamp(min, max)</code></p></td>
+    <td class="tmain"><p>Limited to the range; <code class="ctag">Err</code> when <code class="ctag">min</code> is above <code class="ctag">max</code>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">round(digits)</code></p></td>
+    <td class="tmain"><p>.NET <code class="ctag">Math.Round(double, int)</code>: the value times <code class="ctag">10^digits</code> rounded half to even (<code class="ctag">2.675</code> gives <code class="ctag">2.68</code>, <code class="ctag">0.125</code> gives <code class="ctag">0.12</code>); <code class="ctag">Err</code> above 15 digits.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">round_to_default_accuracy()</code></p></td>
+    <td class="tmain"><p>Rounded to the default accuracy of its unit (a foot: 2 decimals).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">sin()</code>, <code class="ctag">cos()</code>, <code class="ctag">tan()</code></p></td>
+    <td class="tmain"><p>Of an angle, whatever its unit.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Angle::asin(x)</code>, <code class="ctag">acos(x)</code>, <code class="ctag">atan(x)</code></p></td>
+    <td class="tmain"><p>An angle in radians.</p></td>
+  </tr>
+</table><p><code class="ctag">round</code> is checked bit for bit against .NET 8 on several thousand values.</p>
+<p></p>
+<h1>Formulas across kinds (module <code class="ctag">math</code>)</h1><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="36%"><p>Function</p></td>
+    <td class="thdr" width="64%"><p>Result</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">velocity(distance, time)</code></p></td>
+    <td class="tmain"><p>m/s</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">velocity_from_acceleration(a, time)</code></p></td>
+    <td class="tmain"><p>m/s, from rest</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">acceleration(velocity, time)</code></p></td>
+    <td class="tmain"><p>m/s²</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">travel_time(distance, velocity)</code></p></td>
+    <td class="tmain"><p>seconds</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">distance_traveled(velocity, time)</code></p></td>
+    <td class="tmain"><p>meters</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">distance_traveled_with_acceleration(a, time)</code></p></td>
+    <td class="tmain"><p><code class="ctag">a·t²/2</code>, meters</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">kinetic_energy(weight, velocity)</code></p></td>
+    <td class="tmain"><p>joules</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">rectangle_area(width, height)</code></p></td>
+    <td class="tmain"><p>m²</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">rectangular_prism_volume(area, depth)</code></p></td>
+    <td class="tmain"><p>m³</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">pressure(weight, area)</code></p></td>
+    <td class="tmain"><p>psi</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">power(torque, rotational_speed)</code></p></td>
+    <td class="tmain"><p>watts</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">force(weight, acceleration)</code></p></td>
+    <td class="tmain"><p>newtons</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">density(weight, volume)</code>, <code class="ctag">weight(density, volume)</code></p></td>
+    <td class="tmain"><p>kg/m³, kg</p></td>
+  </tr>
+</table><p>The results are in SI units (psi for pressure), as in C#; convert them as needed. Durations
+are <code class="ctag">Measurement&lt;TimeUnit&gt;</code> (the C# library uses <code class="ctag">TimeSpan</code>).</p>
+<p></p>
+<h1>Sum and average</h1><p>Aggregating</p>
+<pre class="example" id="example4"><code class="rust">use gehtsoft_measurements::*;
+use gehtsoft_measurements::math::AverageExt;
+ 
+let shots = [DistanceUnit::Inch.new(1.5), DistanceUnit::Centimeter.new(2.0), DistanceUnit::Inch.new(0.5)];
+let total: Distance = shots.iter().sum();             // in inches, the first one's unit
+let average = shots.iter().average().unwrap();        // None for an empty sequence
+assert_eq!(average.format(Format::Fixed(3)), &quot;0.929in&quot;);</code></pre><p>Both accumulate in the unit of the first element; the sum of nothing is a zero of the base
+unit, the average of nothing is <code class="ctag">None</code> (C# throws).</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

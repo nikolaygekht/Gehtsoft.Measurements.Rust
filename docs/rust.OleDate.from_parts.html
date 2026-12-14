@@ -1,0 +1,28 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>OleDate.from_parts</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>static public method <b>OleDate.from_parts</b></code></h1><h2>Brief</h2>
+<p>The date and time from calendar components.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>from_parts</b>(year: i32, month: u32, day: u32, hour: u32, minute: u32, second: u32, millisecond: u32) -&gt; Result&lt;Self, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>Proleptic Gregorian <code class="ctag">year</code> 100 to 9999, <code class="ctag">month</code> 1 to 12, <code class="ctag">day</code> 1 to the length of the
+month, <code class="ctag">hour</code> 0 to 23, <code class="ctag">minute</code> 0 to 59, <code class="ctag">second</code> 0 to 59, <code class="ctag">millisecond</code> 0 to 999.
+Anything else is an error. For a finer time add a duration or use
+<a href="rust.OleDate.from_ticks.html"><code>from_ticks</code></a>.</p><p>Declared in <a href="rust.OleDate.html">OleDate</a></p>
+<p>
+  <center><a href="rust.OleDate.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.OleDate');</script></body></html>

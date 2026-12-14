@@ -41,6 +41,11 @@ pub use conversion::{Conversion, ConversionOp};
 pub use error::Error;
 pub use measurement::Measurement;
 pub use oledate::OleDate;
+
+// the examples of README.md run as doctests (`cargo test --doc`)
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
 #[cfg(feature = "serde")]
 pub use serde_impl::serde_unit;
 pub use text::Format;

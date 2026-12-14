@@ -1,0 +1,197 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>API reference</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>API reference</h1>
+<h2>Brief</h2>
+<p>The Rust API of the crate gehtsoft-measurements: every public type, function and macro.</p>
+<h2>Details</h2><p>The crate <code class="ctag">gehtsoft-measurements</code> (library name <code class="ctag">gehtsoft_measurements</code>). Most items are at the
+crate root; four modules group the rest. Every operation that can fail returns
+<code class="ctag">Result&lt;_, Error&gt;</code> with the crate's <a href="rust.Error.html"><code>Error</code></a>; nothing panics on bad
+input. The crate contains no <code class="ctag">unsafe</code> code.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Item</p></td>
+    <td class="thdr" width="75%"><p>Content</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>crate root</p></td>
+    <td class="tmain"><p><a href="rust.Measurement.html"><code>Measurement&lt;U&gt;</code></a>, a value with its unit: conversion, operators, comparison with tolerance, text, math. The <a href="rust.aliases.html">type aliases</a> <code class="ctag">Distance</code>, <code class="ctag">Velocity</code>, <code class="ctag">Angle</code>, ... (18 kinds).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>crate root</p></td>
+    <td class="tmain"><p>The unit enums <code class="ctag">DistanceUnit</code>, <code class="ctag">VelocityUnit</code>, <code class="ctag">AngularUnit</code>, ...: one per kind, listed with every unit in <a href="units.html">Units</a>. They implement the trait <a href="rust.Unit.html"><code>Unit</code></a>; <a href="rust.UnitInfo.html"><code>UnitInfo</code></a>, <a href="rust.Conversion.html"><code>Conversion</code></a> and <a href="rust.ConversionOp.html"><code>ConversionOp</code></a> describe a unit.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>crate root</p></td>
+    <td class="tmain"><p>The text form: <a href="rust.Format.html"><code>Format</code></a> (with <code class="ctag">Measurement::parse</code> / <code class="ctag">format</code>, <code class="ctag">Display</code> and <code class="ctag">FromStr</code>); the error type <a href="rust.Error.html"><code>Error</code></a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p>crate root</p></td>
+    <td class="tmain"><p><a href="rust.OleDate.html"><code>OleDate</code></a>, a point in time as an OLE Automation date (.NET <code class="ctag">DateTime</code> ticks).</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">define_units!</code></p></td>
+    <td class="tmain"><p>The macro that declares a unit enum, for the crate's own kinds and for units of an application: <a href="rust.define_units.html"><code>define_units!</code></a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">math</code></p></td>
+    <td class="tmain"><p>Functions that combine kinds (velocity from distance and time, kinetic energy, pressure, ...) and the average of measurements: <a href="rust.math.html"><code>math</code></a>, <a href="rust.AverageExt.html"><code>AverageExt</code></a>. The math methods of a measurement (<code class="ctag">abs</code>, <code class="ctag">round</code>, <code class="ctag">sin</code>, ...) are on <a href="rust.Measurement.html"><code>Measurement</code></a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">dotnet</code></p></td>
+    <td class="tmain"><p>Plain <code class="ctag">f64</code> numbers read and written as .NET does in the invariant culture: <a href="rust.dotnet.html"><code>dotnet</code></a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">typescript</code></p></td>
+    <td class="tmain"><p>TypeScript declarations of the measurement strings, generated from the unit tables: <a href="rust.typescript.html"><code>typescript</code></a>.</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">serde_unit</code></p></td>
+    <td class="tmain"><p>serde of a unit enum as its name, for <code class="ctag">#[serde(with = ...)]</code> (feature <code class="ctag">serde</code>): <a href="rust.serde_unit.html"><code>serde_unit</code></a>.</p></td>
+  </tr>
+</table><p><b>Feature.</b> <code class="ctag">serde</code> (on by default): <code class="ctag">Serialize</code> and <code class="ctag">Deserialize</code> for measurements (the text,
+<code class="ctag">&quot;100yd&quot;</code>), for the unit enums of the crate (the unit name, <code class="ctag">&quot;yd&quot;</code>) and for
+<a href="rust.OleDate.html"><code>OleDate</code></a> (ISO 8601 text); the module <code class="ctag">serde_unit</code>. See
+<a href="guide.serde.html">serde</a>.</p>
+<p>The rustdoc of the crate (<code class="ctag">cargo doc --open</code>) lists every item with every trait
+implementation; these pages describe the same API with the C# names it ports.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Articles</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="rust.aliases.html">Type aliases</a></p>
+    <p>The measurement types of the 18 kinds: Distance, Velocity, Angle, ...</p>
+  </td>
+</tr></table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Classes</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Measurement.html">Measurement</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A value together with the unit it is expressed in.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Unit.html">Unit</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A unit of one kind of measurement: the trait of the unit enums.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.UnitInfo.html">UnitInfo</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The description of one unit: the data of the C# [Unit] and [Conversion] attributes.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Conversion.html">Conversion</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The conversion of a unit to the base unit: one or two steps (C# [Conversion(op1, f1, op2, f2)]).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.OleDate.html">OleDate</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A point in time as an OLE Automation date, stored as .NET DateTime ticks.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.AverageExt.html">AverageExt</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The average of an iterator of measurements (C# MeasurementEnumerableExtensions.Average).</p>
+    </td>
+  </tr>
+</table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Enumerations</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.ConversionOp.html">ConversionOp</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>One primitive step of the conversion from a unit to the base unit of its kind.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Format.html">Format</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>A format of the text form: a .NET standard numeric format of the value, then the unit name.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.Error.html">Error</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The error of every fallible operation of the crate.</p>
+    </td>
+  </tr>
+</table>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.define_units.html">define_units!</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The macro that declares an enum of units and implements Unit for it.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.math.html">math</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Functions that combine measurements of different kinds (C# MeasurementMath).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.dotnet.html">dotnet</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Plain f64 numbers read and written in the .NET invariant-culture forms.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.typescript.html">typescript</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>TypeScript declarations of the measurement strings, generated from the unit tables.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain_nw" width="31%">
+      <p><a href="rust.serde_unit.html">serde_unit</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>serde of a unit enum as its name, for #[serde(with = ...)] (feature serde).</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="main.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

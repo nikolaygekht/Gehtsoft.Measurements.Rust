@@ -1,0 +1,23 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TypeScript and .NET helpers</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>TypeScript and .NET helpers</h1>
+<h2>Brief</h2>
+<p>TypeScript declarations of the measurement strings, and the .NET number functions.</p>
+<h2>Details</h2><p></p>
+<h1>TypeScript</h1>
+<p>A WebAssembly front end that passes measurements as strings can type them: the module
+<a href="rust.typescript.html"><code>typescript</code></a> writes TypeScript declarations from the unit tables.
+<code class="ctag">typescript::declarations::&lt;DistanceUnit&gt;(&quot;Distance&quot;)</code> gives</p><pre class="example" id="example8"><code class="typescript">export type DistanceUnitName = &quot;ln&quot; | &quot;'''&quot; | &quot;rln&quot; | &quot;in&quot; | &quot;\&quot;&quot; | &quot;ft&quot; | &quot;'&quot; | &quot;yd&quot; | ...;
+export type DistanceString = `${number}${DistanceUnitName}`;</code></pre><p>and <code class="ctag">typescript::all_declarations()</code> gives those of every kind. With them a wrong unit
+(<code class="ctag">&quot;100yds&quot;</code>) or a value of another kind (<code class="ctag">&quot;2600ft/s&quot;</code> as a distance) is a compile error in
+TypeScript. The ballistic calculator's npm package uses them.</p>
+<p></p>
+<h1>.NET numbers</h1>
+<p>The module <a href="rust.dotnet.html"><code>dotnet</code></a> gives the number functions the text form is built
+on: <code class="ctag">parse_float</code> (the .NET invariant grammar), <code class="ctag">to_string</code> (the shortest round-trip text,
+laid out as .NET writes it), <code class="ctag">to_fixed</code>, <code class="ctag">to_exponential</code>, <code class="ctag">to_general</code> (the <code class="ctag">F</code>/<code class="ctag">N</code>, <code class="ctag">E</code> and
+<code class="ctag">G</code> formats). They are useful when a file format written by .NET holds plain numbers.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

@@ -1,0 +1,31 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Measurement.parse</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>static public method <b>Measurement.parse</b></code></h1><h2>Brief</h2>
+<p>Parses the text form, e.g. &quot;100yd&quot;, &quot;1e3m&quot;, &quot;-1,234.5in&quot; (C# Parse, invariant culture).</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>parse</b>(text: &amp;str) -&gt; Result&lt;Self, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>The unit name must end the text; the longest name that does wins, and if what is in front
+of it is not a number, the next shorter one is tried (so <code class="ctag">&quot;1.5mrad&quot;</code> is milliradians and
+<code class="ctag">&quot;2in/100yd&quot;</code> is inches per 100 yards). The number follows the .NET invariant grammar
+(<code class="ctag">NumberStyles.Float</code> and <code class="ctag">AllowThousands</code>): optional white space around it, one leading
+sign, <code class="ctag">,</code> group separators, <code class="ctag">.</code>, an exponent. Every <a href="rust.Format.html"><code>Format</code></a> the
+crate writes is read back. <code class="ctag">FromStr</code> is the same, so <code class="ctag">&quot;100yd&quot;.parse::&lt;Distance&gt;()</code> works.
+Errors: <code class="ctag">Error::InvalidMeasurement</code>. See <a href="guide.text.html">Text</a>.</p><p>Declared in <a href="rust.Measurement.html">Measurement</a></p>
+<p>
+  <center><a href="rust.Measurement.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.Measurement');</script></body></html>

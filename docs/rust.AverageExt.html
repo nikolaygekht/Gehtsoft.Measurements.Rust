@@ -1,0 +1,38 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>AverageExt</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>trait <b>AverageExt</b></code></h1>
+<h2>Brief</h2>
+<p>The average of an iterator of measurements (C# MeasurementEnumerableExtensions.Average).</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::math::AverageExt&lt;U: Unit&gt;</code> (in the module <a href="rust.math.html"><code>math</code></a>,
+not at the crate root). It is implemented for every iterator over measurements or references
+to them (<code class="ctag">I: Iterator&lt;Item = T&gt;</code>, <code class="ctag">T: Borrow&lt;Measurement&lt;U&gt;&gt;</code>): import the trait and call
+<code class="ctag">average()</code> on the iterator.</p><div id="open15" style="display:none">
+  <p>Average&nbsp;<a href="javascript: showdiv('close15'); hidediv('open15');" onclick="javascript: showdiv('close15'); hidediv('open15');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close15" style="display:inline">
+  <p>Average&nbsp;<a href="javascript: showdiv('open15'); hidediv('close15');" onclick="javascript: showdiv('open15'); hidediv('close15');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example15"><code class="rust">use gehtsoft_measurements::DistanceUnit;
+use gehtsoft_measurements::math::AverageExt;
+ 
+let lengths = [DistanceUnit::Foot.new(1.0), DistanceUnit::Inch.new(6.0)];
+let average = lengths.iter().average().unwrap();
+assert_eq!(average.unit(), DistanceUnit::Foot);
+assert!((average.value_in(DistanceUnit::Inch) - 9.0).abs() &lt; 1e-9);</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.AverageExt.average.html">average</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The average, in the unit of the first element; None for an empty iterator.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

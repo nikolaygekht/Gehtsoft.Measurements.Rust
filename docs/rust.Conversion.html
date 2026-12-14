@@ -1,0 +1,79 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Conversion</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>Conversion</b></code></h1>
+<h2>Brief</h2>
+<p>The conversion of a unit to the base unit: one or two steps (C# [Conversion(op1, f1, op2, f2)]).</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::Conversion</code>, derives <code class="ctag">Clone</code>, <code class="ctag">Copy</code> and <code class="ctag">Debug</code>. The steps are
+<a href="rust.ConversionOp.html"><code>ConversionOp</code></a>s and describe the direction **from the unit to
+the base unit**; the reverse direction applies the reverse steps in the reverse order. This
+is the arithmetic of the C# code generator (<code class="ctag">CodeGenerator.cs</code>), operation for operation.</p><div id="open13" style="display:none">
+  <p>Two steps&nbsp;<a href="javascript: showdiv('close13'); hidediv('open13');" onclick="javascript: showdiv('close13'); hidediv('open13');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close13" style="display:inline">
+  <p>Two steps&nbsp;<a href="javascript: showdiv('open13'); hidediv('close13');" onclick="javascript: showdiv('open13'); hidediv('close13');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example13"><code class="rust">use gehtsoft_measurements::{Conversion, ConversionOp};
+ 
+// times 2, then plus 4
+let c = Conversion::new(ConversionOp::Multiply(2.0), Some(ConversionOp::Add(4.0)));
+assert_eq!(c.to_base(10.0), 24.0);
+assert_eq!(c.from_base(24.0), 10.0);</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Conversion.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Creates a conversion of one or two steps.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Conversion.first.html">first</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The first step.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Conversion.second.html">second</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The optional second step, applied after the first one.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Conversion.to_base.html">to_base</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a value from the unit to the base unit: second(first(value)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Conversion.from_base.html">from_base</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a value from the base unit to the unit: the reverse steps in the reverse order.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

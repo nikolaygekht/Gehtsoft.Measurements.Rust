@@ -1,0 +1,28 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>OleDate.duration_since</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>OleDate.duration_since</b></code></h1><h2>Brief</h2>
+<p>The time from earlier to self (negative when earlier is later), in milliseconds.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>duration_since</b>(self, earlier: OleDate) -&gt; Time</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>Computed as .NET <code class="ctag">TimeSpan.TotalMilliseconds</code> does, <code class="ctag">(double)ticks / 10000</code> (the tick
+count may exceed 2^53, so this is not always the exact quotient). The <code class="ctag">-</code> operator between
+two dates does the same. Convert the result with
+<a href="rust.Measurement.to.html"><code>Measurement::to</code></a> for other units.</p><p>Declared in <a href="rust.OleDate.html">OleDate</a></p>
+<p>
+  <center><a href="rust.OleDate.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.OleDate');</script></body></html>

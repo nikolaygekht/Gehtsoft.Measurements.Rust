@@ -1,0 +1,661 @@
+@class
+    @name=Measurement
+    @key=rust.Measurement
+    @ingroup=rust
+    @brief=A value together with the unit it is expressed in.
+    @type=struct
+    @sort=no
+
+    `gehtsoft_measurements::Measurement<U: Unit>`, the C# `Measurement<T>`: an `f64` value and a
+    unit of the kind `U` (a unit enum, see [clink=rust.Unit]Unit[/clink]). The measurement
+    **keeps its unit**: `100yd` stays 100 yards until it is converted explicitly with
+    [clink=rust.Measurement.to]to[/clink] or read in another unit with
+    [clink=rust.Measurement.value_in]value_in[/clink]. Every kind has a
+    [link=rust.aliases]type alias[/link]: `Distance` is `Measurement<DistanceUnit>`. A
+    conversion is `from unit, to the base unit, to the target unit`, with the operations and
+    constants of the C# library; see [link=guide.measurements]Measurements and units[/link].
+
+    The type is `Copy` (16 bytes); the methods take `self` by value. It is deliberately **not**
+    `Eq`, `Ord` or `Hash`: the comparison has a tolerance, which is not transitive.
+
+    **Operators.** `+` and `-` convert the right operand into the unit of the left one; the
+    result is in the unit of the left operand. `*` and `/` by a number scale the value and keep
+    the unit.
+
+    |!25%,Expression|35%,Operands|40%,Result| >
+    |`-a`|`a: Measurement<U>`|the value negated, in the unit of `a`|
+    |`a + b`, `a - b`|`a, b: Measurement<U>`|in the unit of `a`: `1yd + 1.5ft` is `1.5yd`|
+    |`a * k`, `k * a`|`a: Measurement<U>`, `k: f64`|the value times `k`, in the unit of `a`|
+    |`a / k`|`a: Measurement<U>`, `k: f64`|the value divided by `k`, in the unit of `a`|
+    |`a / b`|`a, b: Measurement<U>`|`f64`: the ratio, `b` converted into the unit of `a` first|
+    |`a += b`, `a -= b`|`a, b: Measurement<U>`|as `a = a + b`, `a = a - b`|
+    |`a *= k`, `a /= k`|`a: Measurement<U>`, `k: f64`|as `a = a * k`, `a = a / k`|
+
+    There is no product of two measurements; the functions of [clink=rust.math]math[/clink]
+    combine kinds (distance and time into velocity, and so on).
+
+    **Comparison.** `==`, `!=`, `<`, `<=`, `>`, `>=` (`PartialEq`, `PartialOrd`) compare in the
+    base unit, so `1yd == 36in`. Two finite values `v1`, `v2` (in the base unit) are equal when
+    `abs(v1 - v2) <= 1e-12 * max(abs(v1), abs(v2))`, the C# tolerance; otherwise they compare as
+    `f64`. An infinity equals only the same infinity, and NaN is unordered: it is not equal even
+    to itself and `partial_cmp` gives `None`. (C# orders NaN below everything and, through the
+    tolerance, makes an infinity equal to every number; neither is kept.)
+
+    **Other traits.**
+
+    |!30%,Trait|70%,Behaviour| >
+    |`Clone`, `Copy`, `Debug`|derived; `Debug` shows the value and the unit variant|
+    |`Display`|`{}` is the full-precision text, [clink=rust.Format]Format::Full[/clink] (`100yd`, C# `ToString()`); `{:.k}` is `Format::Number(k)` (`1,234.57m`, C# `N<k>`); width, fill and alignment are honoured|
+    |`FromStr`|[clink=rust.Measurement.parse]parse[/clink]: `"100yd".parse::<Distance>()`|
+    |`From<(f64, U)>`|`Measurement::from((100.0, DistanceUnit::Yard))`, `(100.0, DistanceUnit::Yard).into()`|
+    |`From<Measurement<U>> for (f64, U)`|`let (value, unit) = m.into();`|
+    |`Sum`, `Sum<&amp;Measurement<U>>`|`iter.sum::<Distance>()`: accumulated in the unit of the first element, each next one converted into it; the sum of nothing is zero in the base unit (C# `Sum`)|
+    |`Serialize`, `Deserialize`|feature `serde`: the full-precision text `"100yd"`; reading also accepts the C# `System.Text.Json` object `{"value":"100yd"}`; see [link=guide.serde]serde[/link]|
+
+    The average is [clink=rust.AverageExt]AverageExt::average[/clink].
+
+    @example
+        @title=Measurements
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{AngularUnit, Distance, DistanceUnit, Format, Measurement};
+        !
+        !let a = Measurement::new(1.0, DistanceUnit::Yard);
+        !let b = DistanceUnit::Foot.new(1.5);
+        !let sum = a + b;
+        !assert_eq!(sum.unit(), DistanceUnit::Yard);
+        !assert_eq!(sum.value(), 1.5);
+        !assert!(a == DistanceUnit::Inch.new(36.0));
+        !
+        !let click = AngularUnit::MOA.new(0.25);
+        !assert!(click * 4.0 == AngularUnit::MOA.new(1.0));
+        !
+        !let range: Distance = "1,000.5yd".parse()?;
+        !println!("{}", range.to(DistanceUnit::Meter).format(Format::Fixed(2)));  // 914.86m
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=Creates a measurement.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=new
+            @params=value: f64, unit: U
+            @return=Self
+        @end
+
+        The same as `unit.new(value)` ([clink=rust.Unit.new]Unit::new[/clink]):
+        `Measurement::new(100.0, DistanceUnit::Yard)` is `DistanceUnit::Yard.new(100.0)`.
+    @end
+
+    @member
+        @type=method
+        @name=zero
+        @key=zero
+        @scope=class
+        @visibility=public
+        @brief=Zero in the base unit (C# Measurement<T>.ZERO).
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=zero
+            @params=
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=base_unit
+        @key=base_unit
+        @scope=class
+        @visibility=public
+        @brief=The base unit of the kind (C# Measurement<T>.BaseUnit).
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=base_unit
+            @params=
+            @return=U
+        @end
+
+        Every conversion goes through the base unit; it is also `U::BASE`
+        ([clink=rust.Unit.BASE]Unit::BASE[/clink]).
+    @end
+
+    @member
+        @type=method
+        @name=value
+        @key=value
+        @scope=instance
+        @visibility=public
+        @brief=The numeric value, in the unit of the measurement.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=value
+            @params=self
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=unit
+        @key=unit
+        @scope=instance
+        @visibility=public
+        @brief=The unit the value is expressed in.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=unit
+            @params=self
+            @return=U
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=value_in
+        @key=value_in
+        @scope=instance
+        @visibility=public
+        @brief=The value converted to another unit (C# In).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=value_in
+            @params=self, unit: U
+            @return=f64
+        @end
+
+        `DistanceUnit::Yard.new(100.0).value_in(DistanceUnit::Meter)` is `91.44` (within the
+        rounding of the conversion). The value itself when `unit` is the unit of the measurement.
+    @end
+
+    @member
+        @type=method
+        @name=to
+        @key=to
+        @scope=instance
+        @visibility=public
+        @brief=The measurement converted to another unit (C# To).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to
+            @params=self, unit: U
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=convert
+        @key=convert
+        @scope=class
+        @visibility=public
+        @brief=Converts a value from one unit to another (C# Convert).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=convert
+            @params=value: f64, from: U, to: U
+            @return=f64
+        @end
+
+        The value itself when the units are the same, otherwise `from`, to the base unit, to `to`.
+    @end
+
+    @member
+        @type=method
+        @name=to_base
+        @key=to_base
+        @scope=class
+        @visibility=public
+        @brief=Converts a value in a unit to the base unit (C# Measurement<T>.ToBase).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_base
+            @params=value: f64, unit: U
+            @return=f64
+        @end
+
+        Note the argument order: the value first. The same as `unit.to_base(value)`
+        ([clink=rust.Unit.to_base]Unit::to_base[/clink]).
+    @end
+
+    @member
+        @type=method
+        @name=from_base
+        @key=from_base
+        @scope=class
+        @visibility=public
+        @brief=Converts a value in the base unit to a unit (C# Measurement<T>.FromBase).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_base
+            @params=value: f64, unit: U
+            @return=f64
+        @end
+
+        The same as `unit.from_base(value)` ([clink=rust.Unit.from_base]Unit::from_base[/clink]).
+    @end
+
+    @member
+        @type=method
+        @name=unit_names
+        @key=unit_names
+        @scope=class
+        @visibility=public
+        @brief=All units of the kind with their primary names, in declaration order (C# GetUnitNames).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=unit_names
+            @params=
+            @return=impl Iterator<Item = (U, &amp;'static str)>
+        @end
+
+        The alternative names are not included; [clink=rust.Unit.units]Unit::units[/clink] gives
+        the complete descriptions.
+    @end
+
+    @member
+        @type=method
+        @name=unit_name
+        @key=unit_name
+        @scope=class
+        @visibility=public
+        @brief=The primary name of a unit (C# GetUnitName).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=unit_name
+            @params=unit: U
+            @return=&amp;'static str
+        @end
+
+        `Measurement::<DistanceUnit>::unit_name(DistanceUnit::Yard)` is `"yd"`; the same as
+        `DistanceUnit::Yard.name()`.
+    @end
+
+    @member
+        @type=method
+        @name=unit_default_accuracy
+        @key=unit_default_accuracy
+        @scope=class
+        @visibility=public
+        @brief=The default number of digits after the decimal point of a unit (C# GetUnitDefaultAccuracy).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=unit_default_accuracy
+            @params=unit: U
+            @return=u32
+        @end
+
+        The digits of [clink=rust.Format]Format::DefaultAccuracy[/clink] (`"ND"`) and of
+        [clink=rust.Measurement.round_to_default_accuracy]round_to_default_accuracy[/clink].
+    @end
+
+    @member
+        @type=method
+        @name=parse_unit_name
+        @key=parse_unit_name
+        @scope=class
+        @visibility=public
+        @brief=Finds a unit by its primary or alternative name (C# ParseUnitName).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=parse_unit_name
+            @params=name: &amp;str
+            @return=Result<U, Error>
+        @end
+
+        The comparison is exact (ordinal, case-sensitive). Errors: `Error::UnknownUnit`
+        ([clink=rust.Error]Error[/clink]). `Unit::from_name` is the same returning an `Option`.
+    @end
+
+    @member
+        @type=method
+        @name=parse
+        @key=parse
+        @scope=class
+        @visibility=public
+        @brief=Parses the text form, e.g. "100yd", "1e3m", "-1,234.5in" (C# Parse, invariant culture).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=parse
+            @params=text: &amp;str
+            @return=Result<Self, Error>
+        @end
+
+        The unit name must end the text; the longest name that does wins, and if what is in front
+        of it is not a number, the next shorter one is tried (so `"1.5mrad"` is milliradians and
+        `"2in/100yd"` is inches per 100 yards). The number follows the .NET invariant grammar
+        (`NumberStyles.Float` and `AllowThousands`): optional white space around it, one leading
+        sign, `,` group separators, `.`, an exponent. Every [clink=rust.Format]Format[/clink] the
+        crate writes is read back. `FromStr` is the same, so `"100yd".parse::<Distance>()` works.
+        Errors: `Error::InvalidMeasurement`. See [link=guide.text]Text[/link].
+    @end
+
+    @member
+        @type=method
+        @name=format
+        @key=format
+        @scope=instance
+        @visibility=public
+        @brief=The text form in the given format (C# ToString(format)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=format
+            @params=self, format: Format
+            @return=String
+        @end
+
+        The number in the [clink=rust.Format]Format[/clink], then the primary name of the unit, no
+        space between.
+
+        @example
+            @title=Formats
+            @highlight=rust
+            @show=yes
+            !let m = DistanceUnit::Meter.new(1234.5678);
+            !assert_eq!(m.to_string(), "1234.5678m");
+            !assert_eq!(m.format(Format::DefaultAccuracy), "1,234.6m");
+            !assert_eq!(m.format(Format::Number(2)), "1,234.57m");
+            !assert_eq!(m.format("F3".parse()?), "1234.568m");
+            !assert_eq!(m.format("E3".parse()?), "1.235E+003m");
+            !assert_eq!(m.format("G3".parse()?), "1.23E+03m");
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=sign
+        @key=sign
+        @scope=instance
+        @visibility=public
+        @brief=The sign of the value: -1, 0 or 1 (C# MeasurementMath.Sign).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sign
+            @params=self
+            @return=i32
+        @end
+
+        `-1` when the value is negative, `0` when it is zero (either sign), `1` otherwise; a NaN
+        gives `1`, as in C#.
+    @end
+
+    @member
+        @type=method
+        @name=abs
+        @key=abs
+        @scope=instance
+        @visibility=public
+        @brief=The absolute value, in the same unit (C# MeasurementMath.Abs).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=abs
+            @params=self
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=sqrt
+        @key=sqrt
+        @scope=instance
+        @visibility=public
+        @brief=The square root of the value, in the same unit (C# MeasurementMath.Sqrt).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sqrt
+            @params=self
+            @return=Self
+        @end
+
+        The number is rooted as it is expressed; the unit is not changed (it is not squared or
+        rooted), so the result depends on the unit: `sqrt(4ft)` is `2ft`, `sqrt(48in)` is about
+        `6.93in`.
+    @end
+
+    @member
+        @type=method
+        @name=pow
+        @key=pow
+        @scope=instance
+        @visibility=public
+        @brief=The value raised to exp, in the same unit (C# MeasurementMath.Pow).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=pow
+            @params=self, exp: f64
+            @return=Self
+        @end
+
+        As [clink=rust.Measurement.sqrt]sqrt[/clink], the number is raised as it is expressed and
+        the unit is kept.
+    @end
+
+    @member
+        @type=method
+        @name=min
+        @key=min
+        @scope=instance
+        @visibility=public
+        @brief=The smaller of two measurements, compared by their physical value (C# MeasurementMath.Min).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=min
+            @params=self, other: Self
+            @return=Self
+        @end
+
+        `min(1ft, 6in)` is `6in`: the result is one of the two, in its own unit. On a tie (within
+        the tolerance of the comparison), or when the two cannot be compared (NaN), `self`.
+    @end
+
+    @member
+        @type=method
+        @name=max
+        @key=max
+        @scope=instance
+        @visibility=public
+        @brief=The larger of two measurements, compared by their physical value (C# MeasurementMath.Max).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=max
+            @params=self, other: Self
+            @return=Self
+        @end
+
+        On a tie, or when the two cannot be compared (NaN), `self`.
+    @end
+
+    @member
+        @type=method
+        @name=clamp
+        @key=clamp
+        @scope=instance
+        @visibility=public
+        @brief=The measurement limited to the range min...max (C# MeasurementMath.Clamp).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=clamp
+            @params=self, min: Self, max: Self
+            @return=Result<Self, Error>
+        @end
+
+        `min` when the measurement is below the range, `max` when above, itself otherwise (also
+        when it cannot be compared, NaN). Errors: `Error::InvalidArgument` when `min` is above
+        `max` (C# `ArgumentException`).
+    @end
+
+    @member
+        @type=method
+        @name=round
+        @key=round
+        @scope=instance
+        @visibility=public
+        @brief=The value rounded to digits decimals as it is expressed, in the same unit (C# MeasurementMath.Round(value, digits)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=round
+            @params=self, digits: u32
+            @return=Result<Self, Error>
+        @end
+
+        .NET `Math.Round(double, int)`: the value times `10^digits` rounded half to even and
+        divided back, so `2.675` rounds to `2.68` (the product is exactly `267.5`) and `0.125` to
+        `0.12`; magnitudes of 1e16 and more, infinities and NaN are returned unchanged. Errors:
+        `Error::InvalidArgument` when `digits` is above 15 (C# `ArgumentOutOfRangeException`).
+    @end
+
+    @member
+        @type=method
+        @name=round_to_default_accuracy
+        @key=round_to_default_accuracy
+        @scope=instance
+        @visibility=public
+        @brief=The value rounded to the default accuracy of its unit (C# MeasurementMath.Round(value)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=round_to_default_accuracy
+            @params=self
+            @return=Result<Self, Error>
+        @end
+
+        [clink=rust.Measurement.round]round[/clink] with the
+        [clink=rust.Measurement.unit_default_accuracy]default accuracy[/clink] of the unit:
+        `1.23456ft` gives `1.23ft` (a foot has 2 decimals). Errors: `Error::InvalidArgument` when
+        the accuracy of the unit is above 15 (no unit of the crate has one).
+    @end
+
+    @member
+        @type=method
+        @name=sin
+        @key=sin
+        @scope=instance
+        @visibility=public
+        @brief=The sine of an angle (C# MeasurementMath.Sin); Measurement<AngularUnit> only.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sin
+            @params=self
+            @return=f64
+        @end
+
+        The angle is converted to radians first, whatever its unit:
+        `AngularUnit::Degree.new(30.0).sin()` is `0.5`.
+    @end
+
+    @member
+        @type=method
+        @name=cos
+        @key=cos
+        @scope=instance
+        @visibility=public
+        @brief=The cosine of an angle (C# MeasurementMath.Cos); Measurement<AngularUnit> only.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=cos
+            @params=self
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=tan
+        @key=tan
+        @scope=instance
+        @visibility=public
+        @brief=The tangent of an angle (C# MeasurementMath.Tan); Measurement<AngularUnit> only.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=tan
+            @params=self
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=asin
+        @key=asin
+        @scope=class
+        @visibility=public
+        @brief=The angle whose sine is value, in radians (C# MeasurementMath.Asin); Measurement<AngularUnit> only.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=asin
+            @params=value: f64
+            @return=Self
+        @end
+
+        An associated function: `Measurement::<AngularUnit>::asin(0.5)` or `Angle::asin(0.5)`.
+        Convert the result with [clink=rust.Measurement.to]to[/clink] for another unit.
+    @end
+
+    @member
+        @type=method
+        @name=acos
+        @key=acos
+        @scope=class
+        @visibility=public
+        @brief=The angle whose cosine is value, in radians (C# MeasurementMath.Acos); Measurement<AngularUnit> only.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=acos
+            @params=value: f64
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=atan
+        @key=atan
+        @scope=class
+        @visibility=public
+        @brief=The angle whose tangent is value, in radians (C# MeasurementMath.Atan); Measurement<AngularUnit> only.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=atan
+            @params=value: f64
+            @return=Self
+        @end
+
+        `Angle::atan(1.0).value_in(AngularUnit::Degree)` is `45` (within the rounding).
+    @end
+@end

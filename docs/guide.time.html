@@ -1,0 +1,37 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Time and dates</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Time and dates</h1>
+<h2>Brief</h2>
+<p>Durations as measurements and points in time as OLE Automation dates.</p>
+<h2>Details</h2><p></p>
+<h1>Durations</h1>
+<p><code class="ctag">TimeUnit</code> (alias <code class="ctag">Time</code>) is a measurement kind of its own (not in the C# library): <code class="ctag">ns</code>,
+<code class="ctag">µs</code>, <code class="ctag">ms</code> (the base unit), <code class="ctag">s</code>, <code class="ctag">min</code>, <code class="ctag">h</code>, <code class="ctag">d</code>. It converts and formats like any other kind.</p>
+<p></p>
+<h1>Points in time: OleDate</h1>
+<p><a href="rust.OleDate.html"><code>OleDate</code></a> is a date and time of day, stored as .NET <code class="ctag">DateTime</code> ticks
+(100 ns since 0001-01-01), from 0100-01-01 to 9999-12-31 23:59:59.9999999. Its number in the
+OLE Automation form — the <code class="ctag">Date</code> of Excel, VB6 and COM: days since 1899-12-30, the time of day
+in the fraction — is <code class="ctag">value()</code> / <code class="ctag">from_value()</code>, converted exactly as .NET <code class="ctag">ToOADate</code> /
+<code class="ctag">FromOADate</code> do (including the OLE rule for the days before 1899-12-30, where the fraction
+still counts forward: <code class="ctag">-1.25</code> is 1899-12-29 06:00).</p><p>Dates and durations</p>
+<pre class="example" id="example5"><code class="rust">use gehtsoft_measurements::*;
+ 
+let shot = OleDate::from_parts(2026, 12, 14, 9, 30, 0, 0)?;
+assert_eq!(shot.to_string(), &quot;2026-12-14T09:30:00&quot;);
+let later = (shot + TimeUnit::Minute.new(90.0))?;        // Err past the range
+assert_eq!(later.to_string(), &quot;2026-12-14T11:00:00&quot;);
+assert_eq!((later - shot).value_in(TimeUnit::Hour), 1.5);</code></pre><ul class="main">
+  <li><p>Calendar parts: <code class="ctag">from_parts</code>, <code class="ctag">from_date</code>, <code class="ctag">year()</code> ... <code class="ctag">nanosecond()</code>, <code class="ctag">day_of_week()</code> (0 = Sunday).</p></li>
+  <li><p><code class="ctag">date ± duration</code> works as .NET <code class="ctag">AddMilliseconds</code>: the fraction of a millisecond is kept to
+100 ns (truncated); the result is a <code class="ctag">Result</code>. <code class="ctag">date - date</code> is a duration in milliseconds,
+as .NET <code class="ctag">TotalMilliseconds</code>.</p></li>
+  <li><p>Text: ISO 8601 as .NET <code class="ctag">yyyy-MM-ddTHH:mm:ss.FFFFFFF</code> (up to 7 fraction digits, trailing
+zeros dropped), for <code class="ctag">Display</code> and <code class="ctag">FromStr</code>.</p></li>
+  <li><p><code class="ctag">ticks()</code> / <code class="ctag">from_ticks()</code> exchange the value with .NET <code class="ctag">DateTime.Ticks</code>;
+<code class="ctag">to_julian_date()</code> / <code class="ctag">from_julian_date()</code> with the astronomical Julian Date.</p></li>
+</ul><p>All of it is checked bit for bit against values written by .NET 8.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

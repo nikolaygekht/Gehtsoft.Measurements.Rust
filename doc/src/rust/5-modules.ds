@@ -1,0 +1,594 @@
+@class
+    @name=math
+    @key=rust.math
+    @ingroup=rust
+    @brief=Functions that combine measurements of different kinds (C# MeasurementMath).
+    @type=functions
+    @sort=no
+
+    `gehtsoft_measurements::math`, the C# `MeasurementMath` and `MeasurementEnumerableExtensions`:
+
+    * the math of one measurement (`sign`, `abs`, `sqrt`, `pow`, `min`, `max`, `clamp`, `round`,
+      `round_to_default_accuracy`, and for angles `sin`, `cos`, `tan`, `asin`, `acos`, `atan`)
+      are methods of [clink=rust.Measurement]Measurement[/clink], declared in this module;
+    * the functions below combine kinds. The C# overloads get distinct names
+      (`velocity_from_acceleration`, `distance_traveled_with_acceleration`). Each converts its
+      arguments to SI (or, for `pressure`, to pounds and square inches), computes, and returns
+      the result in a fixed unit; convert it with `to` as needed. Durations are
+      `Measurement<TimeUnit>` (`Time`) instead of the C# `TimeSpan`, so there are no 100 ns
+      ticks;
+    * the average of measurements is [clink=rust.AverageExt]AverageExt[/clink]; their sum is the
+      `Sum` implementation of [clink=rust.Measurement]Measurement[/clink]. Both accumulate in
+      the unit of the first element, as C# does.
+
+    The C# `RecangularPrismVolume` (a misspelled alias) is not ported. See
+    [link=guide.math]Math[/link].
+
+    @example
+        @title=Kinetic energy of a bullet
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{EnergyUnit, VelocityUnit, WeightUnit};
+        !use gehtsoft_measurements::math::kinetic_energy;
+        !
+        !let e = kinetic_energy(WeightUnit::Grain.new(168.0), VelocityUnit::FeetPerSecond.new(2700.0));
+        !assert_eq!(e.unit(), EnergyUnit::Joule);
+        !println!("{:.0}", e.to(EnergyUnit::FootPound));   // 2,719ft·lb
+    @end
+
+    @member
+        @type=function
+        @name=velocity
+        @key=velocity
+        @scope=class
+        @visibility=public
+        @brief=The velocity that covers distance in time, in m/s (C# MeasurementMath.Velocity(distance, time)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=velocity
+            @params=distance: Measurement<DistanceUnit>, time: Measurement<TimeUnit>
+            @return=Measurement<VelocityUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=velocity_from_acceleration
+        @key=velocity_from_acceleration
+        @scope=class
+        @visibility=public
+        @brief=The velocity reached from rest with acceleration in time, in m/s (C# MeasurementMath.Velocity(acceleration, time)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=velocity_from_acceleration
+            @params=acceleration: Measurement<AccelerationUnit>, time: Measurement<TimeUnit>
+            @return=Measurement<VelocityUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=acceleration
+        @key=acceleration
+        @scope=class
+        @visibility=public
+        @brief=The acceleration that reaches velocity from rest in time, in m/s² (C# MeasurementMath.Acceleration).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=acceleration
+            @params=velocity: Measurement<VelocityUnit>, time: Measurement<TimeUnit>
+            @return=Measurement<AccelerationUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=travel_time
+        @key=travel_time
+        @scope=class
+        @visibility=public
+        @brief=The time to cover distance at velocity, in seconds (C# MeasurementMath.TravelTime).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=travel_time
+            @params=distance: Measurement<DistanceUnit>, velocity: Measurement<VelocityUnit>
+            @return=Measurement<TimeUnit>
+        @end
+
+        C# returns a `TimeSpan`, rounded to its 100 ns ticks; this is the exact quotient.
+    @end
+
+    @member
+        @type=function
+        @name=distance_traveled
+        @key=distance_traveled
+        @scope=class
+        @visibility=public
+        @brief=The distance covered at a constant velocity in time, in meters (C# MeasurementMath.DistanceTraveled(velocity, time)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance_traveled
+            @params=velocity: Measurement<VelocityUnit>, time: Measurement<TimeUnit>
+            @return=Measurement<DistanceUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=distance_traveled_with_acceleration
+        @key=distance_traveled_with_acceleration
+        @scope=class
+        @visibility=public
+        @brief=The distance covered from rest with a constant acceleration in time, a·t²/2, in meters (C# MeasurementMath.DistanceTraveled(acceleration, time)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=distance_traveled_with_acceleration
+            @params=acceleration: Measurement<AccelerationUnit>, time: Measurement<TimeUnit>
+            @return=Measurement<DistanceUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=kinetic_energy
+        @key=kinetic_energy
+        @scope=class
+        @visibility=public
+        @brief=The kinetic energy m·v²/2, in joules (C# MeasurementMath.KineticEnergy).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=kinetic_energy
+            @params=weight: Measurement<WeightUnit>, velocity: Measurement<VelocityUnit>
+            @return=Measurement<EnergyUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=rectangle_area
+        @key=rectangle_area
+        @scope=class
+        @visibility=public
+        @brief=The area of a rectangle, in square meters (C# MeasurementMath.RectangleArea).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=rectangle_area
+            @params=width: Measurement<DistanceUnit>, height: Measurement<DistanceUnit>
+            @return=Measurement<AreaUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=rectangular_prism_volume
+        @key=rectangular_prism_volume
+        @scope=class
+        @visibility=public
+        @brief=The volume of a rectangular prism with the base area and the depth, in cubic meters (C# MeasurementMath.RectangularPrismVolume).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=rectangular_prism_volume
+            @params=area: Measurement<AreaUnit>, depth: Measurement<DistanceUnit>
+            @return=Measurement<VolumeUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=pressure
+        @key=pressure
+        @scope=class
+        @visibility=public
+        @brief=The pressure of a weight on an area, in pounds per square inch (C# MeasurementMath.Pressure).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=pressure
+            @params=weight: Measurement<WeightUnit>, area: Measurement<AreaUnit>
+            @return=Measurement<PressureUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=power
+        @key=power
+        @scope=class
+        @visibility=public
+        @brief=The mechanical power of a torque at a rotational speed, in watts (C# MeasurementMath.Power).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=power
+            @params=torque: Measurement<TorqueUnit>, rotational_speed: Measurement<RotationalSpeedUnit>
+            @return=Measurement<PowerUnit>
+        @end
+
+        The speed is taken as an angular velocity in radians per second.
+    @end
+
+    @member
+        @type=function
+        @name=force
+        @key=force
+        @scope=class
+        @visibility=public
+        @brief=The force that gives a mass an acceleration, in newtons (C# MeasurementMath.Force).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=force
+            @params=weight: Measurement<WeightUnit>, acceleration: Measurement<AccelerationUnit>
+            @return=Measurement<ForceUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=density
+        @key=density
+        @scope=class
+        @visibility=public
+        @brief=The density of a mass filling a volume, in kilograms per cubic meter (C# MeasurementMath.Density).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=density
+            @params=weight: Measurement<WeightUnit>, volume: Measurement<VolumeUnit>
+            @return=Measurement<DensityUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=weight
+        @key=weight
+        @scope=class
+        @visibility=public
+        @brief=The mass of a volume of a substance of a density, in kilograms (C# MeasurementMath.Weight).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=weight
+            @params=density: Measurement<DensityUnit>, volume: Measurement<VolumeUnit>
+            @return=Measurement<WeightUnit>
+        @end
+    @end
+@end
+
+@class
+    @name=AverageExt
+    @key=rust.AverageExt
+    @ingroup=rust
+    @brief=The average of an iterator of measurements (C# MeasurementEnumerableExtensions.Average).
+    @type=trait
+    @sort=no
+
+    `gehtsoft_measurements::math::AverageExt<U: Unit>` (in the module [clink=rust.math]math[/clink],
+    not at the crate root). It is implemented for every iterator over measurements or references
+    to them (`I: Iterator<Item = T>`, `T: Borrow<Measurement<U>>`): import the trait and call
+    `average()` on the iterator.
+
+    @example
+        @title=Average
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::DistanceUnit;
+        !use gehtsoft_measurements::math::AverageExt;
+        !
+        !let lengths = [DistanceUnit::Foot.new(1.0), DistanceUnit::Inch.new(6.0)];
+        !let average = lengths.iter().average().unwrap();
+        !assert_eq!(average.unit(), DistanceUnit::Foot);
+        !assert!((average.value_in(DistanceUnit::Inch) - 9.0).abs() < 1e-9);
+    @end
+
+    @member
+        @type=method
+        @name=average
+        @key=average
+        @scope=instance
+        @visibility=public
+        @brief=The average, in the unit of the first element; None for an empty iterator.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=average
+            @params=self
+            @return=Option<Measurement<U>>
+        @end
+
+        The elements are summed in the unit of the first one (each next one converted into it)
+        and the sum is divided by the count. C# throws `InvalidOperationException` for an empty
+        sequence.
+    @end
+@end
+
+@class
+    @name=dotnet
+    @key=rust.dotnet
+    @ingroup=rust
+    @brief=Plain f64 numbers read and written in the .NET invariant-culture forms.
+    @type=functions
+    @sort=no
+
+    `gehtsoft_measurements::dotnet`: for code that exchanges plain numbers (not measurements) with
+    C#, e.g. the ballistic calculator's `"0.325G7"` coefficients and `.drg` files. The same reader
+    and writers the text form of a measurement uses ([clink=rust.Format]Format[/clink]); their
+    .NET compatibility is checked against the real .NET by `tools/csharp-compat` of the
+    repository.
+
+    @example
+        @title=Numbers as .NET reads and writes them
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::dotnet;
+        !
+        !assert_eq!(dotnet::parse_float("1,234.5", true), Some(1234.5));
+        !assert_eq!(dotnet::parse_float("1,234.5", false), None);
+        !assert_eq!(dotnet::to_string(1e17), "1E+17");
+        !assert_eq!(dotnet::to_fixed(1234.5678, 2, true), "1,234.57");
+        !assert_eq!(dotnet::to_exponential(1234.5678, 3, false), "1.235E+003");
+        !assert_eq!(dotnet::to_general(1234.5678, 3, false), "1.23E+03");
+    @end
+
+    @member
+        @type=function
+        @name=parse_float
+        @key=parse_float
+        @scope=class
+        @visibility=public
+        @brief=.NET double.TryParse with NumberStyles.Float (and AllowThousands) in the invariant culture.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=parse_float
+            @params=text: &amp;str, allow_thousands: bool
+            @return=Option<f64>
+        @end
+
+        `double.TryParse(text, style, CultureInfo.InvariantCulture)` with the style
+        `NumberStyles.Float`, plus `NumberStyles.AllowThousands` when `allow_thousands`: `None`
+        where .NET returns `false`.
+        Optional white space around the number, one leading sign, `.`, an exponent, and with
+        `allow_thousands` the `,` group separator.
+    @end
+
+    @member
+        @type=function
+        @name=to_string
+        @key=to_string
+        @scope=class
+        @visibility=public
+        @brief=.NET value.ToString(CultureInfo.InvariantCulture): the shortest round-trip text.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_string
+            @params=value: f64
+            @return=String
+        @end
+
+        The general format with the shortest round-trip digits: `"0.325"`, `"1E+17"`, `"-0"`,
+        `"NaN"`.
+    @end
+
+    @member
+        @type=function
+        @name=to_fixed
+        @key=to_fixed
+        @scope=class
+        @visibility=public
+        @brief=.NET value.ToString("N<decimals>") (grouped) or "F<decimals>" (not grouped), invariant culture.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_fixed
+            @params=value: f64, decimals: usize, grouped: bool
+            @return=String
+        @end
+
+        `grouped` puts `,` between groups of thousands: `"1,234.57"`; without it `"1234.57"`.
+    @end
+
+    @member
+        @type=function
+        @name=to_exponential
+        @key=to_exponential
+        @scope=class
+        @visibility=public
+        @brief=.NET value.ToString("E<decimals>") (lower_case: "e<decimals>"), invariant culture.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_exponential
+            @params=value: f64, decimals: usize, lower_case: bool
+            @return=String
+        @end
+
+        `"1.235E+003"`, `"-0.000000e+000"`. The digits are the exact binary value rounded half to
+        even.
+    @end
+
+    @member
+        @type=function
+        @name=to_general
+        @key=to_general
+        @scope=class
+        @visibility=public
+        @brief=.NET value.ToString("G<digits>") (lower_case: "g<digits>"), invariant culture.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_general
+            @params=value: f64, digits: usize, lower_case: bool
+            @return=String
+        @end
+
+        `"1.23E+03"`, `"0.333"`. `digits == 0` is `"G"` / `"R"`, the shortest round-trip text
+        (then, with `lower_case == false`, the same as [clink=rust.dotnet.to_string]to_string[/clink]).
+    @end
+@end
+
+@class
+    @name=typescript
+    @key=rust.typescript
+    @ingroup=rust
+    @brief=TypeScript declarations of the measurement strings, generated from the unit tables.
+    @type=functions
+    @sort=no
+
+    `gehtsoft_measurements::typescript`. A measurement crosses a JavaScript boundary in its text
+    form (`"100yd"`); these functions generate the matching TypeScript types from the unit
+    tables, so the declarations can never drift from the Rust side (the WebAssembly package of
+    the ballistic calculator writes them from its build script). See
+    [link=guide.typescript]TypeScript[/link].
+
+    `${number}` accepts what TypeScript considers a number (`100`, `-1.5`, `1e3`); the parser
+    accepts more (`1,234.5`), which the type then rejects: the types describe what to write, not
+    everything that is read.
+
+    The output of `declarations::<TemperatureUnit>("Temperature")`:
+
+    ```text
+    /** The name of a unit of `Temperature` measurements (`TemperatureUnit` on the Rust side). */
+    export type TemperatureUnitName = "°F" | "F" | "°C" | "C" | "°K" | "K" | "°R" | "R" | "°Re" | "Re" | "°De" | "De";
+    /** A `Temperature` measurement as text: a number followed by a unit name, e.g. `"100°F"`. */
+    export type TemperatureString = `${number}${TemperatureUnitName}`;
+    ```
+
+    @member
+        @type=function
+        @name=declarations
+        @key=declarations
+        @scope=class
+        @visibility=public
+        @brief=The declarations for one unit kind, named after kind (e.g. "Distance").
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=declarations
+            @name-suffix=<U: Unit>
+            @params=kind: &amp;str
+            @return=String
+        @end
+
+        Two types, each with a doc comment:
+
+        * `<kind>UnitName`: every name a unit of the kind is written or parsed with (the
+          primary and the alternative names, in declaration order), a union of string literals
+          (backslash and double quote escaped);
+        * `<kind>String`: the template literal type of a number followed by a
+          `<kind>UnitName`, the text form of a measurement (see the example on
+          [clink=rust.typescript]typescript[/clink]).
+
+        Works for any [clink=rust.Unit]Unit[/clink], an enum of
+        [clink=rust.define_units]define_units![/clink] included.
+    @end
+
+    @member
+        @type=function
+        @name=all_declarations
+        @key=all_declarations
+        @scope=class
+        @visibility=public
+        @brief=The declarations for every unit kind of the crate, under the names of the type aliases.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=all_declarations
+            @params=
+            @return=String
+        @end
+
+        [clink=rust.typescript.declarations]declarations[/clink] of the 18 kinds, named
+        `Acceleration`, `Angle`, `Area`, ..., `Weight` (see [link=rust.aliases]Type aliases[/link]),
+        separated by empty lines.
+    @end
+@end
+
+@class
+    @name=serde_unit
+    @key=rust.serde_unit
+    @ingroup=rust
+    @brief=serde of a unit enum as its name, for #[serde(with = ...)] (feature serde).
+    @type=functions
+    @sort=no
+
+    `gehtsoft_measurements::serde_unit`, available with the feature `serde` (on by default).
+    Use it as `#[serde(with = "gehtsoft_measurements::serde_unit")]` on a field whose type is a
+    unit enum declared with [clink=rust.define_units]define_units![/clink]: the unit is written
+    as its primary name and read by its primary or alternative name. The unit enums of the crate
+    implement `Serialize` and `Deserialize` that way already (through these functions); a
+    [clink=rust.Measurement]Measurement[/clink] of any unit kind serializes as its text without
+    it. See [link=guide.serde]serde[/link].
+
+    ```rust
+    use gehtsoft_measurements::define_units;
+
+    define_units! {
+        /// Lengths of a ruler.
+        pub enum RulerUnit {
+            /// Inch.
+            Inch: "in" | "\"", 1 => Base;
+            /// Centimeter.
+            Centimeter: "cm", 1 => Divide(2.54);
+        }
+    }
+
+    #[derive(serde::Serialize, serde::Deserialize)]
+    struct Settings {
+        #[serde(with = "gehtsoft_measurements::serde_unit")]
+        unit: RulerUnit,
+    }
+
+    let json = serde_json::to_string(&amp;Settings { unit: RulerUnit::Centimeter }).unwrap();
+    assert_eq!(json, r#"{"unit":"cm"}"#);
+    let settings: Settings = serde_json::from_str(r#"{"unit":"\""}"#).unwrap();
+    assert_eq!(settings.unit, RulerUnit::Inch);
+    ```
+
+    @member
+        @type=function
+        @name=serialize
+        @key=serialize
+        @scope=class
+        @visibility=public
+        @brief=Writes the primary name of the unit.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=serialize
+            @name-suffix=<U: Unit, S: Serializer>
+            @params=unit: &amp;U, serializer: S
+            @return=Result<S::Ok, S::Error>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=deserialize
+        @key=deserialize
+        @scope=class
+        @visibility=public
+        @brief=Reads a unit by its primary or alternative name (exact comparison).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=deserialize
+            @name-suffix=<'de, U: Unit, D: Deserializer<'de>>
+            @params=deserializer: D
+            @return=Result<U, D::Error>
+        @end
+
+        An unknown name is a serde error with the message of `Error::UnknownUnit`.
+    @end
+@end

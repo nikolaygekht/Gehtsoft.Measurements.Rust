@@ -1,0 +1,72 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>dotnet</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>dotnet</b></code></h1>
+<h2>Brief</h2>
+<p>Plain f64 numbers read and written in the .NET invariant-culture forms.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::dotnet</code>: for code that exchanges plain numbers (not measurements) with
+C#, e.g. the ballistic calculator's <code class="ctag">&quot;0.325G7&quot;</code> coefficients and <code class="ctag">.drg</code> files. The same reader
+and writers the text form of a measurement uses (<a href="rust.Format.html"><code>Format</code></a>); their
+.NET compatibility is checked against the real .NET by <code class="ctag">tools/csharp-compat</code> of the
+repository.</p><div id="open21" style="display:none">
+  <p>Numbers as .NET reads and writes them&nbsp;<a href="javascript: showdiv('close21'); hidediv('open21');" onclick="javascript: showdiv('close21'); hidediv('open21');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close21" style="display:inline">
+  <p>Numbers as .NET reads and writes them&nbsp;<a href="javascript: showdiv('open21'); hidediv('close21');" onclick="javascript: showdiv('open21'); hidediv('close21');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example21"><code class="rust">use gehtsoft_measurements::dotnet;
+ 
+assert_eq!(dotnet::parse_float(&quot;1,234.5&quot;, true), Some(1234.5));
+assert_eq!(dotnet::parse_float(&quot;1,234.5&quot;, false), None);
+assert_eq!(dotnet::to_string(1e17), &quot;1E+17&quot;);
+assert_eq!(dotnet::to_fixed(1234.5678, 2, true), &quot;1,234.57&quot;);
+assert_eq!(dotnet::to_exponential(1234.5678, 3, false), &quot;1.235E+003&quot;);
+assert_eq!(dotnet::to_general(1234.5678, 3, false), &quot;1.23E+03&quot;);</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.dotnet.parse_float.html">parse_float</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>.NET double.TryParse with NumberStyles.Float (and AllowThousands) in the invariant culture.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.dotnet.to_string.html">to_string</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>.NET value.ToString(CultureInfo.InvariantCulture): the shortest round-trip text.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.dotnet.to_fixed.html">to_fixed</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>.NET value.ToString(&quot;N&lt;decimals&gt;&quot;) (grouped) or &quot;F&lt;decimals&gt;&quot; (not grouped), invariant culture.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.dotnet.to_exponential.html">to_exponential</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>.NET value.ToString(&quot;E&lt;decimals&gt;&quot;) (lower_case: &quot;e&lt;decimals&gt;&quot;), invariant culture.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.dotnet.to_general.html">to_general</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>.NET value.ToString(&quot;G&lt;digits&gt;&quot;) (lower_case: &quot;g&lt;digits&gt;&quot;), invariant culture.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

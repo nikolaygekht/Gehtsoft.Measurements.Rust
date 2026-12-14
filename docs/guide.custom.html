@@ -1,0 +1,34 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Your own units</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Your own units</h1>
+<h2>Brief</h2>
+<p>Declaring a unit enum with define_units!.</p>
+<h2>Details</h2><p>The macro <a href="rust.define_units.html"><code>define_units!</code></a> declares a unit enum: one line per unit
+with its name (and an optional alternative name), the default number of decimals, and the
+conversion to the base unit. The enum then works with everything in the crate: measurements,
+conversions, text, formats, math, sum and average.</p><p>A unit enum of your own</p>
+<pre class="example" id="example7"><code class="rust">use gehtsoft_measurements::*;
+ 
+define_units! {
+    /// Units of weight for a recipe.
+    pub enum RecipeWeight {
+        /// The base unit.
+        Gram: &quot;g&quot;, 0 =&gt; Base;
+        /// 1 kg = 1000 g.
+        Kilogram: &quot;kg&quot;, 3 =&gt; Multiply(1000.0);
+        /// An ounce.
+        Ounce: &quot;oz&quot;, 2 =&gt; Multiply(28.349523125);
+    }
+}
+ 
+let flour: Measurement&lt;RecipeWeight&gt; = &quot;1.5kg&quot;.parse()?;
+assert_eq!(flour.to(RecipeWeight::Gram).to_string(), &quot;1500g&quot;);</code></pre><p>The conversion steps are those of the C# <code class="ctag">ConversionOperation</code>: <code class="ctag">Base</code>, <code class="ctag">Add(f)</code>,
+<code class="ctag">Subtract(f)</code>, <code class="ctag">SubtractFromFactor(f)</code>, <code class="ctag">Multiply(f)</code>, <code class="ctag">Divide(f)</code>, <code class="ctag">DivideFactor(f)</code>, <code class="ctag">Negate</code>,
+<code class="ctag">Tan</code>, <code class="ctag">Atan</code>, and <code class="ctag">Custom(to_base, from_base)</code> with two functions; a unit may have two steps
+(<code class="ctag">Multiply(2.0), Add(4.0)</code>), applied in order to reach the base and in reverse to leave it.
+Mistakes the C# library finds at run time are compile errors here: no base unit or two of
+them, a duplicate name, a <code class="ctag">Base</code> or <code class="ctag">Custom</code> step combined with another one.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

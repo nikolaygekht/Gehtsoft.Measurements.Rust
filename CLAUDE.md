@@ -10,10 +10,9 @@ Consumer: `../BallisticCalculator` (path dependency during development).
 License: LGPL-2.1-or-later. The repository is public (github.com/nikolaygekht/Gehtsoft.Measurements.Rust).
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 1–4 and 6 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/format with
+Status: **phases 1–6 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/format with
 the .NET `NF`/`ND`/`N`/`F`/`E`/`G`/`R` formats, serde, all of `MeasurementMath` and the
-aggregation, `OleDate` points in time); phase 5 (rustdoc, README) and the documentation site are
-next — see `CLAUDE/PLAN0.md`.
+aggregation, `OleDate` points in time), the README and the documentation site — see `CLAUDE/PLAN0.md`.
 
 ## Layout
 
@@ -43,6 +42,9 @@ next — see `CLAUDE/PLAN0.md`.
   `tests/common` has `for_every_kind!`, which runs a generic check for all 17 kinds;
   `tests/oledate.rs` checks `OleDate` bit for bit against the .NET dump
   `tests/data/oledate.tsv` (regenerate it with `tools/csharp-compat`, `cs oledate`).
+- `README.md` — the human-readable introduction; its Rust examples are doctests.
+- `doc/` — the docgen documentation (see `doc/README.md`); `doc/publish.bat` (Windows, .NET SDK)
+  builds it into `docs/` (committed, GitHub Pages). Rebuild and commit `docs/` after an API change.
 - `tools/compare-unit-tables.js` — compares a C# unit enum with its Rust table (names by code
   point, accuracy, ops, factors). Run it for every new or changed unit file.
 - `tools/csharp-compat/` — two-way text compatibility check against the real C# library

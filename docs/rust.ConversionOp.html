@@ -1,0 +1,97 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>ConversionOp</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>enum <b>ConversionOp</b></code></h1>
+<h2>Brief</h2>
+<p>One primitive step of the conversion from a unit to the base unit of its kind.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::ConversionOp</code>, derives <code class="ctag">Clone</code>, <code class="ctag">Copy</code> and <code class="ctag">Debug</code>. The variant names
+are those of the C# <code class="ctag">ConversionOperation</code> enum; its <code class="ctag">None</code> is not needed (an absent second
+step is <code class="ctag">Option::None</code> in <a href="rust.Conversion.html"><code>Conversion</code></a>). In
+<a href="rust.define_units.html"><code>define_units!</code></a> the steps are written without the enum name:
+<code class="ctag">Multiply(12.0)</code>, <code class="ctag">Divide(2.54), Multiply(1000.0)</code>.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="30%"><p>Variant</p></td>
+    <td class="thdr" width="35%"><p>To the base unit</p></td>
+    <td class="thdr" width="35%"><p>Reverse (from the base unit)</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Base</code></p></td>
+    <td class="tmain"><p><code class="ctag">value</code>; the unit is the base unit, must be the only step</p></td>
+    <td class="tmain"><p><code class="ctag">value</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Add(f64)</code></p></td>
+    <td class="tmain"><p><code class="ctag">value + factor</code></p></td>
+    <td class="tmain"><p><code class="ctag">value - factor</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Subtract(f64)</code></p></td>
+    <td class="tmain"><p><code class="ctag">value - factor</code></p></td>
+    <td class="tmain"><p><code class="ctag">value + factor</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">SubtractFromFactor(f64)</code></p></td>
+    <td class="tmain"><p><code class="ctag">factor - value</code></p></td>
+    <td class="tmain"><p><code class="ctag">-(value - factor)</code> (as C#; differs in the sign of a zero)</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Multiply(f64)</code></p></td>
+    <td class="tmain"><p><code class="ctag">value * factor</code></p></td>
+    <td class="tmain"><p><code class="ctag">value / factor</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Divide(f64)</code></p></td>
+    <td class="tmain"><p><code class="ctag">value / factor</code></p></td>
+    <td class="tmain"><p><code class="ctag">value * factor</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">DivideFactor(f64)</code></p></td>
+    <td class="tmain"><p><code class="ctag">factor / value</code></p></td>
+    <td class="tmain"><p><code class="ctag">factor / value</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Negate</code></p></td>
+    <td class="tmain"><p><code class="ctag">-value</code></p></td>
+    <td class="tmain"><p><code class="ctag">-value</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Tan</code></p></td>
+    <td class="tmain"><p><code class="ctag">tan(value)</code></p></td>
+    <td class="tmain"><p><code class="ctag">atan(value)</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Atan</code></p></td>
+    <td class="tmain"><p><code class="ctag">atan(value)</code></p></td>
+    <td class="tmain"><p><code class="ctag">tan(value)</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Custom(fn(f64) -&gt; f64, fn(f64) -&gt; f64)</code></p></td>
+    <td class="tmain"><p>the first function, <code class="ctag">to_base</code>; must be the only step</p></td>
+    <td class="tmain"><p>the second function, <code class="ctag">from_base</code></p></td>
+  </tr>
+</table><p><code class="ctag">Custom</code> replaces the C# <code class="ctag">ICustomConversionOperation</code>, which was located by type name through
+reflection.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ConversionOp.apply.html">apply</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Applies the step in the unit-to-base direction (C# OperationToExpression).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.ConversionOp.apply_reverse.html">apply_reverse</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Applies the step in the base-to-unit direction (C# OperationToReverseExpression).</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

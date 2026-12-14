@@ -1,0 +1,113 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Units</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Units</h1>
+<h2>Brief</h2>
+<p>Every unit of every kind: names, default accuracy, conversion.</p>
+<h2>Details</h2><p>One page per kind of measurement. For each unit: its Rust enum variant, the name used to read
+and write it (<code class="ctag">&quot;yd&quot;</code>), an alternative name accepted when reading (<code class="ctag">&quot;\&quot;&quot;</code> for inches), the
+default accuracy (the decimals of the <code class="ctag">ND</code> format and of <code class="ctag">round_to_default_accuracy</code>), and the
+steps that convert a value in the unit to the base unit of the kind.</p>
+<p>The tables are those of the C# library (checked against its sources); <code class="ctag">TimeUnit</code> is new in the
+Rust port.</p>
+<p>Unit names are case-sensitive and may contain non-ASCII characters: <code class="ctag">°</code> (degree), <code class="ctag">µm</code>
+(micrometer, U+00B5), <code class="ctag">ft·lb</code> (U+00B7). Several have an ASCII alternative name (<code class="ctag">deg</code>,
+<code class="ctag">ft-lb</code>, <code class="ctag">us</code>); <code class="ctag">µm</code> has none.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Articles</b></td>
+  </tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.acceleration.html">Acceleration</a></p>
+    <p>Units of acceleration.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.angular.html">Angle</a></p>
+    <p>Units of plane angle, the shooter's angular units included.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.area.html">Area</a></p>
+    <p>Units of area.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.density.html">Density</a></p>
+    <p>Units of density.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.distance.html">Distance</a></p>
+    <p>Units of length and distance.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.energy.html">Energy</a></p>
+    <p>Units of energy.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.force.html">Force</a></p>
+    <p>Units of force.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.gas_consumption.html">Gas consumption</a></p>
+    <p>Units of fuel consumption (distance per volume and volume per distance).</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.power.html">Power</a></p>
+    <p>Units of power.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.pressure.html">Pressure</a></p>
+    <p>Units of pressure.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.rotational_speed.html">Rotational speed</a></p>
+    <p>Units of rotational (angular) speed.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.solid_angle.html">Solid angle</a></p>
+    <p>Units of solid angle.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.temperature.html">Temperature</a></p>
+    <p>Units of temperature.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.time.html">Time</a></p>
+    <p>Units of duration (not in the C# library).</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.torque.html">Torque</a></p>
+    <p>Units of torque.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.velocity.html">Velocity</a></p>
+    <p>Units of velocity.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.volume.html">Volume</a></p>
+    <p>Units of volume.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.weight.html">Weight</a></p>
+    <p>Units of weight (mass).</p>
+  </td>
+</tr></table>
+<p>
+  <center><a href="main.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

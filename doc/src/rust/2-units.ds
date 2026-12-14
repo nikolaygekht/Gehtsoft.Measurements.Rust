@@ -1,0 +1,595 @@
+@class
+    @name=Unit
+    @key=rust.Unit
+    @ingroup=rust
+    @brief=A unit of one kind of measurement: the trait of the unit enums.
+    @type=trait
+    @sort=no
+
+    `gehtsoft_measurements::Unit`, declared as
+    `pub trait Unit: Copy + Eq + Hash + Debug + 'static`. Every unit enum of the crate
+    (`DistanceUnit`, `AngularUnit`, ..., see [link=units]Units[/link]) implements it, and so does
+    every enum declared with [clink=rust.define_units]define_units![/clink]: use the macro rather
+    than implementing the trait by hand. It replaces the C# convention of an `enum` with
+    `[Unit]` and `[Conversion]` attributes read through reflection.
+
+    `BASE`, [clink=rust.Unit.units]units[/clink] and [clink=rust.Unit.info]info[/clink] are what
+    an implementation provides; the other methods have default implementations that read the
+    unit's [clink=rust.UnitInfo]UnitInfo[/clink]. The enums of `define_units!` also have an
+    inherent `pub const fn new(self, value: f64) -> Measurement<Self>`, the same as
+    [clink=rust.Unit.new]Unit::new[/clink] but usable in constants; `DistanceUnit::Yard.new(100.0)`
+    calls it without importing the trait.
+
+    @example
+        @title=A unit and its description
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{DistanceUnit, Unit};
+        !
+        !assert_eq!(DistanceUnit::BASE, DistanceUnit::Inch);
+        !assert_eq!(DistanceUnit::Yard.name(), "yd");
+        !assert_eq!(DistanceUnit::from_name("\""), Some(DistanceUnit::Inch));
+        !assert_eq!(DistanceUnit::Foot.to_base(1.0), 12.0);
+        !for info in DistanceUnit::units() {
+        !    println!("{:?} {} {}", info.unit, info.name, info.default_accuracy);
+        !}
+    @end
+
+    @member
+        @type=field
+        @name=BASE
+        @key=BASE
+        @scope=class
+        @visibility=public
+        @brief=The base unit of the kind: every conversion goes through it.
+        @declaration
+            @language=rust
+            @prefix=const
+            @name=BASE
+            @return=Self
+        @end
+
+        The unit declared `Base` in `define_units!`; for `DistanceUnit` it is `Inch`.
+    @end
+
+    @member
+        @type=method
+        @name=units
+        @key=units
+        @scope=class
+        @visibility=public
+        @brief=All units of the kind, in declaration order.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=units
+            @params=
+            @return=&amp;'static [UnitInfo<Self>]
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=info
+        @key=info
+        @scope=instance
+        @visibility=public
+        @brief=The description of this unit.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=info
+            @params=self
+            @return=&amp;'static [clink=rust.UnitInfo]UnitInfo[/clink]<Self>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The primary name, used for formatting and parsing (C# Measurement<T>.GetUnitName).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=name
+            @params=self
+            @return=&amp;'static str
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=alternative_name
+        @key=alternative_name
+        @scope=instance
+        @visibility=public
+        @brief=The alternative name, if the unit has one; accepted by parsing only.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=alternative_name
+            @params=self
+            @return=Option<&amp;'static str>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=default_accuracy
+        @key=default_accuracy
+        @scope=instance
+        @visibility=public
+        @brief=The default number of digits after the decimal point (C# Measurement<T>.GetUnitDefaultAccuracy).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=default_accuracy
+            @params=self
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=conversion
+        @key=conversion
+        @scope=instance
+        @visibility=public
+        @brief=The conversion of the unit to the base unit.
+        @declaration
+            @language=rust
+            @prefix=
+            @name=conversion
+            @params=self
+            @return=[clink=rust.Conversion]Conversion[/clink]
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=to_base
+        @key=to_base
+        @scope=instance
+        @visibility=public
+        @brief=Converts a value in this unit to the base unit (C# Measurement<T>.ToBase).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=to_base
+            @params=self, value: f64
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=from_base
+        @key=from_base
+        @scope=instance
+        @visibility=public
+        @brief=Converts a value in the base unit to this unit (C# Measurement<T>.FromBase).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=from_base
+            @params=self, value: f64
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=from_name
+        @key=from_name
+        @scope=class
+        @visibility=public
+        @brief=Finds the unit by its primary or alternative name; the comparison is exact (ordinal).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=from_name
+            @params=name: &amp;str
+            @return=Option<Self>
+        @end
+
+        [clink=rust.Measurement.parse_unit_name]Measurement::parse_unit_name[/clink] is the same
+        with an error instead of `None`.
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=instance
+        @visibility=public
+        @brief=Creates a measurement of value in this unit (C# unit.New(value)).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=new
+            @params=self, value: f64
+            @return=[clink=rust.Measurement]Measurement[/clink]<Self>
+        @end
+
+        `DistanceUnit::Yard.new(100.0)`; in generic code over `U: Unit`, `unit.new(value)`.
+    @end
+@end
+
+@class
+    @name=UnitInfo
+    @key=rust.UnitInfo
+    @ingroup=rust
+    @brief=The description of one unit: the data of the C# [Unit] and [Conversion] attributes.
+    @type=struct
+    @sort=no
+
+    `gehtsoft_measurements::UnitInfo<U: 'static>`, derives `Clone`, `Copy` and `Debug`. The
+    descriptions of a kind are [clink=rust.Unit.units]Unit::units[/clink], one per line of its
+    [clink=rust.define_units]define_units![/clink] declaration; the descriptions of the units of
+    the crate are tabulated in [link=units]Units[/link].
+
+    @member
+        @type=field
+        @name=unit
+        @key=unit
+        @scope=instance
+        @visibility=public
+        @brief=The unit.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=unit
+            @return=U
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=name
+        @key=name
+        @scope=instance
+        @visibility=public
+        @brief=The primary name, used for formatting and parsing ("in").
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=name
+            @return=&amp;'static str
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=alternative_name
+        @key=alternative_name
+        @scope=instance
+        @visibility=public
+        @brief=The alternative name, accepted by parsing only (a double quote for inches).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=alternative_name
+            @return=Option<&amp;'static str>
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=default_accuracy
+        @key=default_accuracy
+        @scope=instance
+        @visibility=public
+        @brief=The default number of digits after the decimal point (format "ND").
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=default_accuracy
+            @return=u32
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=conversion
+        @key=conversion
+        @scope=instance
+        @visibility=public
+        @brief=The conversion to the base unit of the kind.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=conversion
+            @return=[clink=rust.Conversion]Conversion[/clink]
+        @end
+    @end
+@end
+
+@class
+    @name=Conversion
+    @key=rust.Conversion
+    @ingroup=rust
+    @brief=The conversion of a unit to the base unit: one or two steps (C# [Conversion(op1, f1, op2, f2)]).
+    @type=struct
+    @sort=no
+
+    `gehtsoft_measurements::Conversion`, derives `Clone`, `Copy` and `Debug`. The steps are
+    [clink=rust.ConversionOp]ConversionOp[/clink]s and describe the direction **from the unit to
+    the base unit**; the reverse direction applies the reverse steps in the reverse order. This
+    is the arithmetic of the C# code generator (`CodeGenerator.cs`), operation for operation.
+
+    @example
+        @title=Two steps
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{Conversion, ConversionOp};
+        !
+        !// times 2, then plus 4
+        !let c = Conversion::new(ConversionOp::Multiply(2.0), Some(ConversionOp::Add(4.0)));
+        !assert_eq!(c.to_base(10.0), 24.0);
+        !assert_eq!(c.from_base(24.0), 10.0);
+    @end
+
+    @member
+        @type=field
+        @name=first
+        @key=first
+        @scope=instance
+        @visibility=public
+        @brief=The first step.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=first
+            @return=[clink=rust.ConversionOp]ConversionOp[/clink]
+        @end
+    @end
+
+    @member
+        @type=field
+        @name=second
+        @key=second
+        @scope=instance
+        @visibility=public
+        @brief=The optional second step, applied after the first one.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=second
+            @return=Option<[clink=rust.ConversionOp]ConversionOp[/clink]>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=new
+        @key=new
+        @scope=class
+        @visibility=public
+        @brief=Creates a conversion of one or two steps.
+        @declaration
+            @language=rust
+            @prefix=pub const
+            @name=new
+            @params=first: ConversionOp, second: Option<ConversionOp>
+            @return=Self
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=to_base
+        @key=to_base
+        @scope=instance
+        @visibility=public
+        @brief=Converts a value from the unit to the base unit: second(first(value)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=to_base
+            @params=&amp;self, value: f64
+            @return=f64
+        @end
+
+        The value itself when the first step is `Base`.
+    @end
+
+    @member
+        @type=method
+        @name=from_base
+        @key=from_base
+        @scope=instance
+        @visibility=public
+        @brief=Converts a value from the base unit to the unit: the reverse steps in the reverse order.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=from_base
+            @params=&amp;self, value: f64
+            @return=f64
+        @end
+
+        `reverse(first)(reverse(second)(value))` with the reverse operations of
+        [clink=rust.ConversionOp.apply_reverse]ConversionOp::apply_reverse[/clink]; the value
+        itself when the first step is `Base`.
+    @end
+@end
+
+@class
+    @name=ConversionOp
+    @key=rust.ConversionOp
+    @ingroup=rust
+    @brief=One primitive step of the conversion from a unit to the base unit of its kind.
+    @type=enum
+    @sort=no
+
+    `gehtsoft_measurements::ConversionOp`, derives `Clone`, `Copy` and `Debug`. The variant names
+    are those of the C# `ConversionOperation` enum; its `None` is not needed (an absent second
+    step is `Option::None` in [clink=rust.Conversion]Conversion[/clink]). In
+    [clink=rust.define_units]define_units![/clink] the steps are written without the enum name:
+    `Multiply(12.0)`, `Divide(2.54), Multiply(1000.0)`.
+
+    |!30%,Variant|35%,To the base unit|35%,Reverse (from the base unit)| >
+    |`Base`|`value`; the unit is the base unit, must be the only step|`value`|
+    |`Add(f64)`|`value + factor`|`value - factor`|
+    |`Subtract(f64)`|`value - factor`|`value + factor`|
+    |`SubtractFromFactor(f64)`|`factor - value`|`-(value - factor)` (as C#; differs in the sign of a zero)|
+    |`Multiply(f64)`|`value * factor`|`value / factor`|
+    |`Divide(f64)`|`value / factor`|`value * factor`|
+    |`DivideFactor(f64)`|`factor / value`|`factor / value`|
+    |`Negate`|`-value`|`-value`|
+    |`Tan`|`tan(value)`|`atan(value)`|
+    |`Atan`|`atan(value)`|`tan(value)`|
+    |`Custom(fn(f64) -> f64, fn(f64) -> f64)`|the first function, `to_base`; must be the only step|the second function, `from_base`|
+
+    `Custom` replaces the C# `ICustomConversionOperation`, which was located by type name through
+    reflection.
+
+    @member
+        @type=method
+        @name=apply
+        @key=apply
+        @scope=instance
+        @visibility=public
+        @brief=Applies the step in the unit-to-base direction (C# OperationToExpression).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=apply
+            @params=self, value: f64
+            @return=f64
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=apply_reverse
+        @key=apply_reverse
+        @scope=instance
+        @visibility=public
+        @brief=Applies the step in the base-to-unit direction (C# OperationToReverseExpression).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=apply_reverse
+            @params=self, value: f64
+            @return=f64
+        @end
+    @end
+@end
+
+@class
+    @name=define_units!
+    @key=rust.define_units
+    @ingroup=rust
+    @brief=The macro that declares an enum of units and implements Unit for it.
+    @type=functions
+    @sort=no
+
+    `gehtsoft_measurements::define_units!` (`#[macro_export]`): the extension point for units of
+    an application, in C# any `enum` with `[Unit]` and `[Conversion]` attributes. The crate
+    declares its own unit enums with it. See [link=guide.custom]Custom units[/link].
+
+    @member
+        @type=function
+        @name=define_units!
+        @key=define_units
+        @scope=class
+        @visibility=public
+        @brief=Declares an enum of units and implements the trait Unit for it.
+
+        The syntax: optional attributes and doc comments of the enum, its visibility and name, then
+        one line per unit, with optional attributes and doc comments of the variant:
+
+        ```text
+        define_units! {
+            (attributes and doc comments of the enum)
+            [vis] enum Name {
+                (attributes and doc comments of the variant)
+                Variant: "name" [| "alternative name"], default_accuracy => first_step [, second_step];
+                ...
+            }
+        }
+        ```
+
+        * `"name"`: the primary name (a string literal), used to write and to parse; the
+          optional `| "alternative"` is accepted by parsing only.
+        * `default_accuracy`: an integer literal, the digits of `Format::DefaultAccuracy`.
+        * A step is a [clink=rust.ConversionOp]ConversionOp[/clink] variant without the enum name:
+          `Base`, `Add(f)`, `Subtract(f)`, `SubtractFromFactor(f)`, `Multiply(f)`, `Divide(f)`,
+          `DivideFactor(f)`, `Negate`, `Tan`, `Atan` or `Custom(to_base_fn, from_base_fn)`. The
+          steps describe the conversion **from the unit to the base unit**; the reverse is
+          derived. Factors are `f64` expressions (`12.0`, `4.54609 / 1.609344`); the functions of
+          `Custom` are `fn(f64) -> f64`.
+
+        The macro generates the enum with `#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]`
+        and the variants in the declaration order (no explicit discriminants), an inherent
+        `pub const fn new(self, value: f64) -> Measurement<Self>`, and the implementation of
+        [clink=rust.Unit]Unit[/clink]. For serde of the new enum use
+        [clink=rust.serde_unit]serde_unit[/clink]; a [clink=rust.Measurement]Measurement[/clink]
+        of it serializes without anything more.
+
+        The rules C# checks at run time (`UnitUtils.GetBase`, `UnitUtils.AddParseName`) are
+        **compile errors** here: exactly one unit must be `Base`; the names must be unique and
+        not empty across the primary and the alternative names; `Base` and `Custom` must be the
+        only step of their unit.
+
+        A ruler (the example of the rustdoc):
+
+        ```rust
+        use gehtsoft_measurements::{define_units, Measurement, Unit};
+
+        define_units! {
+            /// Lengths of a ruler.
+            pub enum RulerUnit {
+                /// Inch (the base unit).
+                Inch: "in" | "\"", 1 => Base;
+                /// Centimeter.
+                Centimeter: "cm", 1 => Divide(2.54);
+                /// Meter.
+                Meter: "m", 2 => Divide(25.4), Multiply(1000.0);
+            }
+        }
+
+        let m = RulerUnit::Meter.new(1.0);
+        assert!((m.value_in(RulerUnit::Inch) - 39.37007874015748).abs() < 1e-12);
+        assert_eq!(RulerUnit::BASE, RulerUnit::Inch);
+        assert_eq!(RulerUnit::from_name("\""), Some(RulerUnit::Inch));
+        let parsed: Measurement<RulerUnit> = "2.5cm".parse()?;
+        ```
+
+        Every kind of step, with custom conversion functions (the C# test unit, re-declared in
+        `tests/core.rs` of the repository):
+
+        ```rust
+        fn custom_to_base(value: f64) -> f64 {
+            (2.0 / value) - 1.0
+        }
+
+        fn custom_from_base(value: f64) -> f64 {
+            2.0 / (value + 1.0)
+        }
+
+        define_units! {
+            /// C# `Gehtsoft.Measurements.Test.TestUnit`: one unit per conversion operation.
+            pub enum TestUnit {
+                Unit1: "\"" | "u1", 3 => Add(2.0);
+                Unit2: "u2", 2 => Subtract(2.0);
+                Unit3: "u3", 2 => SubtractFromFactor(2.0);
+                Unit4: "u4", 2 => Multiply(2.0);
+                Unit5: "u5", 2 => Divide(2.0);
+                Unit6: "u6", 2 => DivideFactor(2.0);
+                Unit7: "u7", 2 => Multiply(2.0), Add(4.0);
+                Unit8: "u8", 2 => Custom(custom_to_base, custom_from_base);
+                Unit9: "u9", 2 => Custom(custom_to_base, custom_from_base);
+                Unit10: "u10", 2 => Tan;
+                Unit11: "u11", 2 => Atan;
+                Unit12: "u12", 2 => Negate;
+                Base: "n1" | "n2", 5 => Base;
+            }
+        }
+        ```
+    @end
+@end

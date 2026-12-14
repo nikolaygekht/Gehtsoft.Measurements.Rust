@@ -1,0 +1,38 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Measurement.format</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>Measurement.format</b></code></h1><h2>Brief</h2>
+<p>The text form in the given format (C# ToString(format)).</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>format</b>(self, format: Format) -&gt; String</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>The number in the <a href="rust.Format.html"><code>Format</code></a>, then the primary name of the unit, no
+space between.</p><div id="open11" style="display:none">
+  <p>Formats&nbsp;<a href="javascript: showdiv('close11'); hidediv('open11');" onclick="javascript: showdiv('close11'); hidediv('open11');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close11" style="display:inline">
+  <p>Formats&nbsp;<a href="javascript: showdiv('open11'); hidediv('close11');" onclick="javascript: showdiv('open11'); hidediv('close11');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example11"><code class="rust">let m = DistanceUnit::Meter.new(1234.5678);
+assert_eq!(m.to_string(), &quot;1234.5678m&quot;);
+assert_eq!(m.format(Format::DefaultAccuracy), &quot;1,234.6m&quot;);
+assert_eq!(m.format(Format::Number(2)), &quot;1,234.57m&quot;);
+assert_eq!(m.format(&quot;F3&quot;.parse()?), &quot;1234.568m&quot;);
+assert_eq!(m.format(&quot;E3&quot;.parse()?), &quot;1.235E+003m&quot;);
+assert_eq!(m.format(&quot;G3&quot;.parse()?), &quot;1.23E+03m&quot;);</code></pre>
+</div><p>Declared in <a href="rust.Measurement.html">Measurement</a></p>
+<p>
+  <center><a href="rust.Measurement.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.Measurement');</script></body></html>

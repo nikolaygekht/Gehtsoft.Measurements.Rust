@@ -1,0 +1,58 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>serde_unit</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>serde_unit</b></code></h1>
+<h2>Brief</h2>
+<p>serde of a unit enum as its name, for #[serde(with = ...)] (feature serde).</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::serde_unit</code>, available with the feature <code class="ctag">serde</code> (on by default).
+Use it as <code class="ctag">#[serde(with = &quot;gehtsoft_measurements::serde_unit&quot;)]</code> on a field whose type is a
+unit enum declared with <a href="rust.define_units.html"><code>define_units!</code></a>: the unit is written
+as its primary name and read by its primary or alternative name. The unit enums of the crate
+implement <code class="ctag">Serialize</code> and <code class="ctag">Deserialize</code> that way already (through these functions); a
+<a href="rust.Measurement.html"><code>Measurement</code></a> of any unit kind serializes as its text without
+it. See <a href="guide.serde.html">serde</a>.</p><pre class="example" id="example23"><code class="rust">use gehtsoft_measurements::define_units;
+
+define_units! {
+    /// Lengths of a ruler.
+    pub enum RulerUnit {
+        /// Inch.
+        Inch: &quot;in&quot; | &quot;\&quot;&quot;, 1 =&gt; Base;
+        /// Centimeter.
+        Centimeter: &quot;cm&quot;, 1 =&gt; Divide(2.54);
+    }
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct Settings {
+    #[serde(with = &quot;gehtsoft_measurements::serde_unit&quot;)]
+    unit: RulerUnit,
+}
+
+let json = serde_json::to_string(&amp;Settings { unit: RulerUnit::Centimeter }).unwrap();
+assert_eq!(json, r#&quot;{&quot;unit&quot;:&quot;cm&quot;}&quot;#);
+let settings: Settings = serde_json::from_str(r#&quot;{&quot;unit&quot;:&quot;\&quot;&quot;}&quot;#).unwrap();
+assert_eq!(settings.unit, RulerUnit::Inch);</code></pre><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.serde_unit.serialize.html">serialize</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Writes the primary name of the unit.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.serde_unit.deserialize.html">deserialize</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Reads a unit by its primary or alternative name (exact comparison).</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

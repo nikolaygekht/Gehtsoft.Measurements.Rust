@@ -1,0 +1,287 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>OleDate</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>OleDate</b></code></h1>
+<h2>Brief</h2>
+<p>A point in time as an OLE Automation date, stored as .NET DateTime ticks.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::OleDate</code>: the <code class="ctag">Date</code> of VB6, VBA, Excel and COM, and .NET
+<code class="ctag">DateTime.ToOADate()</code> / <code class="ctag">DateTime.FromOADate()</code>: a number of days since <b>1899-12-30 00:00</b>
+with the time of day in the fraction (2000-01-01 12:00 is <code class="ctag">36526.5</code>). No time zone. See
+<a href="guide.time.html">Points in time</a>.</p>
+<p>It is stored like a .NET <code class="ctag">DateTime</code>: an <code class="ctag">i64</code> count of 100-nanosecond <b>ticks</b> since
+0001-01-01T00:00 (<a href="rust.OleDate.ticks.html"><code>ticks</code></a> is <code class="ctag">DateTime.Ticks</code>). The OLE value
+is converted from and to it exactly as .NET 8 <code class="ctag">FromOADate</code> / <code class="ctag">ToOADate</code> do, arithmetic with
+durations is .NET <code class="ctag">AddMilliseconds</code>, and the difference of two dates is .NET
+<code class="ctag">TimeSpan.TotalMilliseconds</code>; all checked bit for bit against values dumped from .NET 8.</p>
+<p><b>Before 1899-12-30</b> the OLE value is negative, but the fraction still counts the time of
+day <b>forward</b>: <code class="ctag">-1.25</code> is 1899-12-29 <b>06:00</b>, <code class="ctag">-1.75</code> is 1899-12-29 18:00, and <code class="ctag">-0.25</code>
+is the same instant as <code class="ctag">0.25</code>. The raw value is neither ordered nor linear there; comparison,
+hashing and arithmetic use the ticks.</p>
+<p>The range is <b>0100-01-01T00:00:00 to 9999-12-31T23:59:59.9999999</b> (the dates <code class="ctag">ToOADate</code>
+accepts), proleptic Gregorian calendar.</p>
+<p><b>Traits.</b></p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="30%"><p>Trait</p></td>
+    <td class="thdr" width="70%"><p>Behaviour</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Clone</code>, <code class="ctag">Copy</code>, <code class="ctag">Debug</code>, <code class="ctag">PartialEq</code>, <code class="ctag">Eq</code>, <code class="ctag">PartialOrd</code>, <code class="ctag">Ord</code>, <code class="ctag">Hash</code></p></td>
+    <td class="tmain"><p>derived, by the ticks: exact, in time order</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Default</code></p></td>
+    <td class="tmain"><p>1899-12-30T00:00:00, the OLE value <code class="ctag">0.0</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Add&lt;Time&gt;</code>, <code class="ctag">Sub&lt;Time&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">date + duration</code> and <code class="ctag">date - duration</code> give <code class="ctag">Result&lt;OleDate, Error&gt;</code>: <a href="rust.OleDate.add_duration.html"><code>add_duration</code></a>, <a href="rust.OleDate.sub_duration.html"><code>sub_duration</code></a>; write <code class="ctag">(date + duration)?</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Sub</code></p></td>
+    <td class="tmain"><p><code class="ctag">later - earlier</code> gives a <code class="ctag">Time</code> in milliseconds: <a href="rust.OleDate.duration_since.html"><code>duration_since</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">TryFrom&lt;f64&gt;</code></p></td>
+    <td class="tmain"><p><a href="rust.OleDate.from_value.html"><code>from_value</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">From&lt;OleDate&gt; for f64</code></p></td>
+    <td class="tmain"><p><a href="rust.OleDate.value.html"><code>value</code></a></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Display</code></p></td>
+    <td class="tmain"><p>ISO 8601 without a zone, the .NET custom format <code class="ctag">yyyy-MM-ddTHH:mm:ss.FFFFFFF</code>: <code class="ctag">2000-01-01T12:00:00</code>, with the fraction of the second when it is not zero, up to 7 digits with trailing zeros dropped (<code class="ctag">2000-01-01T12:00:00.25</code>, <code class="ctag">...:00.0000001</code>); width, fill and alignment are honoured</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">FromStr</code></p></td>
+    <td class="tmain"><p>ISO 8601 without a zone: <code class="ctag">yyyy-MM-dd</code>, optionally followed by <code class="ctag">T</code> (or <code class="ctag">t</code> or a space) and <code class="ctag">HH:mm</code>, <code class="ctag">HH:mm:ss</code> or <code class="ctag">HH:mm:ss.f</code> with one to seven fraction digits; a four-digit year. Malformed text, a date that does not exist, or a zone (<code class="ctag">Z</code>, <code class="ctag">+01:00</code>) is <code class="ctag">Error::InvalidArgument</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Serialize</code>, <code class="ctag">Deserialize</code></p></td>
+    <td class="tmain"><p>feature <code class="ctag">serde</code>: the ISO 8601 text; reading also accepts a number in self-describing formats such as JSON, the raw OLE value</p></td>
+  </tr>
+</table><p>Every error of the type is <code class="ctag">Error::InvalidArgument</code> (<a href="rust.Error.html"><code>Error</code></a>).</p><div id="open14" style="display:none">
+  <p>Dates&nbsp;<a href="javascript: showdiv('close14'); hidediv('open14');" onclick="javascript: showdiv('close14'); hidediv('open14');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close14" style="display:inline">
+  <p>Dates&nbsp;<a href="javascript: showdiv('open14'); hidediv('close14');" onclick="javascript: showdiv('open14'); hidediv('close14');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example14"><code class="rust">use gehtsoft_measurements::{OleDate, TimeUnit};
+ 
+let noon = OleDate::from_parts(2000, 1, 1, 12, 0, 0, 0)?;
+assert_eq!(noon.value(), 36526.5);
+assert_eq!(noon.ticks(), 630_823_248_000_000_000);
+assert_eq!(noon.to_string(), &quot;2000-01-01T12:00:00&quot;);
+ 
+let morning = OleDate::from_value(-1.25)?;
+assert_eq!(morning.to_string(), &quot;1899-12-29T06:00:00&quot;);
+ 
+let later = (morning + TimeUnit::Hour.new(36.0))?;
+assert_eq!(later.to_string(), &quot;1899-12-30T18:00:00&quot;);
+assert_eq!(later.value(), 0.75);
+assert_eq!((later - morning).value_in(TimeUnit::Hour), 36.0);
+ 
+assert_eq!(&quot;2000-01-01T12:00:00&quot;.parse::&lt;OleDate&gt;()?, noon);
+assert_eq!(noon.to_julian_date(), 2_451_545.0);</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.MIN.html">MIN</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The earliest date, 0100-01-01T00:00:00 (OLE value -657434.0).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.MAX.html">MAX</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The latest date, 9999-12-31T23:59:59.9999999 (.NET DateTime.MaxValue).</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.from_ticks.html">from_ticks</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The date of a .NET DateTime.Ticks value (100 ns since 0001-01-01T00:00).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.from_value.html">from_value</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The date of an OLE Automation value, as .NET DateTime.FromOADate reads it.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.from_parts.html">from_parts</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The date and time from calendar components.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.from_date.html">from_date</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Midnight of the given day.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.from_julian_date.html">from_julian_date</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The date of an astronomical Julian Date, rounded to whole milliseconds.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.ticks.html">ticks</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The .NET DateTime.Ticks: 100 ns since 0001-01-01T00:00.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.value.html">value</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The OLE Automation value, as .NET DateTime.ToOADate computes it.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.year.html">year</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The year, 100 to 9999.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.month.html">month</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The month, 1 to 12.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.day.html">day</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The day of the month, 1 to 31.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.hour.html">hour</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The hour, 0 to 23.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.minute.html">minute</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The minute, 0 to 59.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.second.html">second</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The second, 0 to 59.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.millisecond.html">millisecond</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The millisecond, 0 to 999 (.NET DateTime.Millisecond).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.microsecond.html">microsecond</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The microsecond within the millisecond, 0 to 999 (.NET DateTime.Microsecond).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.nanosecond.html">nanosecond</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The nanosecond within the microsecond, 0 to 900 in steps of 100 (.NET DateTime.Nanosecond).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.day_of_week.html">day_of_week</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The day of the week as .NET DayOfWeek: 0 = Sunday, 1 = Monday, ..., 6 = Saturday.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.add_duration.html">add_duration</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The date a duration later (earlier for a negative duration), as .NET DateTime.AddMilliseconds.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.sub_duration.html">sub_duration</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The date a duration earlier: add_duration of the negated duration.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.duration_since.html">duration_since</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The time from earlier to self (negative when earlier is later), in milliseconds.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.OleDate.to_julian_date.html">to_julian_date</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The astronomical Julian Date.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

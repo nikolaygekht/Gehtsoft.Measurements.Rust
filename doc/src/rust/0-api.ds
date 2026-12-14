@@ -1,0 +1,81 @@
+@group
+    @key=rust
+    @title=API reference
+    @ingroup=main
+    @brief=The Rust API of the crate gehtsoft-measurements: every public type, function and macro.
+    @sortarticles=no
+    @sortgroups=no
+    @sortclasses=no
+
+    The crate `gehtsoft-measurements` (library name `gehtsoft_measurements`). Most items are at the
+    crate root; four modules group the rest. Every operation that can fail returns
+    `Result<_, Error>` with the crate's [clink=rust.Error]Error[/clink]; nothing panics on bad
+    input. The crate contains no `unsafe` code.
+
+    |!25%,Item|75%,Content| >
+    |crate root|[clink=rust.Measurement]Measurement<U>[/clink], a value with its unit: conversion, operators, comparison with tolerance, text, math. The [link=rust.aliases]type aliases[/link] `Distance`, `Velocity`, `Angle`, ... (18 kinds).|
+    |crate root|The unit enums `DistanceUnit`, `VelocityUnit`, `AngularUnit`, ...: one per kind, listed with every unit in [link=units]Units[/link]. They implement the trait [clink=rust.Unit]Unit[/clink]; [clink=rust.UnitInfo]UnitInfo[/clink], [clink=rust.Conversion]Conversion[/clink] and [clink=rust.ConversionOp]ConversionOp[/clink] describe a unit.|
+    |crate root|The text form: [clink=rust.Format]Format[/clink] (with `Measurement::parse` / `format`, `Display` and `FromStr`); the error type [clink=rust.Error]Error[/clink].|
+    |crate root|[clink=rust.OleDate]OleDate[/clink], a point in time as an OLE Automation date (.NET `DateTime` ticks).|
+    |`define_units!`|The macro that declares a unit enum, for the crate's own kinds and for units of an application: [clink=rust.define_units]define_units![/clink].|
+    |`math`|Functions that combine kinds (velocity from distance and time, kinetic energy, pressure, ...) and the average of measurements: [clink=rust.math]math[/clink], [clink=rust.AverageExt]AverageExt[/clink]. The math methods of a measurement (`abs`, `round`, `sin`, ...) are on [clink=rust.Measurement]Measurement[/clink].|
+    |`dotnet`|Plain `f64` numbers read and written as .NET does in the invariant culture: [clink=rust.dotnet]dotnet[/clink].|
+    |`typescript`|TypeScript declarations of the measurement strings, generated from the unit tables: [clink=rust.typescript]typescript[/clink].|
+    |`serde_unit`|serde of a unit enum as its name, for `#[serde(with = ...)]` (feature `serde`): [clink=rust.serde_unit]serde_unit[/clink].|
+
+    **Feature.** `serde` (on by default): `Serialize` and `Deserialize` for measurements (the text,
+    `"100yd"`), for the unit enums of the crate (the unit name, `"yd"`) and for
+    [clink=rust.OleDate]OleDate[/clink] (ISO 8601 text); the module `serde_unit`. See
+    [link=guide.serde]serde[/link].
+
+    The rustdoc of the crate (`cargo doc --open`) lists every item with every trait
+    implementation; these pages describe the same API with the C# names it ports.
+@end
+
+@article
+    @key=rust.aliases
+    @title=Type aliases
+    @ingroup=rust
+    @brief=The measurement types of the 18 kinds: Distance, Velocity, Angle, ...
+
+    The crate root defines a type alias of [clink=rust.Measurement]Measurement[/clink] for every
+    unit kind of the crate: `pub type Distance = Measurement<DistanceUnit>;` and so on. The alias
+    and the generic form are the same type. The last column links the table of the units of the
+    kind: their names, accuracies and conversions.
+
+    |!22%,Alias|30%,Unit enum|48%,Units| >
+    |`Acceleration`|`AccelerationUnit`|[link=units.acceleration]Acceleration[/link]|
+    |`Angle`|`AngularUnit`|[link=units.angular]Angle[/link]|
+    |`Area`|`AreaUnit`|[link=units.area]Area[/link]|
+    |`Density`|`DensityUnit`|[link=units.density]Density[/link]|
+    |`Distance`|`DistanceUnit`|[link=units.distance]Distance[/link]|
+    |`Energy`|`EnergyUnit`|[link=units.energy]Energy[/link]|
+    |`Force`|`ForceUnit`|[link=units.force]Force[/link]|
+    |`GasConsumption`|`GasConsumptionUnit`|[link=units.gas_consumption]Fuel consumption[/link]|
+    |`Power`|`PowerUnit`|[link=units.power]Power[/link]|
+    |`Pressure`|`PressureUnit`|[link=units.pressure]Pressure[/link]|
+    |`RotationalSpeed`|`RotationalSpeedUnit`|[link=units.rotational_speed]Rotational speed[/link]|
+    |`SolidAngle`|`SolidAngularUnit`|[link=units.solid_angle]Solid angle[/link]|
+    |`Temperature`|`TemperatureUnit`|[link=units.temperature]Temperature[/link]|
+    |`Time`|`TimeUnit`|[link=units.time]Time[/link] (a duration; not in the C# library, which uses `TimeSpan`)|
+    |`Torque`|`TorqueUnit`|[link=units.torque]Torque[/link]|
+    |`Velocity`|`VelocityUnit`|[link=units.velocity]Velocity[/link]|
+    |`Volume`|`VolumeUnit`|[link=units.volume]Volume[/link]|
+    |`Weight`|`WeightUnit`|[link=units.weight]Weight (mass)[/link]|
+
+    Every unit enum is declared with [clink=rust.define_units]define_units![/clink]: it derives
+    `Clone`, `Copy`, `Debug`, `PartialEq`, `Eq` and `Hash`, implements
+    [clink=rust.Unit]Unit[/clink], has the constructor `unit.new(value)` (a `const fn`), and with
+    the feature `serde` serializes as its primary name.
+
+    @example
+        @title=An alias and the generic form
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{Distance, DistanceUnit, Measurement};
+        !
+        !let a: Distance = DistanceUnit::Yard.new(100.0);
+        !let b: Measurement<DistanceUnit> = a;
+        !assert_eq!(b.value_in(DistanceUnit::Foot), 300.0);
+    @end
+@end

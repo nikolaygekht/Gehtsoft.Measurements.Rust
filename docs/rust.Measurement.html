@@ -1,0 +1,381 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Measurement</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>struct <b>Measurement</b></code></h1>
+<h2>Brief</h2>
+<p>A value together with the unit it is expressed in.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::Measurement&lt;U: Unit&gt;</code>, the C# <code class="ctag">Measurement&lt;T&gt;</code>: an <code class="ctag">f64</code> value and a
+unit of the kind <code class="ctag">U</code> (a unit enum, see <a href="rust.Unit.html"><code>Unit</code></a>). The measurement
+<b>keeps its unit</b>: <code class="ctag">100yd</code> stays 100 yards until it is converted explicitly with
+<a href="rust.Measurement.to.html"><code>to</code></a> or read in another unit with
+<a href="rust.Measurement.value_in.html"><code>value_in</code></a>. Every kind has a
+<a href="rust.aliases.html">type alias</a>: <code class="ctag">Distance</code> is <code class="ctag">Measurement&lt;DistanceUnit&gt;</code>. A
+conversion is <code class="ctag">from unit, to the base unit, to the target unit</code>, with the operations and
+constants of the C# library; see <a href="guide.measurements.html">Measurements and units</a>.</p>
+<p>The type is <code class="ctag">Copy</code> (16 bytes); the methods take <code class="ctag">self</code> by value. It is deliberately <b>not</b>
+<code class="ctag">Eq</code>, <code class="ctag">Ord</code> or <code class="ctag">Hash</code>: the comparison has a tolerance, which is not transitive.</p>
+<p><b>Operators.</b> <code class="ctag">+</code> and <code class="ctag">-</code> convert the right operand into the unit of the left one; the
+result is in the unit of the left operand. <code class="ctag">*</code> and <code class="ctag">/</code> by a number scale the value and keep
+the unit.</p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="25%"><p>Expression</p></td>
+    <td class="thdr" width="35%"><p>Operands</p></td>
+    <td class="thdr" width="40%"><p>Result</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">-a</code></p></td>
+    <td class="tmain"><p><code class="ctag">a: Measurement&lt;U&gt;</code></p></td>
+    <td class="tmain"><p>the value negated, in the unit of <code class="ctag">a</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a + b</code>, <code class="ctag">a - b</code></p></td>
+    <td class="tmain"><p><code class="ctag">a, b: Measurement&lt;U&gt;</code></p></td>
+    <td class="tmain"><p>in the unit of <code class="ctag">a</code>: <code class="ctag">1yd + 1.5ft</code> is <code class="ctag">1.5yd</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a * k</code>, <code class="ctag">k * a</code></p></td>
+    <td class="tmain"><p><code class="ctag">a: Measurement&lt;U&gt;</code>, <code class="ctag">k: f64</code></p></td>
+    <td class="tmain"><p>the value times <code class="ctag">k</code>, in the unit of <code class="ctag">a</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a / k</code></p></td>
+    <td class="tmain"><p><code class="ctag">a: Measurement&lt;U&gt;</code>, <code class="ctag">k: f64</code></p></td>
+    <td class="tmain"><p>the value divided by <code class="ctag">k</code>, in the unit of <code class="ctag">a</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a / b</code></p></td>
+    <td class="tmain"><p><code class="ctag">a, b: Measurement&lt;U&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">f64</code>: the ratio, <code class="ctag">b</code> converted into the unit of <code class="ctag">a</code> first</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a += b</code>, <code class="ctag">a -= b</code></p></td>
+    <td class="tmain"><p><code class="ctag">a, b: Measurement&lt;U&gt;</code></p></td>
+    <td class="tmain"><p>as <code class="ctag">a = a + b</code>, <code class="ctag">a = a - b</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">a *= k</code>, <code class="ctag">a /= k</code></p></td>
+    <td class="tmain"><p><code class="ctag">a: Measurement&lt;U&gt;</code>, <code class="ctag">k: f64</code></p></td>
+    <td class="tmain"><p>as <code class="ctag">a = a * k</code>, <code class="ctag">a = a / k</code></p></td>
+  </tr>
+</table><p>There is no product of two measurements; the functions of <a href="rust.math.html"><code>math</code></a>
+combine kinds (distance and time into velocity, and so on).</p>
+<p><b>Comparison.</b> <code class="ctag">==</code>, <code class="ctag">!=</code>, <code class="ctag">&lt;</code>, <code class="ctag">&lt;=</code>, <code class="ctag">&gt;</code>, <code class="ctag">&gt;=</code> (<code class="ctag">PartialEq</code>, <code class="ctag">PartialOrd</code>) compare in the
+base unit, so <code class="ctag">1yd == 36in</code>. Two finite values <code class="ctag">v1</code>, <code class="ctag">v2</code> (in the base unit) are equal when
+<code class="ctag">abs(v1 - v2) &lt;= 1e-12 * max(abs(v1), abs(v2))</code>, the C# tolerance; otherwise they compare as
+<code class="ctag">f64</code>. An infinity equals only the same infinity, and NaN is unordered: it is not equal even
+to itself and <code class="ctag">partial_cmp</code> gives <code class="ctag">None</code>. (C# orders NaN below everything and, through the
+tolerance, makes an infinity equal to every number; neither is kept.)</p>
+<p><b>Other traits.</b></p><table class="tmain" width="100%">
+  <tr>
+    <td class="thdr" width="30%"><p>Trait</p></td>
+    <td class="thdr" width="70%"><p>Behaviour</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Clone</code>, <code class="ctag">Copy</code>, <code class="ctag">Debug</code></p></td>
+    <td class="tmain"><p>derived; <code class="ctag">Debug</code> shows the value and the unit variant</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Display</code></p></td>
+    <td class="tmain"><p><code class="ctag">{}</code> is the full-precision text, <a href="rust.Format.html"><code>Format::Full</code></a> (<code class="ctag">100yd</code>, C# <code class="ctag">ToString()</code>); <code class="ctag">{:.k}</code> is <code class="ctag">Format::Number(k)</code> (<code class="ctag">1,234.57m</code>, C# <code class="ctag">N&lt;k&gt;</code>); width, fill and alignment are honoured</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">FromStr</code></p></td>
+    <td class="tmain"><p><a href="rust.Measurement.parse.html"><code>parse</code></a>: <code class="ctag">&quot;100yd&quot;.parse::&lt;Distance&gt;()</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">From&lt;(f64, U)&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">Measurement::from((100.0, DistanceUnit::Yard))</code>, <code class="ctag">(100.0, DistanceUnit::Yard).into()</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">From&lt;Measurement&lt;U&gt;&gt; for (f64, U)</code></p></td>
+    <td class="tmain"><p><code class="ctag">let (value, unit) = m.into();</code></p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Sum</code>, <code class="ctag">Sum&lt;&amp;Measurement&lt;U&gt;&gt;</code></p></td>
+    <td class="tmain"><p><code class="ctag">iter.sum::&lt;Distance&gt;()</code>: accumulated in the unit of the first element, each next one converted into it; the sum of nothing is zero in the base unit (C# <code class="ctag">Sum</code>)</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Serialize</code>, <code class="ctag">Deserialize</code></p></td>
+    <td class="tmain"><p>feature <code class="ctag">serde</code>: the full-precision text <code class="ctag">&quot;100yd&quot;</code>; reading also accepts the C# <code class="ctag">System.Text.Json</code> object <code class="ctag">{&quot;value&quot;:&quot;100yd&quot;}</code>; see <a href="guide.serde.html">serde</a></p></td>
+  </tr>
+</table><p>The average is <a href="rust.AverageExt.html"><code>AverageExt::average</code></a>.</p><div id="open10" style="display:none">
+  <p>Measurements&nbsp;<a href="javascript: showdiv('close10'); hidediv('open10');" onclick="javascript: showdiv('close10'); hidediv('open10');" class="action">Show<span class="side-icon dripicons-chevron-right"></span></a></p>
+</div>
+<div id="close10" style="display:inline">
+  <p>Measurements&nbsp;<a href="javascript: showdiv('open10'); hidediv('close10');" onclick="javascript: showdiv('open10'); hidediv('close10');" class="action">Hide<span class="side-icon dripicons-chevron-down"></span></a></p>
+  <pre class="example" id="example10"><code class="rust">use gehtsoft_measurements::{AngularUnit, Distance, DistanceUnit, Format, Measurement};
+ 
+let a = Measurement::new(1.0, DistanceUnit::Yard);
+let b = DistanceUnit::Foot.new(1.5);
+let sum = a + b;
+assert_eq!(sum.unit(), DistanceUnit::Yard);
+assert_eq!(sum.value(), 1.5);
+assert!(a == DistanceUnit::Inch.new(36.0));
+ 
+let click = AngularUnit::MOA.new(0.25);
+assert!(click * 4.0 == AngularUnit::MOA.new(1.0));
+ 
+let range: Distance = &quot;1,000.5yd&quot;.parse()?;
+println!(&quot;{}&quot;, range.to(DistanceUnit::Meter).format(Format::Fixed(2)));  // 914.86m</code></pre>
+</div><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.new.html">new</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Creates a measurement.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.zero.html">zero</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Zero in the base unit (C# Measurement&lt;T&gt;.ZERO).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.base_unit.html">base_unit</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The base unit of the kind (C# Measurement&lt;T&gt;.BaseUnit).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.convert.html">convert</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a value from one unit to another (C# Convert).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.to_base.html">to_base</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a value in a unit to the base unit (C# Measurement&lt;T&gt;.ToBase).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.from_base.html">from_base</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Converts a value in the base unit to a unit (C# Measurement&lt;T&gt;.FromBase).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.unit_names.html">unit_names</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>All units of the kind with their primary names, in declaration order (C# GetUnitNames).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.unit_name.html">unit_name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The primary name of a unit (C# GetUnitName).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.unit_default_accuracy.html">unit_default_accuracy</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The default number of digits after the decimal point of a unit (C# GetUnitDefaultAccuracy).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.parse_unit_name.html">parse_unit_name</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Finds a unit by its primary or alternative name (C# ParseUnitName).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.parse.html">parse</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Parses the text form, e.g. &quot;100yd&quot;, &quot;1e3m&quot;, &quot;-1,234.5in&quot; (C# Parse, invariant culture).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.asin.html">asin</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The angle whose sine is value, in radians (C# MeasurementMath.Asin); Measurement&lt;AngularUnit&gt; only.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.acos.html">acos</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The angle whose cosine is value, in radians (C# MeasurementMath.Acos); Measurement&lt;AngularUnit&gt; only.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.atan.html">atan</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The angle whose tangent is value, in radians (C# MeasurementMath.Atan); Measurement&lt;AngularUnit&gt; only.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Methods</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.value.html">value</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The numeric value, in the unit of the measurement.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.unit.html">unit</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The unit the value is expressed in.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.value_in.html">value_in</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The value converted to another unit (C# In).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.to.html">to</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The measurement converted to another unit (C# To).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.format.html">format</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The text form in the given format (C# ToString(format)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.sign.html">sign</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The sign of the value: -1, 0 or 1 (C# MeasurementMath.Sign).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.abs.html">abs</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The absolute value, in the same unit (C# MeasurementMath.Abs).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.sqrt.html">sqrt</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The square root of the value, in the same unit (C# MeasurementMath.Sqrt).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.pow.html">pow</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The value raised to exp, in the same unit (C# MeasurementMath.Pow).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.min.html">min</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The smaller of two measurements, compared by their physical value (C# MeasurementMath.Min).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.max.html">max</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The larger of two measurements, compared by their physical value (C# MeasurementMath.Max).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.clamp.html">clamp</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The measurement limited to the range min...max (C# MeasurementMath.Clamp).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.round.html">round</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The value rounded to digits decimals as it is expressed, in the same unit (C# MeasurementMath.Round(value, digits)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.round_to_default_accuracy.html">round_to_default_accuracy</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The value rounded to the default accuracy of its unit (C# MeasurementMath.Round(value)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.sin.html">sin</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The sine of an angle (C# MeasurementMath.Sin); Measurement&lt;AngularUnit&gt; only.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.cos.html">cos</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The cosine of an angle (C# MeasurementMath.Cos); Measurement&lt;AngularUnit&gt; only.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.Measurement.tan.html">tan</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The tangent of an angle (C# MeasurementMath.Tan); Measurement&lt;AngularUnit&gt; only.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

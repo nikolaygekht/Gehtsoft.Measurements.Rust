@@ -1,0 +1,32 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>declarations</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>Function <b>declarations</b></code></h1><h2>Brief</h2>
+<p>The declarations for one unit kind, named after kind (e.g. &quot;Distance&quot;).</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>declarations</b>&lt;U: Unit&gt;(kind: &amp;str) -&gt; String</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>Two types, each with a doc comment:</p><ul class="main">
+  <li><p><code class="ctag">&lt;kind&gt;UnitName</code>: every name a unit of the kind is written or parsed with (the
+primary and the alternative names, in declaration order), a union of string literals
+(backslash and double quote escaped);</p></li>
+  <li><p><code class="ctag">&lt;kind&gt;String</code>: the template literal type of a number followed by a
+<code class="ctag">&lt;kind&gt;UnitName</code>, the text form of a measurement (see the example on
+<a href="rust.typescript.html"><code>typescript</code></a>).</p></li>
+</ul><p>Works for any <a href="rust.Unit.html"><code>Unit</code></a>, an enum of
+<a href="rust.define_units.html"><code>define_units!</code></a> included.</p><p>
+  <center><a href="rust.typescript.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.typescript');</script></body></html>

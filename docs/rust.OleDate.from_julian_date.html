@@ -1,0 +1,29 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>OleDate.from_julian_date</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>static public method <b>OleDate.from_julian_date</b></code></h1><h2>Brief</h2>
+<p>The date of an astronomical Julian Date, rounded to whole milliseconds.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>from_julian_date</b>(julian_date: f64) -&gt; Result&lt;Self, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>Rounded half away from zero: finer digits are not meaningful at the resolution of an
+<code class="ctag">f64</code> Julian Date (about 40 µs), and so a millisecond-aligned date survives the round trip
+exactly; see <a href="rust.OleDate.to_julian_date.html"><code>to_julian_date</code></a>. Errors: NaN,
+infinities and dates outside <a href="rust.OleDate.MIN.html"><code>MIN</code></a> ...
+<a href="rust.OleDate.MAX.html"><code>MAX</code></a> (JD 1 757 584.5 to 5 373 484.5).</p><p>Declared in <a href="rust.OleDate.html">OleDate</a></p>
+<p>
+  <center><a href="rust.OleDate.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.OleDate');</script></body></html>

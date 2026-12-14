@@ -1,0 +1,42 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>typescript</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>functions <b>typescript</b></code></h1>
+<h2>Brief</h2>
+<p>TypeScript declarations of the measurement strings, generated from the unit tables.</p>
+<h2>Details</h2><p><code class="ctag">gehtsoft_measurements::typescript</code>. A measurement crosses a JavaScript boundary in its text
+form (<code class="ctag">&quot;100yd&quot;</code>); these functions generate the matching TypeScript types from the unit
+tables, so the declarations can never drift from the Rust side (the WebAssembly package of
+the ballistic calculator writes them from its build script). See
+<a href="guide.typescript.html">TypeScript</a>.</p>
+<p><code class="ctag">${number}</code> accepts what TypeScript considers a number (<code class="ctag">100</code>, <code class="ctag">-1.5</code>, <code class="ctag">1e3</code>); the parser
+accepts more (<code class="ctag">1,234.5</code>), which the type then rejects: the types describe what to write, not
+everything that is read.</p>
+<p>The output of <code class="ctag">declarations::&lt;TemperatureUnit&gt;(&quot;Temperature&quot;)</code>:</p><pre class="example" id="example22"><code class="text">/** The name of a unit of `Temperature` measurements (`TemperatureUnit` on the Rust side). */
+export type TemperatureUnitName = &quot;°F&quot; | &quot;F&quot; | &quot;°C&quot; | &quot;C&quot; | &quot;°K&quot; | &quot;K&quot; | &quot;°R&quot; | &quot;R&quot; | &quot;°Re&quot; | &quot;Re&quot; | &quot;°De&quot; | &quot;De&quot;;
+/** A `Temperature` measurement as text: a number followed by a unit name, e.g. `&quot;100°F&quot;`. */
+export type TemperatureString = `${number}${TemperatureUnitName}`;</code></pre><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Functions</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.typescript.declarations.html">declarations</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The declarations for one unit kind, named after kind (e.g. &quot;Distance&quot;).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.typescript.all_declarations.html">all_declarations</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The declarations for every unit kind of the crate, under the names of the type aliases.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="rust.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

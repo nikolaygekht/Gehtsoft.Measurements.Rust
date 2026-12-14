@@ -194,7 +194,16 @@ not dropped — see phase 6.)
    `#[serde(with = "gehtsoft_measurements::serde_unit")]` does the same. Tests:
    `tests/serde.rs` (port of the C# `JsonConverterTest`, the unit enums, the JSON round trip of
    every kind).
-5. ~~TypeScript `.d.ts` generator~~ (done early, see Design); rustdoc; README; clippy/fmt clean.
+5. ✅ (2026-12-14) ~~TypeScript `.d.ts` generator~~ (done early, see Design); rustdoc; README; clippy/fmt
+   clean. **README.md**: human-readable (what, examples, features, docs link, using it, C#
+   compatibility, building, the family of repos, license); its Rust examples run as doctests
+   (`ReadmeDoctests` in `lib.rs`). **Documentation site** (same setup as the calculator's phase 9):
+   `doc/` (docgen 0.1.35, hand-written; `publish.bat` builds it into `docs/` for GitHub Pages,
+   deterministic, `docs/** -text`): start page and license, the guide (getting started,
+   measurements, text and formats, math, time and dates, JSON, own units, TypeScript and .NET
+   helpers, differences from C#), one table per unit kind (`guide/units-tables.ds`, generated once
+   from `Unit::units()`), the API reference (`doc/src/rust/`, written by a sub-agent: 14 class
+   pages, 102 members). 0 errors, no unknown links, 153 pages; checked in Chrome.
 6. ✅ (2026-12-14; originally deferred until after the calculator, done early on
    request) **More .NET formats and `OleDate`.**
    - **Formats** (`src/text.rs`, `src/number.rs`, `dotnet::{to_exponential, to_general}`):

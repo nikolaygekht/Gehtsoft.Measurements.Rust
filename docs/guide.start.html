@@ -1,0 +1,36 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>Getting started</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>Getting started</h1>
+<h2>Brief</h2>
+<p>Adding the crate and a first program.</p>
+<h2>Details</h2><p></p>
+<h1>Adding the crate</h1>
+<p>The crate is not on crates.io yet; add it from git (Rust 1.100 or newer, edition 2024):</p><pre class="example" id="example2"><code class="toml">[dependencies]
+gehtsoft-measurements = { git = &quot;https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust&quot;, tag = &quot;v0.1.0&quot; }</code></pre><p>The cargo feature <code class="ctag">serde</code> (on by default) adds the serde support
+(<a href="guide.serde.html">JSON</a>); <code class="ctag">default-features = false</code> leaves it out.</p>
+<p></p>
+<h1>A first program</h1><p>Units, conversions, text</p>
+<pre class="example" id="example3"><code class="rust">use gehtsoft_measurements::*;
+ 
+fn main() -&gt; Result&lt;(), Error&gt; {
+    // a value and its unit; it stays in that unit
+    let range = DistanceUnit::Yard.new(300.0);
+    println!(&quot;{range}&quot;);                                      // 300yd
+    println!(&quot;{}&quot;, range.value_in(DistanceUnit::Meter));      // 274.32
+    println!(&quot;{}&quot;, range.to(DistanceUnit::Meter));            // 274.32m
+ 
+    // read a measurement from text, in any unit of the kind
+    let velocity: Velocity = &quot;2600ft/s&quot;.parse()?;
+    println!(&quot;{}&quot;, velocity.to(VelocityUnit::MetersPerSecond).format(Format::Fixed(1)));  // 792.5m/s
+    Ok(())
+}</code></pre><p>Everything is in the crate root (<code class="ctag">use gehtsoft_measurements::*;</code>): the measurement type
+<code class="ctag">Measurement&lt;U&gt;</code>, the unit enums (<code class="ctag">DistanceUnit</code>, <code class="ctag">VelocityUnit</code>, ...), their aliases
+(<code class="ctag">Distance</code> = <code class="ctag">Measurement&lt;DistanceUnit&gt;</code>, ...), <code class="ctag">Format</code>, <code class="ctag">Error</code>, <code class="ctag">OleDate</code>. The formulas that
+combine kinds are in the module <code class="ctag">math</code>.</p>
+<p>Every operation that can fail on outside data (parsing text, an unknown unit name, an
+invalid range or date) returns a <code class="ctag">Result</code> with <a href="rust.Error.html"><code>Error</code></a>; nothing panics
+on bad input.</p><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

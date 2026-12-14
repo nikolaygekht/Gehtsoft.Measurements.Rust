@@ -1,0 +1,32 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>OleDate.add_duration</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>public method <b>OleDate.add_duration</b></code></h1><h2>Brief</h2>
+<p>The date a duration later (earlier for a negative duration), as .NET DateTime.AddMilliseconds.</p>
+<table class="tmain" width="100%">
+  <tr>
+    <td class="thdr"><b>Declaration</b></td>
+  </tr>
+  <tr>
+    <td class="tmain"><table class="decl">
+  <tr>
+    <td>Rust</td>
+  </tr>
+  <tr>
+    <td><code>pub fn <b>add_duration</b>(self, duration: Time) -&gt; Result&lt;Self, Error&gt;</code></td>
+  </tr>
+</table></td>
+  </tr>
+</table>
+<h2>Details</h2><p>Exactly as .NET 8 <code class="ctag">AddMilliseconds(duration in ms)</code>: the whole milliseconds and the
+fraction are converted to ticks separately, the fraction <b>truncated</b> towards zero to
+100 ns (so <code class="ctag">2.675ms</code>, stored as 2.67499..., adds 26 749 ticks). The <code class="ctag">+</code> operator does the
+same.</p>
+<p>Errors: NaN, a duration of more than 315 537 897 600 000 ms either way (.NET
+<code class="ctag">MaxMillis</code>), or a result outside <a href="rust.OleDate.MIN.html"><code>MIN</code></a> ...
+<a href="rust.OleDate.MAX.html"><code>MAX</code></a> (.NET throws <code class="ctag">ArgumentOutOfRangeException</code> in each
+case, except below 0100-01-01, where its <code class="ctag">ToOADate</code> throws later).</p><p>Declared in <a href="rust.OleDate.html">OleDate</a></p>
+<p>
+  <center><a href="rust.OleDate.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList1('rust.OleDate');</script></body></html>

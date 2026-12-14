@@ -1,0 +1,402 @@
+@group
+    @key=guide
+    @title=Guide
+    @ingroup=main
+    @brief=How to use the library.
+    @sortarticles=no
+
+    0 [link=guide.start]Getting started[/link]
+    0 [link=guide.measurements]Measurements[/link]: create, convert, compute, compare.
+    0 [link=guide.text]Text and formats[/link]: reading and writing `"100yd"`.
+    0 [link=guide.math]Math[/link]: rounding, limits, trigonometry, formulas, sum and average.
+    0 [link=guide.time]Time and dates[/link]: durations and `OleDate`.
+    0 [link=guide.serde]JSON[/link]: serde.
+    0 [link=guide.custom]Your own units[/link]: `define_units!`.
+    0 [link=guide.typescript]TypeScript and .NET helpers[/link]
+    0 [link=guide.differences]Differences from the C# library[/link]
+@end
+
+@article
+    @key=guide.start
+    @title=Getting started
+    @ingroup=guide
+    @brief=Adding the crate and a first program.
+
+    # Adding the crate
+
+    The crate is not on crates.io yet; add it from git (Rust 1.100 or newer, edition 2024):
+
+    ```toml
+    [dependencies]
+    gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.0" }
+    ```
+
+    The cargo feature `serde` (on by default) adds the serde support
+    ([link=guide.serde]JSON[/link]); `default-features = false` leaves it out.
+
+    # A first program
+
+    @example
+        @title=Units, conversions, text
+        @highlight=rust
+        @show=always
+        !use gehtsoft_measurements::*;
+        !
+        !fn main() -> Result<(), Error> {
+        !    // a value and its unit; it stays in that unit
+        !    let range = DistanceUnit::Yard.new(300.0);
+        !    println!("{range}");                                      // 300yd
+        !    println!("{}", range.value_in(DistanceUnit::Meter));      // 274.32
+        !    println!("{}", range.to(DistanceUnit::Meter));            // 274.32m
+        !
+        !    // read a measurement from text, in any unit of the kind
+        !    let velocity: Velocity = "2600ft/s".parse()?;
+        !    println!("{}", velocity.to(VelocityUnit::MetersPerSecond).format(Format::Fixed(1)));  // 792.5m/s
+        !    Ok(())
+        !}
+    @end
+
+    Everything is in the crate root (`use gehtsoft_measurements::*;`): the measurement type
+    `Measurement<U>`, the unit enums (`DistanceUnit`, `VelocityUnit`, ...), their aliases
+    (`Distance` = `Measurement<DistanceUnit>`, ...), `Format`, `Error`, `OleDate`. The formulas that
+    combine kinds are in the module `math`.
+
+    Every operation that can fail on outside data (parsing text, an unknown unit name, an
+    invalid range or date) returns a `Result` with [clink=rust.Error]Error[/clink]; nothing panics
+    on bad input.
+@end
+
+@article
+    @key=guide.measurements
+    @title=Measurements
+    @ingroup=guide
+    @brief=Create, convert, compute and compare values with units.
+
+    A [clink=rust.Measurement]Measurement<U>[/clink] is a number and a unit of one kind `U` (a unit
+    enum such as `DistanceUnit`). It keeps the unit it was created in.
+
+    # Creating
+
+    * `DistanceUnit::Yard.new(300.0)` — the short form, available on every unit;
+    * `Measurement::new(300.0, DistanceUnit::Yard)`;
+    * `"300yd".parse::<Distance>()` — from text, see [link=guide.text]Text and formats[/link];
+    * `Measurement::<DistanceUnit>::zero()` — a zero of the base unit.
+
+    `value()` and `unit()` give the parts back; `value_in(unit)` gives the number in another unit,
+    `to(unit)` the measurement in another unit. `Measurement::convert(value, from, to)` converts a
+    bare number.
+
+    # Converting
+
+    Each kind has a **base unit** (`in` for distances, `rad` for angles, ...); a conversion goes
+    from the unit to the base unit and from there to the target unit, with one or two arithmetic
+    steps each way — the same operations, in the same order, as the C# library. A conversion to
+    the same unit returns the value unchanged. The steps of every unit are in [link=units]Units[/link].
+
+    # Arithmetic
+
+    |!30%,Expression|70%,Result| >
+    |`a + b`, `a - b`|In the unit of `a`; `b` is converted into it first.|
+    |`a * 2.0`, `2.0 * a`, `a / 2.0`|In the unit of `a`.|
+    |`a / b`|A plain `f64`: the ratio of the physical values.|
+    |`-a`|In the unit of `a`.|
+    |`a += b`, `a -= b`, `a *= 2.0`, `a /= 2.0`|In place.|
+
+    There are no operators between different kinds (a distance divided by a time is not a
+    velocity by itself); the formulas of the module `math` do that, see [link=guide.math]Math[/link].
+
+    # Comparing
+
+    `==`, `!=`, `<`, `<=`, `>`, `>=` compare the physical values: `1yd == 36in`. As in the C#
+    library, two values are equal when they differ by at most `1e-12` of the larger one (compared
+    in the base unit), so the small errors of a conversion do not break equality. Because this
+    tolerance is not transitive, a measurement implements `PartialEq`/`PartialOrd` but not `Eq`,
+    `Ord` or `Hash`: it cannot be a key of a `HashMap` or `BTreeMap`. NaN and infinities follow the
+    `f64` rules.
+
+    # Units and their names
+
+    A unit enum implements the trait [clink=rust.Unit]Unit[/clink]: `DistanceUnit::Inch.name()` is
+    `"in"`; `Measurement::<DistanceUnit>::parse_unit_name("yd")` finds a unit by its name or its
+    alternative name; `Measurement::<DistanceUnit>::unit_names()` lists all of them. The
+    aliases of the measurement types are in [link=rust.aliases]Type aliases[/link].
+@end
+
+@article
+    @key=guide.text
+    @title=Text and formats
+    @ingroup=guide
+    @brief=Reading and writing measurements as text, the .NET way.
+
+    The text form of a measurement is the number followed by the unit name, without a space:
+    `"100yd"`, `"2600ft/s"`, `"-1.5e-3rad"`, `"68°F"`.
+
+    # Reading
+
+    `"100yd".parse::<Distance>()`, or `Measurement::<DistanceUnit>::parse("100yd")`:
+
+    * the number follows the .NET invariant grammar: white space around it, one leading sign,
+      `,` group separators, `.` as the decimal point, an exponent (`"1,000.5yd"`, `" 1e3 m"`);
+    * the unit must end the text, and its name must be a unit of the kind; when several names
+      could end it, the longest one that leaves a number in front wins (`"1.5mrad"` is
+      milliradians, not "1.5m" + "rad"; `"2in/100yd"` is inches per 100 yards);
+    * an error is `Error::InvalidMeasurement` (not a measurement of this kind).
+
+    # Writing
+
+    `Display` (`to_string()`, `{}`) writes all the digits needed to read the value back exactly
+    (.NET `"NF"`): `"274.32m"`. `{:.k}` writes `k` decimals with group separators (.NET `"N<k>"`):
+    `format!("{:.1}", d)` is `"1,234.5ft"`. Width, fill and alignment work as usual.
+
+    `format(Format::...)` gives the other forms; [clink=rust.Format]Format[/clink] also parses the
+    .NET format strings (`"N2".parse()`):
+
+    |!18%,String|30%,Format|52%,Result for 1234.5 ft| >
+    |`NF`, `""`|`Format::Full`|`1234.5ft` — all the digits, the exact value|
+    |`ND`|`Format::DefaultAccuracy`|`1,234.50ft` — `N` with the unit's default accuracy|
+    |`N<k>`|`Format::Number(k)`|`N2`: `1,234.50ft` — `k` decimals, group separators|
+    |`F<k>`|`Format::Fixed(k)`|`F1`: `1234.5ft` — `k` decimals, no separators|
+    |`E<k>`, `e<k>`|`Format::Exponential`|`E3`: `1.234E+003ft` — an exponent of at least 3 digits|
+    |`G<k>`, `g<k>`|`Format::General`|`G3`: `1.23E+03ft` — `k` significant digits; `G` alone = `NF`|
+    |`R`|`Format::General`|`1234.5ft` — round-trip, the same as `NF`|
+
+    Rounding is that of .NET 8: the exact binary value is rounded, and exact ties go to even —
+    `1234.5` in `E3` is `1.234E+003`, `1.25` in `N1` is `1.2`. Custom .NET patterns (`0.00`,
+    `#,##0`) and the `C`/`P`/`D`/`X` formats are not supported (`Error::InvalidFormat`).
+
+    # Compatibility with C#
+
+    The text is checked against the real C# library in both directions: for every unit and
+    thousands of values (random, special, rounding boundaries) the output of all these formats is
+    character-identical to the C# output, every C# string is read back here, and C# reads every
+    string written here to the same bits. Only the invariant culture is supported.
+@end
+
+@article
+    @key=guide.math
+    @title=Math
+    @ingroup=guide
+    @brief=Rounding, limits, trigonometry, formulas across kinds, sum and average.
+
+    # On a measurement
+
+    |!32%,Method|68%,What it does| >
+    |`abs()`, `sign()`|The absolute value (same unit); the sign as `-1`, `0` or `1`.|
+    |`sqrt()`, `pow(e)`|The number rooted or raised as it is expressed; the unit stays.|
+    |`min(b)`, `max(b)`|The smaller or larger by physical value: `min(1ft, 6in)` is `6in`.|
+    |`clamp(min, max)`|Limited to the range; `Err` when `min` is above `max`.|
+    |`round(digits)`|.NET `Math.Round(double, int)`: the value times `10^digits` rounded half to even (`2.675` gives `2.68`, `0.125` gives `0.12`); `Err` above 15 digits.|
+    |`round_to_default_accuracy()`|Rounded to the default accuracy of its unit (a foot: 2 decimals).|
+    |`sin()`, `cos()`, `tan()`|Of an angle, whatever its unit.|
+    |`Angle::asin(x)`, `acos(x)`, `atan(x)`|An angle in radians.|
+
+    `round` is checked bit for bit against .NET 8 on several thousand values.
+
+    # Formulas across kinds (module `math`)
+
+    |!36%,Function|64%,Result| >
+    |`velocity(distance, time)`|m/s|
+    |`velocity_from_acceleration(a, time)`|m/s, from rest|
+    |`acceleration(velocity, time)`|m/s²|
+    |`travel_time(distance, velocity)`|seconds|
+    |`distance_traveled(velocity, time)`|meters|
+    |`distance_traveled_with_acceleration(a, time)`|`a·t²/2`, meters|
+    |`kinetic_energy(weight, velocity)`|joules|
+    |`rectangle_area(width, height)`|m²|
+    |`rectangular_prism_volume(area, depth)`|m³|
+    |`pressure(weight, area)`|psi|
+    |`power(torque, rotational_speed)`|watts|
+    |`force(weight, acceleration)`|newtons|
+    |`density(weight, volume)`, `weight(density, volume)`|kg/m³, kg|
+
+    The results are in SI units (psi for pressure), as in C#; convert them as needed. Durations
+    are `Measurement<TimeUnit>` (the C# library uses `TimeSpan`).
+
+    # Sum and average
+
+    @example
+        @title=Aggregating
+        @highlight=rust
+        @show=always
+        !use gehtsoft_measurements::*;
+        !use gehtsoft_measurements::math::AverageExt;
+        !
+        !let shots = [DistanceUnit::Inch.new(1.5), DistanceUnit::Centimeter.new(2.0), DistanceUnit::Inch.new(0.5)];
+        !let total: Distance = shots.iter().sum();             // in inches, the first one's unit
+        !let average = shots.iter().average().unwrap();        // None for an empty sequence
+        !assert_eq!(average.format(Format::Fixed(3)), "0.929in");
+    @end
+
+    Both accumulate in the unit of the first element; the sum of nothing is a zero of the base
+    unit, the average of nothing is `None` (C# throws).
+@end
+
+@article
+    @key=guide.time
+    @title=Time and dates
+    @ingroup=guide
+    @brief=Durations as measurements and points in time as OLE Automation dates.
+
+    # Durations
+
+    `TimeUnit` (alias `Time`) is a measurement kind of its own (not in the C# library): `ns`,
+    `µs`, `ms` (the base unit), `s`, `min`, `h`, `d`. It converts and formats like any other kind.
+
+    # Points in time: OleDate
+
+    [clink=rust.OleDate]OleDate[/clink] is a date and time of day, stored as .NET `DateTime` ticks
+    (100 ns since 0001-01-01), from 0100-01-01 to 9999-12-31 23:59:59.9999999. Its number in the
+    OLE Automation form — the `Date` of Excel, VB6 and COM: days since 1899-12-30, the time of day
+    in the fraction — is `value()` / `from_value()`, converted exactly as .NET `ToOADate` /
+    `FromOADate` do (including the OLE rule for the days before 1899-12-30, where the fraction
+    still counts forward: `-1.25` is 1899-12-29 06:00).
+
+    @example
+        @title=Dates and durations
+        @highlight=rust
+        @show=always
+        !use gehtsoft_measurements::*;
+        !
+        !let shot = OleDate::from_parts(2026, 12, 14, 9, 30, 0, 0)?;
+        !assert_eq!(shot.to_string(), "2026-12-14T09:30:00");
+        !let later = (shot + TimeUnit::Minute.new(90.0))?;        // Err past the range
+        !assert_eq!(later.to_string(), "2026-12-14T11:00:00");
+        !assert_eq!((later - shot).value_in(TimeUnit::Hour), 1.5);
+    @end
+
+    * Calendar parts: `from_parts`, `from_date`, `year()` ... `nanosecond()`, `day_of_week()` (0 = Sunday).
+    * `date ± duration` works as .NET `AddMilliseconds`: the fraction of a millisecond is kept to
+      100 ns (truncated); the result is a `Result`. `date - date` is a duration in milliseconds,
+      as .NET `TotalMilliseconds`.
+    * Text: ISO 8601 as .NET `yyyy-MM-ddTHH:mm:ss.FFFFFFF` (up to 7 fraction digits, trailing
+      zeros dropped), for `Display` and `FromStr`.
+    * `ticks()` / `from_ticks()` exchange the value with .NET `DateTime.Ticks`;
+      `to_julian_date()` / `from_julian_date()` with the astronomical Julian Date.
+
+    All of it is checked bit for bit against values written by .NET 8.
+@end
+
+@article
+    @key=guide.serde
+    @title=JSON
+    @ingroup=guide
+    @brief=Measurements, units and dates in JSON through serde.
+
+    With the cargo feature `serde` (on by default):
+
+    * a **measurement** is written as its text in full precision, `"100yd"` (the form of the C#
+      `MeasurementJsonConverter`), and read from that string; reading also accepts the object the
+      default C# `System.Text.Json` writes, `{"value":"100yd"}`;
+    * a **unit** of the crate is written as its name, `"yd"`, and read from its name or
+      alternative name; for a unit enum of your own, annotate the field with
+      `#[serde(with = "gehtsoft_measurements::serde_unit")]` ([clink=rust.serde_unit]serde_unit[/clink]);
+    * an **OleDate** is written as its ISO text and read from it (a bare number is read as the
+      OLE value).
+
+    ```rust
+    #[derive(serde::Serialize, serde::Deserialize)]
+    struct Shot {
+        range: Distance,          // "300yd"
+        velocity: Velocity,       // "2600ft/s"
+    }
+    ```
+@end
+
+@article
+    @key=guide.custom
+    @title=Your own units
+    @ingroup=guide
+    @brief=Declaring a unit enum with define_units!.
+
+    The macro [clink=rust.define_units]define_units![/clink] declares a unit enum: one line per unit
+    with its name (and an optional alternative name), the default number of decimals, and the
+    conversion to the base unit. The enum then works with everything in the crate: measurements,
+    conversions, text, formats, math, sum and average.
+
+    @example
+        @title=A unit enum of your own
+        @highlight=rust
+        @show=always
+        !use gehtsoft_measurements::*;
+        !
+        !define_units! {
+        !    /// Units of weight for a recipe.
+        !    pub enum RecipeWeight {
+        !        /// The base unit.
+        !        Gram: "g", 0 => Base;
+        !        /// 1 kg = 1000 g.
+        !        Kilogram: "kg", 3 => Multiply(1000.0);
+        !        /// An ounce.
+        !        Ounce: "oz", 2 => Multiply(28.349523125);
+        !    }
+        !}
+        !
+        !let flour: Measurement<RecipeWeight> = "1.5kg".parse()?;
+        !assert_eq!(flour.to(RecipeWeight::Gram).to_string(), "1500g");
+    @end
+
+    The conversion steps are those of the C# `ConversionOperation`: `Base`, `Add(f)`,
+    `Subtract(f)`, `SubtractFromFactor(f)`, `Multiply(f)`, `Divide(f)`, `DivideFactor(f)`, `Negate`,
+    `Tan`, `Atan`, and `Custom(to_base, from_base)` with two functions; a unit may have two steps
+    (`Multiply(2.0), Add(4.0)`), applied in order to reach the base and in reverse to leave it.
+    Mistakes the C# library finds at run time are compile errors here: no base unit or two of
+    them, a duplicate name, a `Base` or `Custom` step combined with another one.
+@end
+
+@article
+    @key=guide.typescript
+    @title=TypeScript and .NET helpers
+    @ingroup=guide
+    @brief=TypeScript declarations of the measurement strings, and the .NET number functions.
+
+    # TypeScript
+
+    A WebAssembly front end that passes measurements as strings can type them: the module
+    [clink=rust.typescript]typescript[/clink] writes TypeScript declarations from the unit tables.
+    `typescript::declarations::<DistanceUnit>("Distance")` gives
+
+    ```typescript
+    export type DistanceUnitName = "ln" | "'''" | "rln" | "in" | "\"" | "ft" | "'" | "yd" | ...;
+    export type DistanceString = `${number}${DistanceUnitName}`;
+    ```
+
+    and `typescript::all_declarations()` gives those of every kind. With them a wrong unit
+    (`"100yds"`) or a value of another kind (`"2600ft/s"` as a distance) is a compile error in
+    TypeScript. The ballistic calculator's npm package uses them.
+
+    # .NET numbers
+
+    The module [clink=rust.dotnet]dotnet[/clink] gives the number functions the text form is built
+    on: `parse_float` (the .NET invariant grammar), `to_string` (the shortest round-trip text,
+    laid out as .NET writes it), `to_fixed`, `to_exponential`, `to_general` (the `F`/`N`, `E` and
+    `G` formats). They are useful when a file format written by .NET holds plain numbers.
+@end
+
+@article
+    @key=guide.differences
+    @title=Differences from the C# library
+    @ingroup=guide
+    @brief=What is the same, what is different, and what is not ported.
+
+    **The same:** the units of the 17 C# kinds with their names, accuracies and conversion factors
+    (the C# constants are copied verbatim, π approximation included); the conversion arithmetic;
+    the tolerance of comparisons; the text form and the numeric formats; the C# tests, ported with
+    their data.
+
+    **Different, on purpose:**
+
+    * Measurements are not `Eq`/`Ord`/`Hash` (the tolerance is not transitive); NaN and infinities
+      compare by the `f64` rules (C# sorts NaN first and makes infinity equal to every number).
+    * Errors are `Result`s, not exceptions; `average` of nothing is `None`.
+    * The overloads of `MeasurementMath` have distinct names (`velocity` /
+      `velocity_from_acceleration`, `distance_traveled` / `distance_traveled_with_acceleration`);
+      `RecangularPrismVolume` (misspelled) is not ported.
+    * Durations are `Measurement<TimeUnit>` instead of `TimeSpan` (no rounding to 100 ns ticks in
+      `travel_time`); `TimeUnit` and `OleDate` are new.
+    * Unit enums are declared with `define_units!` instead of attributes and reflection, and
+      their mistakes are compile errors.
+
+    **Not ported:** `DecimalMeasurement` (the `decimal` version), cultures (the invariant format
+    only), custom .NET format patterns, the operator interfaces of .NET generic math, the
+    `[Obsolete]` units, and the unit validator (the macro makes its findings impossible).
+@end

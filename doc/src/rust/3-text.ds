@@ -1,0 +1,70 @@
+@class
+    @name=Format
+    @key=rust.Format
+    @ingroup=rust
+    @brief=A format of the text form: a .NET standard numeric format of the value, then the unit name.
+    @type=enum
+    @sort=no
+
+    `gehtsoft_measurements::Format` (`#[non_exhaustive]`; derives `Clone`, `Copy`, `Debug`,
+    `PartialEq`, `Eq`), the argument of
+    [clink=rust.Measurement.format]Measurement::format[/clink] (C# `Measurement.ToString(format)`,
+    invariant culture). `Full` is what files are written with: it reads back as exactly the same
+    value; the others round it (`General` with 17 or more digits still reads back exactly).
+    [clink=rust.Measurement.parse]Measurement::parse[/clink] reads the output of every format,
+    and the output is the text C# writes for the same format string, so C# reads it as well.
+
+    |!30%,Variant|15%,Format string|55%,Text| >
+    |`Full`|`"NF"`, `""`|All the digits needed to read the value back exactly (shortest round trip); exponent notation for very large and very small magnitudes: `1234.5678m`, `1E+17m`, `1E-05m`. `{}` of `Display`.|
+    |`DefaultAccuracy`|`"ND"`|`Number` with the default accuracy of the unit: `1,234.6m` (a meter has 1 decimal).|
+    |`Number(usize)`|`"N<k>"`, `"N"` = `"N2"`|`k` digits after the point, `,` between groups of thousands: `1,234.57m`. `{:.k}` of `Display`.|
+    |`Fixed(usize)`|`"F<k>"`, `"F"` = `"F2"`|`k` digits after the point, no group separators: `1234.568m`.|
+    |`Exponential { decimals: usize, lower_case: bool }`|`"E<k>"`, `"e<k>"`, `"E"` = `"E6"`|Exponent notation with `decimals` digits after the point, the exponent with a sign and at least three digits: `1.235E+003m`, `1.235e+003m` (`lower_case`), `-0.000E+000m`.|
+    |`General { digits: usize, lower_case: bool }`|`"G<k>"`, `"g<k>"`, `"G"`, `"R"`, `"r"`|`digits` significant digits, trailing zeros dropped; fixed point unless the decimal exponent (after rounding) is below -4 or at least `digits`, then exponent notation with at least two exponent digits: `1.23E+03m`, `0.0001m`, `1E-05m`. `digits == 0` (`"G"`, `"G0"`, `"R"`, `"R<k>"`: .NET ignores the precision of `R`) is the shortest round-trip text, as `Full` when not `lower_case`.|
+
+    The digits are those of .NET Core 3.0 and later: the exact binary value rounded half to even
+    (`1.25` with one decimal is `1.2`; `2.675`, stored as `2.67499999...`, gives `2.67`). .NET
+    custom numeric formats (`"0.00"`, `"#,##0"`) and the other standard ones (`C`, `P`, `D`, `X`)
+    are not supported.
+
+    **FromStr.** `Format` implements `FromStr` for the C# format strings: `"NF"`, `""`, `"ND"`,
+    and `"N<k>"`, `"F<k>"`, `"E<k>"`, `"G<k>"`, `"R"` with the letter in either case (the case
+    matters only for `E`, `G` and `R`, as the case of the exponent letter) and `k` from 0 to
+    999 999 999. Without the number `N` and `F` mean two digits, `E` six, `G` the shortest
+    round-trip digits, as in .NET. Anything else is `Error::InvalidFormat`
+    ([clink=rust.Error]Error[/clink]).
+
+    @example
+        @title=Formats
+        @highlight=rust
+        @show=yes
+        !use gehtsoft_measurements::{DistanceUnit, Format};
+        !
+        !let m = DistanceUnit::Meter.new(1234.5678);
+        !assert_eq!(m.format(Format::Full), "1234.5678m");
+        !assert_eq!(m.format(Format::DefaultAccuracy), "1,234.6m");
+        !assert_eq!(m.format(Format::Fixed(3)), "1234.568m");
+        !assert_eq!(m.format("E3".parse::<Format>()?), "1.235E+003m");
+        !assert_eq!(format!("{:.2}", m), "1,234.57m");
+    @end
+@end
+
+@class
+    @name=Error
+    @key=rust.Error
+    @ingroup=rust
+    @brief=The error of every fallible operation of the crate.
+    @type=enum
+    @sort=no
+
+    `gehtsoft_measurements::Error` (`thiserror`, `#[non_exhaustive]`; derives `Debug`, `Clone`,
+    `PartialEq`, `Eq`). The crate never panics on bad input: everything that can fail on data
+    coming from outside returns `Result<_, Error>`. The messages (`Display`) are in the last
+    column.
+
+    |!25%,Variant|45%,When|30%,Message| >
+    |`UnknownUnit(String)`|The name belongs to no unit of the kind: [clink=rust.Measurement.parse_unit_name]parse_unit_name[/clink], serde of a unit (C# `ParseUnitName` throws `ArgumentException`).|unknown unit name, then the name in backquotes|
+    |`InvalidMeasurement(String)`|The text is not a measurement of the kind: no unit name of it ends the text, or the part in front of the name is not a number ([clink=rust.Measurement.parse]parse[/clink]; C# `Parse` throws `FormatException`).|the text in backquotes, then is not a valid measurement|
+    |`InvalidFormat(String)`|The format string is not one of the supported .NET numeric formats ([clink=rust.Format]Format[/clink]).|unsupported measurement format, then the text in backquotes|
+    |`InvalidArgument(String)`|An argument is out of its range: a range whose lowest value is above its highest one ([clink=rust.Measurement.clamp]clamp[/clink]), more than 15 decimals ([clink=rust.Measurement.round]round[/clink]), a date outside the range of [clink=rust.OleDate]OleDate[/clink] or a text that is not a date (C# `ArgumentException`, `ArgumentOutOfRangeException`).|invalid argument: (the detail)|
+@end

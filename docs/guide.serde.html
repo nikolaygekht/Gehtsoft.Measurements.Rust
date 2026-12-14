@@ -1,0 +1,23 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>JSON</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"></head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1>JSON</h1>
+<h2>Brief</h2>
+<p>Measurements, units and dates in JSON through serde.</p>
+<h2>Details</h2><p>With the cargo feature <code class="ctag">serde</code> (on by default):</p><ul class="main">
+  <li><p>a <b>measurement</b> is written as its text in full precision, <code class="ctag">&quot;100yd&quot;</code> (the form of the C#
+<code class="ctag">MeasurementJsonConverter</code>), and read from that string; reading also accepts the object the
+default C# <code class="ctag">System.Text.Json</code> writes, <code class="ctag">{&quot;value&quot;:&quot;100yd&quot;}</code>;</p></li>
+  <li><p>a <b>unit</b> of the crate is written as its name, <code class="ctag">&quot;yd&quot;</code>, and read from its name or
+alternative name; for a unit enum of your own, annotate the field with
+<code class="ctag">#[serde(with = &quot;gehtsoft_measurements::serde_unit&quot;)]</code> (<a href="rust.serde_unit.html"><code>serde_unit</code></a>);</p></li>
+  <li><p>an <b>OleDate</b> is written as its ISO text and read from it (a bare number is read as the
+OLE value).</p></li>
+</ul><pre class="example" id="example6"><code class="rust">#[derive(serde::Serialize, serde::Deserialize)]
+struct Shot {
+    range: Distance,          // &quot;300yd&quot;
+    velocity: Velocity,       // &quot;2600ft/s&quot;
+}</code></pre><p>
+  <center><a href="guide.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>
