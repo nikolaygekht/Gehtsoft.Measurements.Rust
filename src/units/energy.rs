@@ -14,11 +14,11 @@ crate::define_units! {
         /// Horsepower-hour.
         HpH: "hp·h" | "hp-h", 0 => Multiply(745.699872 * 3600.0);
         /// Watt-hour.
-        Wh: "w·h" | "wh", 0 => Multiply(3600.0);
+        Wh: "w·h" | "wh" | "W·h" | "Wh", 0 => Multiply(3600.0);
         /// Kilowatt-hour.
         // named as in C#
         #[allow(non_camel_case_types)]
-        kWh: "kw·h" | "kwh", 0 => Multiply(3600000.0);
+        kWh: "kw·h" | "kwh" | "kW·h" | "kWh", 0 => Multiply(3600000.0);
         /// Kilojoule.
         Kilojoule: "kJ", 0 => Multiply(1000.0);
         /// Thermochemical calorie.
@@ -27,5 +27,11 @@ crate::define_units! {
         Kilocalorie: "kcal", 0 => Multiply(4184.0);
         /// Erg.
         Erg: "erg", 0 => Divide(10_000_000.0);
+        /// Megajoule.
+        Megajoule: "MJ", 3 => Multiply(1_000_000.0);
+        /// Megawatt-hour.
+        MWh: "MW·h" | "MWh" | "MW-h", 3 => Multiply(3_600_000_000.0);
+        /// Electronvolt.
+        Electronvolt: "eV", 3 => Multiply(1.602176634e-19);
     }
 }

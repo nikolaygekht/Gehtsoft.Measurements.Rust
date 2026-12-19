@@ -1,6 +1,6 @@
 //! Strongly-typed physical measurements that keep the unit they were created in.
 //!
-//! A Rust port of the C# library `Gehtsoft.Measurements` (1.1.18). A [`Measurement`] is a
+//! A Rust port of the C# library `Gehtsoft.Measurements` (1.1.19). A [`Measurement`] is a
 //! value together with its unit; `100yd` stays yards until it is converted explicitly.
 //! Conversions use the same floating-point operations and constants as the C# library.
 //!
@@ -51,11 +51,12 @@ pub use serde_impl::serde_unit;
 pub use text::Format;
 pub use unit::{Unit, UnitInfo};
 pub use units::{
-    Acceleration, AccelerationUnit, Angle, AngularUnit, Area, AreaUnit, Density, DensityUnit,
-    Distance, DistanceUnit, Energy, EnergyUnit, Force, ForceUnit, GasConsumption,
-    GasConsumptionUnit, Power, PowerUnit, Pressure, PressureUnit, RotationalSpeed,
-    RotationalSpeedUnit, SolidAngle, SolidAngularUnit, Temperature, TemperatureUnit, Time,
-    TimeUnit, Torque, TorqueUnit, Velocity, VelocityUnit, Volume, VolumeUnit, Weight, WeightUnit,
+    Acceleration, AccelerationUnit, Angle, AngularUnit, Area, AreaDensity, AreaDensityUnit,
+    AreaUnit, Density, DensityUnit, Distance, DistanceUnit, Energy, EnergyUnit, Force, ForceUnit,
+    GasConsumption, GasConsumptionUnit, Momentum, MomentumUnit, Power, PowerUnit, Pressure,
+    PressureUnit, RotationalSpeed, RotationalSpeedUnit, SolidAngle, SolidAngularUnit, Temperature,
+    TemperatureUnit, Time, TimeUnit, Torque, TorqueUnit, Velocity, VelocityUnit, Volume,
+    VolumeUnit, Weight, WeightUnit,
 };
 
 #[doc(hidden)]

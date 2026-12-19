@@ -13,5 +13,9 @@ crate::define_units! {
         RevolutionsPerMinute: "rpm", 1 => Multiply(6.28318530717958 / 60.0);
         /// Hertz (revolutions per second)
         Hertz: "Hz", 3 => Multiply(6.28318530717958);
+        /// Revolutions per second.
+        RevolutionsPerSecond: "rps", 3 => Multiply(6.28318530717958);
+        /// Degrees per second.
+        DegreePerSecond: "°/s" | "deg/s", 2 => Multiply(3.14159265358979 / 180.0);
     }
 }

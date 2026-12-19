@@ -5,7 +5,7 @@
 </script><h1>Differences from the C# library</h1>
 <h2>Brief</h2>
 <p>What is the same, what is different, and what is not ported.</p>
-<h2>Details</h2><p><b>The same:</b> the units of the 17 C# kinds with their names, accuracies and conversion factors
+<h2>Details</h2><p><b>The same:</b> the units of the 20 C# kinds with their names, accuracies and conversion factors
 (the C# constants are copied verbatim, π approximation included); the conversion arithmetic;
 the tolerance of comparisons; the text form and the numeric formats; the C# tests, ported with
 their data.</p>
@@ -14,10 +14,11 @@ their data.</p>
 compare by the <code class="ctag">f64</code> rules (C# sorts NaN first and makes infinity equal to every number).</p></li>
   <li><p>Errors are <code class="ctag">Result</code>s, not exceptions; <code class="ctag">average</code> of nothing is <code class="ctag">None</code>.</p></li>
   <li><p>The overloads of <code class="ctag">MeasurementMath</code> have distinct names (<code class="ctag">velocity</code> /
-<code class="ctag">velocity_from_acceleration</code>, <code class="ctag">distance_traveled</code> / <code class="ctag">distance_traveled_with_acceleration</code>);
+<code class="ctag">velocity_from_acceleration</code> / <code class="ctag">velocity_from_momentum</code>, <code class="ctag">distance_traveled</code> /
+<code class="ctag">distance_traveled_with_acceleration</code>, <code class="ctag">weight</code> / <code class="ctag">weight_from_area_density</code>);
 <code class="ctag">RecangularPrismVolume</code> (misspelled) is not ported.</p></li>
   <li><p>Durations are <code class="ctag">Measurement&lt;TimeUnit&gt;</code> instead of <code class="ctag">TimeSpan</code> (no rounding to 100 ns ticks in
-<code class="ctag">travel_time</code>); <code class="ctag">TimeUnit</code> and <code class="ctag">OleDate</code> are new.</p></li>
+<code class="ctag">travel_time</code>; no <code class="ctag">ToMeasurement</code> / <code class="ctag">ToTimeSpan</code>); <code class="ctag">OleDate</code> is new.</p></li>
   <li><p>Unit enums are declared with <code class="ctag">define_units!</code> instead of attributes and reflection, and
 their mistakes are compile errors.</p></li>
 </ul><p><b>Not ported:</b> <code class="ctag">DecimalMeasurement</code> (the <code class="ctag">decimal</code> version), cultures (the invariant format

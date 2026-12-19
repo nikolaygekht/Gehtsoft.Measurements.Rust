@@ -285,11 +285,12 @@ fn solid_angle() {
     conv(1.0, Steradian, 11818102.860042277, SquareMinute, 1e-10);
 }
 
-// `TimeUnit` is not in C#; base unit millisecond (user, 2026-12-13).
+// `TimeUnit` (C# 1.1.19; the Rust-only table of 0.1.0 had the base millisecond); the C# tests
+// are in `units_1119.rs`.
 #[test]
 fn time() {
     use TimeUnit::*;
-    assert_eq!(TimeUnit::BASE, Millisecond);
+    assert_eq!(TimeUnit::BASE, Nanosecond);
     conv(1.0, Second, 1000.0, Millisecond, 0.0);
     conv(1.0, Hour, 3600.0, Second, 0.0);
     conv(1.0, Day, 24.0, Hour, 0.0);

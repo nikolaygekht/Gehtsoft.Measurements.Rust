@@ -46,6 +46,8 @@ fn angular_conversion() {
         (1.0, MRad, 3.6, InchesPer100Yards, 1e-5),
         (1.0, Mil, 3.5343, InchesPer100Yards, 1e-5),
         (1.0, Thousand, 10.47198, CmPer100Meters, 1e-5),
+        (360.0, Degree, 6000.0, Thousand, 1e-5),
+        (1.0, Turn, 6000.0, Thousand, 1e-5),
         (100.0, Percent, 45.0, Degree, 1e-5),
         (50.0, Percent, 26.56505, Degree, 1e-5),
         (26.56505, Degree, 50.0, Percent, 1e-5),
@@ -69,8 +71,8 @@ fn temperature_conversion() {
     let cases = [
         (50.0, Fahrenheit, 10.0, Celsius),
         (-50.0, Fahrenheit, 227.5944444, Kelvin),
-        (38.0, Celsius, 560.07, Rankin),
-        (117.0, Fahrenheit, 576.67, Rankin),
+        (38.0, Celsius, 560.07, Rankine),
+        (117.0, Fahrenheit, 576.67, Rankine),
         (32.0, Reaumur, 40.0, Celsius),
         (90.0, Delisle, 40.0, Celsius),
         (225.0, Delisle, -50.0, Celsius),
@@ -100,7 +102,7 @@ fn base_units() {
 // come with the parser and the formatter).
 fn every_name_finds_its_unit<U: Unit>() {
     for info in U::units() {
-        for name in std::iter::once(info.name).chain(info.alternative_name) {
+        for name in info.names() {
             assert_eq!(
                 Measurement::<U>::parse_unit_name(name),
                 Ok(info.unit),
@@ -165,21 +167,23 @@ fn conversions_round_trip_for_every_unit_pair() {
 fn unit_counts_match_csharp() {
     use gehtsoft_measurements::*;
     assert_eq!(AccelerationUnit::units().len(), 5);
-    assert_eq!(AngularUnit::units().len(), 12);
+    assert_eq!(AngularUnit::units().len(), 13);
     assert_eq!(AreaUnit::units().len(), 11);
-    assert_eq!(DensityUnit::units().len(), 9 - 1);
+    assert_eq!(AreaDensityUnit::units().len(), 7);
+    assert_eq!(DensityUnit::units().len(), 10 - 1);
     assert_eq!(DistanceUnit::units().len(), 19);
-    assert_eq!(EnergyUnit::units().len(), 10);
-    assert_eq!(ForceUnit::units().len(), 5);
+    assert_eq!(EnergyUnit::units().len(), 13);
+    assert_eq!(ForceUnit::units().len(), 7);
     assert_eq!(GasConsumptionUnit::units().len(), 5);
+    assert_eq!(MomentumUnit::units().len(), 5);
     assert_eq!(PowerUnit::units().len(), 9 - 2);
-    assert_eq!(PressureUnit::units().len(), 16 - 1);
-    assert_eq!(RotationalSpeedUnit::units().len(), 3);
+    assert_eq!(PressureUnit::units().len(), 18 - 1);
+    assert_eq!(RotationalSpeedUnit::units().len(), 5);
     assert_eq!(SolidAngularUnit::units().len(), 3);
-    assert_eq!(TemperatureUnit::units().len(), 6);
-    assert_eq!(TimeUnit::units().len(), 7); // not in C#
-    assert_eq!(TorqueUnit::units().len(), 4);
-    assert_eq!(VelocityUnit::units().len(), 8);
-    assert_eq!(VolumeUnit::units().len(), 19);
-    assert_eq!(WeightUnit::units().len(), 16 - 1);
+    assert_eq!(TemperatureUnit::units().len(), 7 - 1);
+    assert_eq!(TimeUnit::units().len(), 8);
+    assert_eq!(TorqueUnit::units().len(), 7);
+    assert_eq!(VelocityUnit::units().len(), 11);
+    assert_eq!(VolumeUnit::units().len(), 23);
+    assert_eq!(WeightUnit::units().len(), 21 - 1);
 }

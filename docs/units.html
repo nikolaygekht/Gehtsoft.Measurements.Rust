@@ -6,11 +6,11 @@
 <h2>Brief</h2>
 <p>Every unit of every kind: names, default accuracy, conversion.</p>
 <h2>Details</h2><p>One page per kind of measurement. For each unit: its Rust enum variant, the name used to read
-and write it (<code class="ctag">&quot;yd&quot;</code>), an alternative name accepted when reading (<code class="ctag">&quot;\&quot;&quot;</code> for inches), the
+and write it (<code class="ctag">&quot;yd&quot;</code>), the alternative names accepted when reading (<code class="ctag">&quot;\&quot;&quot;</code> for inches), the
 default accuracy (the decimals of the <code class="ctag">ND</code> format and of <code class="ctag">round_to_default_accuracy</code>), and the
 steps that convert a value in the unit to the base unit of the kind.</p>
-<p>The tables are those of the C# library (checked against its sources); <code class="ctag">TimeUnit</code> is new in the
-Rust port.</p>
+<p>The tables are those of the C# library (checked against its sources); its <code class="ctag">[Obsolete]</code>
+members are not ported.</p>
 <p>Unit names are case-sensitive and may contain non-ASCII characters: <code class="ctag">°</code> (degree), <code class="ctag">µm</code>
 (micrometer, U+00B5), <code class="ctag">ft·lb</code> (U+00B7). Several have an ASCII alternative name (<code class="ctag">deg</code>,
 <code class="ctag">ft-lb</code>, <code class="ctag">us</code>); <code class="ctag">µm</code> has none.</p><p></p>
@@ -31,6 +31,11 @@ Rust port.</p>
   <td colspan="2" class="tmain">
     <p><a href="units.area.html">Area</a></p>
     <p>Units of area.</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.area_density.html">Area density</a></p>
+    <p>Units of area density (mass per area), the sectional density of a bullet included.</p>
   </td>
 </tr><tr>
   <td colspan="2" class="tmain">
@@ -56,6 +61,11 @@ Rust port.</p>
   <td colspan="2" class="tmain">
     <p><a href="units.gas_consumption.html">Gas consumption</a></p>
     <p>Units of fuel consumption (distance per volume and volume per distance).</p>
+  </td>
+</tr><tr>
+  <td colspan="2" class="tmain">
+    <p><a href="units.momentum.html">Momentum</a></p>
+    <p>Units of momentum and impulse.</p>
   </td>
 </tr><tr>
   <td colspan="2" class="tmain">
@@ -85,7 +95,7 @@ Rust port.</p>
 </tr><tr>
   <td colspan="2" class="tmain">
     <p><a href="units.time.html">Time</a></p>
-    <p>Units of duration (not in the C# library).</p>
+    <p>Units of duration.</p>
   </td>
 </tr><tr>
   <td colspan="2" class="tmain">

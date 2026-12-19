@@ -18,11 +18,13 @@ macro_rules! for_every_kind {
         $f::<gehtsoft_measurements::AccelerationUnit>($($arg),*);
         $f::<gehtsoft_measurements::AngularUnit>($($arg),*);
         $f::<gehtsoft_measurements::AreaUnit>($($arg),*);
+        $f::<gehtsoft_measurements::AreaDensityUnit>($($arg),*);
         $f::<gehtsoft_measurements::DensityUnit>($($arg),*);
         $f::<gehtsoft_measurements::DistanceUnit>($($arg),*);
         $f::<gehtsoft_measurements::EnergyUnit>($($arg),*);
         $f::<gehtsoft_measurements::ForceUnit>($($arg),*);
         $f::<gehtsoft_measurements::GasConsumptionUnit>($($arg),*);
+        $f::<gehtsoft_measurements::MomentumUnit>($($arg),*);
         $f::<gehtsoft_measurements::PowerUnit>($($arg),*);
         $f::<gehtsoft_measurements::PressureUnit>($($arg),*);
         $f::<gehtsoft_measurements::RotationalSpeedUnit>($($arg),*);

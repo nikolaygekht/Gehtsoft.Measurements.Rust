@@ -181,7 +181,7 @@ fn parse_measurement<U: Unit>(text: &str) -> Option<(f64, U)> {
     loop {
         let mut found: Option<(usize, U)> = None;
         for info in U::units() {
-            for name in std::iter::once(info.name).chain(info.alternative_name) {
+            for name in info.names() {
                 if name.len() >= max_length || found.is_some_and(|(length, _)| name.len() <= length)
                 {
                     continue;

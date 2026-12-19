@@ -14,7 +14,7 @@
 
     The crate `gehtsoft-measurements` is the Rust port of the C# library
     [eurl=https://github.com/gehtsoft-usa/Gehtsoft.Measurements]Gehtsoft.Measurements[/eurl]
-    1.1.18: the same units, the same conversion arithmetic and the same text form, so values
+    1.1.19: the same units, the same conversion arithmetic and the same text form, so values
     written by one are read by the other exactly. It was ported for, and is used by, the
     [eurl=https://nikolaygekht.github.io/BallisticCalculator.Rust/]ballistic calculator for Rust,
     JavaScript and C[/eurl].
@@ -55,7 +55,7 @@
 
     The source is at
     [eurl=https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust]github.com/nikolaygekht/Gehtsoft.Measurements.Rust[/eurl].
-    Version 0.1.0; distributed under the [link=license]LGPL 2.1[/link].
+    Version 0.1.1; distributed under the [link=license]LGPL 2.1[/link].
 @end
 
 @article
@@ -89,12 +89,12 @@
     @sortarticles=yes
 
     One page per kind of measurement. For each unit: its Rust enum variant, the name used to read
-    and write it (`"yd"`), an alternative name accepted when reading (`"\""` for inches), the
+    and write it (`"yd"`), the alternative names accepted when reading (`"\""` for inches), the
     default accuracy (the decimals of the `ND` format and of `round_to_default_accuracy`), and the
     steps that convert a value in the unit to the base unit of the kind.
 
-    The tables are those of the C# library (checked against its sources); `TimeUnit` is new in the
-    Rust port.
+    The tables are those of the C# library (checked against its sources); its `[Obsolete]`
+    members are not ported.
 
     Unit names are case-sensitive and may contain non-ASCII characters: `°` (degree), `µm`
     (micrometer, U+00B5), `ft·lb` (U+00B7). Several have an ASCII alternative name (`deg`,

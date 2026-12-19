@@ -35,5 +35,15 @@ crate::define_units! {
         Carat: "ct", 2 => Multiply(0.2 * 15.4323583529);
         /// Slug (mass accelerated one foot per second squared by one pound-force)
         Slug: "slug", 3 => Multiply(14.5939029372 * 15432.3583529);
+        /// Microgram.
+        Microgram: "µg" | "ug" | "mcg", 0 => Multiply(15.4323583529 / 1_000_000.0);
+        /// Troy pound (12 troy ounces, 5760 grains).
+        TroyPound: "tr.lb", 3 => Multiply(5760.0);
+        /// Pennyweight (1/20 of a troy ounce, 24 grains).
+        Pennyweight: "dwt", 2 => Multiply(24.0);
+        /// US (short) hundredweight, 100 pounds.
+        USHundredweight: "us.cwt", 3 => Multiply(100.0 * 7000.0);
+        /// UK (long) hundredweight, 112 pounds.
+        UKHundredweight: "uk.cwt", 3 => Multiply(112.0 * 7000.0);
     }
 }

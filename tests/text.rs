@@ -330,7 +330,7 @@ fn special_values_use_the_dotnet_symbols() {
 
 fn every_name_parses_and_the_primary_name_is_formatted<U: Unit>() {
     for info in U::units() {
-        for name in std::iter::once(info.name).chain(info.alternative_name) {
+        for name in info.names() {
             assert_parses(&format!("123{name}"), 123.0, info.unit);
             assert_parses(&format!("1.25{name}"), 1.25, info.unit);
             assert_parses(&format!("-1.25{name}"), -1.25, info.unit);

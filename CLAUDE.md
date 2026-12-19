@@ -1,7 +1,7 @@
 # gehtsoft-measurements (Rust)
 
 Rust port of the C# `Gehtsoft.Measurements` library (`../../Gehtsoft.Measurements`, baseline
-**1.1.18 @ `bc3ce7c`**): strongly-typed physical measurements that **keep the unit they were
+**1.1.19 @ `f03115f`**): strongly-typed physical measurements that **keep the unit they were
 created in** (`100yd` stays yards), convert between units with exactly the same floating-point
 operations as the C# library, and parse/format the `"<value><unit>"` text form (`"100yd"`,
 `"2600ft/s"`, `"1e3m"`).
@@ -10,14 +10,20 @@ Consumer: `../BallisticCalculator` (path dependency during development).
 License: LGPL-2.1-or-later. The repository is public (github.com/nikolaygekht/Gehtsoft.Measurements.Rust).
 Environment, build commands and shared conventions: `../CLAUDE.md`.
 
-Status: **phases 1–6 done** (core, all 17 C# unit kinds + `TimeUnit`, parse/format with
+Status: **phases 1–7 done** (core, all 20 C# unit kinds, parse/format with
 the .NET `NF`/`ND`/`N`/`F`/`E`/`G`/`R` formats, serde, all of `MeasurementMath` and the
-aggregation, `OleDate` points in time), the README and the documentation site — see `CLAUDE/PLAN0.md`.
+aggregation, `OleDate` points in time), the README and the documentation site; phase 7 = the
+C# 1.1.19 update, **released 0.1.1** (2026-12-19, tag `v0.1.1`) — see `CLAUDE/PLAN0.md`.
+**Released 0.1.0** (2026-12-14): public repo, tag `v0.1.0`, GitHub Release with the `cargo
+package` `.crate` attached; the calculator depends on this tag. Not on crates.io yet (`publish =
+false`). Small open items: `homepage` equals `repository` in `Cargo.toml` (cargo warns); the
+packaged tests need the excluded `tests/data`.
 
 ## Layout
 
 - `src/conversion.rs` — `ConversionOp`/`Conversion`: port of `CodeGenerator.cs` arithmetic.
-- `src/unit.rs` — `Unit` trait, `UnitInfo`, `define_units!` macro and its compile-time checks.
+- `src/unit.rs` — `Unit` trait, `UnitInfo` (any number of alternative names), `define_units!`
+  macro and its compile-time checks.
 - `src/measurement.rs` — `Measurement<U>`: conversion, operators, tolerance comparison.
 - `src/number.rs` — `f64` read/write in the .NET invariant grammar and layouts; public as
   `dotnet::{parse_float, to_string, to_fixed, to_exponential, to_general}` (`src/dotnet.rs`)
@@ -39,7 +45,7 @@ aggregation, `OleDate` points in time), the README and the documentation site �
   tables were generated from the C# sources and are checked by the tool below.
 - `tests/` — ported C# xUnit tests; `tests/core.rs` re-declares the C# `TestUnit` with the
   public macro (covers every conversion op and macro use from outside the crate);
-  `tests/common` has `for_every_kind!`, which runs a generic check for all 17 kinds;
+  `tests/common` has `for_every_kind!`, which runs a generic check for all 20 kinds;
   `tests/oledate.rs` checks `OleDate` bit for bit against the .NET dump
   `tests/data/oledate.tsv` (regenerate it with `tools/csharp-compat`, `cs oledate`).
 - `README.md` — the human-readable introduction; its Rust examples are doctests.

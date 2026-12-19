@@ -23,7 +23,7 @@ fn main() -> Result<(), Error> {
 ```
 
 This is the Rust port of the C# library
-**[Gehtsoft.Measurements](https://github.com/gehtsoft-usa/Gehtsoft.Measurements)** (1.1.18). It
+**[Gehtsoft.Measurements](https://github.com/gehtsoft-usa/Gehtsoft.Measurements)** (1.1.19). It
 uses the same units, the same conversion arithmetic and the same text form, so values written by
 one are read by the other exactly. It was ported for, and is used by, the
 [ballistic calculator for Rust, JavaScript and C](https://github.com/nikolaygekht/BallisticCalculator.Rust).
@@ -80,7 +80,7 @@ fn main() -> Result<(), Error> {
 }
 ```
 
-Declaring your own units — one line per unit: its name (and optional alternative name), the
+Declaring your own units — one line per unit: its name (and optional alternative names), the
 default number of decimals, and the conversion to the base unit:
 
 ```rust
@@ -117,7 +117,7 @@ Add the crate from git (it is not on crates.io yet), Rust 1.100 or newer:
 
 ```toml
 [dependencies]
-gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.0" }
+gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.1" }
 ```
 
 The cargo feature `serde` (on by default) adds the serde support; turn it off with
@@ -125,8 +125,8 @@ The cargo feature `serde` (on by default) adds the serde support; turn it off wi
 
 ## Compatibility with the C# library
 
-- The same 155 units of the 17 C# kinds, with the same names, default accuracies and conversion
-  factors (the tables are checked against the C# sources), plus `TimeUnit`.
+- The same 201 units of the 20 C# kinds, with the same names (alternative names included),
+  default accuracies and conversion factors (the tables are checked against the C# sources).
 - Conversions use the same floating-point operations in the same order.
 - The text form is checked against the real C# library in both directions: for every unit and
   thousands of values (random, special and rounding-boundary ones) the Rust output of 18 formats is

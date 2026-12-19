@@ -23,5 +23,7 @@ crate::define_units! {
         PoundsPerGallon: "lb/gal", 2 => Multiply(453.59237 / 3.785411784);
         /// Ounces per cubic inch.
         OuncesPerCubicInch: "oz/in³" | "oz/in3", 0 => Multiply(1729.994);
+        /// Grams per liter (equal to kilograms per cubic meter).
+        GramPerLiter: "g/l", 3 => Multiply(1.0);
     }
 }

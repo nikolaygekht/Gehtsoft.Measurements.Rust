@@ -43,7 +43,7 @@ fn literal(text: &str) -> String {
 pub fn declarations<U: Unit>(kind: &str) -> String {
     let names: Vec<String> = U::units()
         .iter()
-        .flat_map(|info| std::iter::once(info.name).chain(info.alternative_name))
+        .flat_map(|info| info.names())
         .map(literal)
         .collect();
     let rust_type = std::any::type_name::<U>()
@@ -78,11 +78,13 @@ pub fn all_declarations() -> String {
         declarations::<AccelerationUnit>("Acceleration"),
         declarations::<AngularUnit>("Angle"),
         declarations::<AreaUnit>("Area"),
+        declarations::<AreaDensityUnit>("AreaDensity"),
         declarations::<DensityUnit>("Density"),
         declarations::<DistanceUnit>("Distance"),
         declarations::<EnergyUnit>("Energy"),
         declarations::<ForceUnit>("Force"),
         declarations::<GasConsumptionUnit>("GasConsumption"),
+        declarations::<MomentumUnit>("Momentum"),
         declarations::<PowerUnit>("Power"),
         declarations::<PressureUnit>("Pressure"),
         declarations::<RotationalSpeedUnit>("RotationalSpeed"),
@@ -125,6 +127,6 @@ mod tests {
     #[test]
     fn every_kind_is_declared() {
         let ts = all_declarations();
-        assert_eq!(ts.matches("export type ").count(), 2 * 18);
+        assert_eq!(ts.matches("export type ").count(), 2 * 20);
     }
 }

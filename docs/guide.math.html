@@ -102,6 +102,22 @@
     <td class="tmain"><p><code class="ctag">density(weight, volume)</code>, <code class="ctag">weight(density, volume)</code></p></td>
     <td class="tmain"><p>kg/m³, kg</p></td>
   </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">area_density(weight, area)</code>, <code class="ctag">weight_from_area_density(area_density, area)</code></p></td>
+    <td class="tmain"><p>kg/m², kg</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">sectional_density(weight, diameter)</code></p></td>
+    <td class="tmain"><p>lb/in² (weight / d², the ballistic convention)</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">momentum(weight, velocity)</code>, <code class="ctag">impulse(force, time)</code></p></td>
+    <td class="tmain"><p>N·s</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">velocity_from_momentum(momentum, weight)</code></p></td>
+    <td class="tmain"><p>m/s</p></td>
+  </tr>
 </table><p>The results are in SI units (psi for pressure), as in C#; convert them as needed. Durations
 are <code class="ctag">Measurement&lt;TimeUnit&gt;</code> (the C# library uses <code class="ctag">TimeSpan</code>).</p>
 <p></p>

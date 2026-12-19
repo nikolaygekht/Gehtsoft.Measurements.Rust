@@ -7,7 +7,7 @@ crate::define_units! {
     /// Units of pressure. Base unit: [`Pascal`](PressureUnit::Pascal).
     pub enum PressureUnit {
         /// Pascal.
-        Pascal: "pa", 0 => Base;
+        Pascal: "pa" | "Pa", 0 => Base;
         /// Kilo Pascal.
         KiloPascal: "kPa", 1 => Multiply(1000.0);
         /// Bar.
@@ -36,5 +36,9 @@ crate::define_units! {
         InchesOfWater: "inH2O", 2 => Multiply(249.08890833);
         /// Pounds per square foot.
         PoundsPerSquareFoot: "psf" | "lbf/ft2", 2 => Multiply(6894.757293168 / 144.0);
+        /// Kilopounds per square inch (thousand psi).
+        KilopoundsPerSquareInch: "ksi", 3 => Multiply(6894.76 * 1000.0);
+        /// Gigapascal.
+        Gigapascal: "GPa", 3 => Multiply(1e9);
     }
 }

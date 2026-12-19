@@ -41,5 +41,13 @@ crate::define_units! {
         Tablespoon: "tbsp", 1 => Multiply(14.78676478125);
         /// US customary cup (8 US fluid ounces)
         Cup: "cup", 1 => Multiply(8.0 * 29.5735295625);
+        /// Deciliter.
+        Deciliter: "dl", 2 => Multiply(100.0);
+        /// Centiliter.
+        Centiliter: "cl", 1 => Multiply(10.0);
+        /// Hectoliter.
+        Hectoliter: "hl", 3 => Multiply(100_000.0);
+        /// Cubic millimeter.
+        CubicMillimeter: "mm³" | "mm3", 0 => Divide(1000.0);
     }
 }

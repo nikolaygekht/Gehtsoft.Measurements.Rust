@@ -9,12 +9,13 @@ one line per unit, with optional attributes and doc comments of the variant:</p>
     (attributes and doc comments of the enum)
     [vis] enum Name {
         (attributes and doc comments of the variant)
-        Variant: &quot;name&quot; [| &quot;alternative name&quot;], default_accuracy =&gt; first_step [, second_step];
+        Variant: &quot;name&quot; [| &quot;alternative name&quot; ...], default_accuracy =&gt; first_step [, second_step];
         ...
     }
 }</code></pre><ul class="main">
   <li><p><code class="ctag">&quot;name&quot;</code>: the primary name (a string literal), used to write and to parse; the
-optional <code class="ctag">| &quot;alternative&quot;</code> is accepted by parsing only.</p></li>
+optional <code class="ctag">| &quot;alternative&quot;</code> (any number of them, e.g. <code class="ctag">&quot;w&quot; | &quot;W&quot;</code>) are accepted by
+parsing only.</p></li>
   <li><p><code class="ctag">default_accuracy</code>: an integer literal, the digits of <code class="ctag">Format::DefaultAccuracy</code>.</p></li>
   <li><p>A step is a <a href="rust.ConversionOp.html"><code>ConversionOp</code></a> variant without the enum name:
 <code class="ctag">Base</code>, <code class="ctag">Add(f)</code>, <code class="ctag">Subtract(f)</code>, <code class="ctag">SubtractFromFactor(f)</code>, <code class="ctag">Multiply(f)</code>, <code class="ctag">Divide(f)</code>,

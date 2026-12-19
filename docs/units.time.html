@@ -4,8 +4,8 @@
     loadStarted();
 </script><h1>Time</h1>
 <h2>Brief</h2>
-<p>Units of duration (not in the C# library).</p>
-<h2>Details</h2><p><code class="ctag">TimeUnit</code> (alias <code class="ctag">Time</code>), 7 units; the base unit is <code class="ctag">ms</code> (<code class="ctag">Millisecond</code>): every conversion goes
+<p>Units of duration.</p>
+<h2>Details</h2><p><code class="ctag">TimeUnit</code> (alias <code class="ctag">Time</code>), 8 units; the base unit is <code class="ctag">ns</code> (<code class="ctag">Nanosecond</code>): every conversion goes
 through it. The conversion column gives the steps from a value in the unit to the base
 unit, in order.</p><table class="tmain" width="100%">
   <tr>
@@ -20,49 +20,56 @@ unit, in order.</p><table class="tmain" width="100%">
     <td class="tmain"><p><code class="ctag">ns</code></p></td>
     <td class="tmain"><p>-</p></td>
     <td class="tmain"><p>0</p></td>
-    <td class="tmain"><p>÷ 1000000</p></td>
+    <td class="tmain"><p>base unit</p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">Microsecond</code></p></td>
     <td class="tmain"><p><code class="ctag">µs</code></p></td>
     <td class="tmain"><p><code class="ctag">us</code></p></td>
-    <td class="tmain"><p>0</p></td>
-    <td class="tmain"><p>÷ 1000</p></td>
+    <td class="tmain"><p>3</p></td>
+    <td class="tmain"><p>× 1000</p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">Millisecond</code></p></td>
     <td class="tmain"><p><code class="ctag">ms</code></p></td>
     <td class="tmain"><p>-</p></td>
-    <td class="tmain"><p>1</p></td>
-    <td class="tmain"><p>base unit</p></td>
+    <td class="tmain"><p>3</p></td>
+    <td class="tmain"><p>× 1000000</p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">Second</code></p></td>
     <td class="tmain"><p><code class="ctag">s</code></p></td>
-    <td class="tmain"><p>-</p></td>
+    <td class="tmain"><p><code class="ctag">sec</code></p></td>
     <td class="tmain"><p>3</p></td>
-    <td class="tmain"><p>× 1000</p></td>
+    <td class="tmain"><p>× 1000000000</p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">Minute</code></p></td>
     <td class="tmain"><p><code class="ctag">min</code></p></td>
     <td class="tmain"><p>-</p></td>
-    <td class="tmain"><p>2</p></td>
-    <td class="tmain"><p>× 60000</p></td>
+    <td class="tmain"><p>3</p></td>
+    <td class="tmain"><p>× 60000000000</p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">Hour</code></p></td>
     <td class="tmain"><p><code class="ctag">h</code></p></td>
-    <td class="tmain"><p>-</p></td>
-    <td class="tmain"><p>2</p></td>
-    <td class="tmain"><p>× 3600000</p></td>
+    <td class="tmain"><p><code class="ctag">hr</code></p></td>
+    <td class="tmain"><p>3</p></td>
+    <td class="tmain"><p>× 3600000000000</p></td>
   </tr>
   <tr>
     <td class="tmain"><p><code class="ctag">Day</code></p></td>
     <td class="tmain"><p><code class="ctag">d</code></p></td>
-    <td class="tmain"><p>-</p></td>
-    <td class="tmain"><p>2</p></td>
-    <td class="tmain"><p>× 86400000</p></td>
+    <td class="tmain"><p><code class="ctag">day</code></p></td>
+    <td class="tmain"><p>3</p></td>
+    <td class="tmain"><p>× 86400000000000</p></td>
+  </tr>
+  <tr>
+    <td class="tmain"><p><code class="ctag">Week</code></p></td>
+    <td class="tmain"><p><code class="ctag">wk</code></p></td>
+    <td class="tmain"><p><code class="ctag">week</code></p></td>
+    <td class="tmain"><p>3</p></td>
+    <td class="tmain"><p>× 604800000000000</p></td>
   </tr>
 </table><p>
   <center><a href="units.html">back</a></center>

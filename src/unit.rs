@@ -13,12 +13,20 @@ pub struct UnitInfo<U: 'static> {
     pub unit: U,
     /// The primary name, used for formatting and parsing (`"in"`).
     pub name: &'static str,
-    /// The alternative name, accepted by parsing only (`"\""` for inches).
-    pub alternative_name: Option<&'static str>,
+    /// The alternative names, accepted by parsing only (`"\""` for inches; C#
+    /// `UnitAttribute.AlternativeNames`).
+    pub alternative_names: &'static [&'static str],
     /// The default number of digits after the decimal point (format `"ND"`).
     pub default_accuracy: u32,
     /// The conversion to the base unit of the kind.
     pub conversion: Conversion,
+}
+
+impl<U> UnitInfo<U> {
+    /// The primary name followed by the alternative names: every name parsing accepts.
+    pub fn names(&self) -> impl Iterator<Item = &'static str> + use<U> {
+        std::iter::once(self.name).chain(self.alternative_names.iter().copied())
+    }
 }
 
 /// A unit of one kind of measurement (distance, angle, …).
@@ -42,10 +50,16 @@ pub trait Unit: Copy + Eq + Hash + Debug + 'static {
         self.info().name
     }
 
-    /// The alternative name, if the unit has one.
+    /// The first alternative name, if the unit has one (C# `UnitAttribute.AlternativeName`).
     #[inline]
     fn alternative_name(self) -> Option<&'static str> {
-        self.info().alternative_name
+        self.info().alternative_names.first().copied()
+    }
+
+    /// All alternative names, accepted by parsing only (C# `UnitAttribute.AlternativeNames`).
+    #[inline]
+    fn alternative_names(self) -> &'static [&'static str] {
+        self.info().alternative_names
     }
 
     /// The default number of digits after the decimal point
@@ -79,7 +93,7 @@ pub trait Unit: Copy + Eq + Hash + Debug + 'static {
     fn from_name(name: &str) -> Option<Self> {
         Self::units()
             .iter()
-            .find(|info| info.name == name || info.alternative_name == Some(name))
+            .find(|info| info.names().any(|n| n == name))
             .map(|info| info.unit)
     }
 
@@ -98,14 +112,16 @@ pub trait Unit: Copy + Eq + Hash + Debug + 'static {
 /// `[Conversion]` attributes). One line per unit:
 ///
 /// ```text
-/// Variant: "name" [| "alternative name"], default_accuracy => first_step [, second_step];
+/// Variant: "name" [| "alternative name" ...], default_accuracy => first_step [, second_step];
 /// ```
 ///
 /// A step is a [`ConversionOp`](crate::ConversionOp) variant —
 /// `Base`, `Add(f)`, `Subtract(f)`, `SubtractFromFactor(f)`, `Multiply(f)`, `Divide(f)`,
 /// `DivideFactor(f)`, `Negate`, `Tan`, `Atan` or `Custom(to_base_fn, from_base_fn)` — describing
 /// the conversion **from the unit to the base unit**; the reverse conversion is derived. Factors
-/// are `f64` expressions (`12.0`, `4.54609 / 1.609344`).
+/// are `f64` expressions (`12.0`, `4.54609 / 1.609344`). A unit may have any number of
+/// alternative names (`Watt: "w" | "W", 1 => Base;`); all of them parse, the primary name
+/// formats.
 ///
 /// ```
 /// use gehtsoft_measurements::{define_units, Measurement, Unit};
@@ -165,7 +181,7 @@ macro_rules! define_units {
         $vis:vis enum $Enum:ident {
             $(
                 $(#[$meta:meta])*
-                $Variant:ident : $name:literal $(| $alt:literal)? , $accuracy:literal
+                $Variant:ident : $name:literal $(| $alt:literal)* , $accuracy:literal
                     => $op1:ident $(( $($arg1:expr),+ ))?
                     $(, $op2:ident $(( $($arg2:expr),+ ))? )? ;
             )+
@@ -187,7 +203,7 @@ macro_rules! define_units {
                     $crate::UnitInfo {
                         unit: $Enum::$Variant,
                         name: $name,
-                        alternative_name: $crate::__unit_option!($($alt)?),
+                        alternative_names: &[$($alt),*],
                         default_accuracy: $accuracy,
                         conversion: $crate::Conversion::new(
                             $crate::ConversionOp::$op1 $(( $($arg1),+ ))?,
@@ -269,15 +285,18 @@ pub mod private {
             if units[i].name.is_empty() {
                 panic!("define_units!: a unit name must not be empty");
             }
-            if let Some(alternative) = units[i].alternative_name {
+            let mut k = 0;
+            while k < units[i].alternative_names.len() {
+                let alternative = units[i].alternative_names[k];
                 if alternative.is_empty() {
                     panic!("define_units!: a unit name must not be empty");
                 }
-                if name_is_taken(units, i, alternative, true) {
+                if name_is_taken(units, i, alternative, k + 1) {
                     panic!("define_units!: the same unit name is used more than once");
                 }
+                k += 1;
             }
-            if name_is_taken(units, i, units[i].name, false) {
+            if name_is_taken(units, i, units[i].name, 0) {
                 panic!("define_units!: the same unit name is used more than once");
             }
             i += 1;
@@ -287,27 +306,43 @@ pub mod private {
         }
     }
 
-    /// Whether `name` of unit `index` is already used by an earlier unit, or, for an
-    /// alternative name, by the primary name of the same unit.
+    /// Whether `name` of unit `index` is already used by an earlier unit, or, for the
+    /// alternative name number `alternatives` (`0` for the primary name, `k + 1` for the
+    /// alternative `k`), by the primary name or an earlier alternative of the same unit.
     const fn name_is_taken<U>(
         units: &[UnitInfo<U>],
         index: usize,
         name: &str,
-        alternative: bool,
+        alternative: usize,
     ) -> bool {
         let mut j = 0;
         while j < index {
             if str_eq(units[j].name, name) {
                 return true;
             }
-            if let Some(other) = units[j].alternative_name
-                && str_eq(other, name)
-            {
-                return true;
+            let mut k = 0;
+            while k < units[j].alternative_names.len() {
+                if str_eq(units[j].alternative_names[k], name) {
+                    return true;
+                }
+                k += 1;
             }
             j += 1;
         }
-        alternative && str_eq(units[index].name, name)
+        if alternative == 0 {
+            return false;
+        }
+        if str_eq(units[index].name, name) {
+            return true;
+        }
+        let mut k = 0;
+        while k + 1 < alternative {
+            if str_eq(units[index].alternative_names[k], name) {
+                return true;
+            }
+            k += 1;
+        }
+        false
     }
 
     const fn str_eq(a: &str, b: &str) -> bool {

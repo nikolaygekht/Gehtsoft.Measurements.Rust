@@ -13,7 +13,7 @@ Claude's proposal, not yet reviewed in detail — raise deviations rather than t
 | Number type | `f64` only — `DecimalMeasurement<T>` is **not** ported |
 | Cross-dimension operators (`Distance / Time → Velocity`) | **Not** added; the plain `MeasurementMath` functions (`kinetic_energy`, `velocity`, …) are ported as functions |
 | Culture | Invariant only (no `CultureInfo`/`IFormatProvider` equivalents) |
-| Time | New `TimeUnit` measurement (not in C#) for durations, `f64` value, base = **millisecond** (changed from second by the user 2026-12-13). Points in time: `OleDate` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), stored as .NET 100 ns ticks (user, 2026-12-14), the OLE double available through `value()`/`from_value()`; see "Points in time" below |
+| Time | `TimeUnit` measurement for durations, `f64` value. Was Rust-only in 0.1.0 with the base **millisecond** (user 2026-12-13); since 0.1.1 it is the C# 1.1.19 `TimeUnit` (base **nanosecond**, see phase 7). Points in time: `OleDate` — OLE Automation date like VB6/Excel (days since 1899-12-30, time of day in the fraction), stored as .NET 100 ns ticks (user, 2026-12-14), the OLE double available through `value()`/`from_value()`; see "Points in time" below |
 | Toolchain | Pinned in `rust-toolchain.toml` to **1.100.1** (2026-12-13); GitHub Actions CI deferred |
 | JS / TypeScript | Measurements cross the JS boundary **as strings** (`"100yd"`); TS gets template-literal types generated from the unit tables, e.g. ``type DistanceString = `${number}${"m" \| "yd" \| …}` `` |
 | Unit declaration (2026-12-13) | `define_units!` is a plain `macro_rules!` macro, no proc-macro crate |
@@ -120,8 +120,11 @@ pub type Distance = Measurement<DistanceUnit>;   // aliases for every kind
 `DecimalMeasurement<T>` and its math; `UnitEnumValidator` + `UnitValidation*` (the macro makes
 those mistakes impossible or a compile error; anything left is covered by unit tests); span/UTF-8
 formatting interfaces (`fmt::Write` already writes without intermediate allocation); culture
-handling; `[Obsolete]` members (e.g. `DensityUnit.OuncesPerCubicFeet` — it no longer parses in C#
-either); generic-math operator interfaces. (The other .NET numeric formats are **deferred**,
+handling; `[Obsolete]` members (e.g. `DensityUnit.OuncesPerCubicFeet`, `TemperatureUnit.Rankin` —
+they no longer parse in C# either; `TemperatureUnit::Rankin` is a deprecated associated constant
+for `Rankine`, so 0.1.0 code still compiles); generic-math operator interfaces; the C# 1.1.19
+`TimeSpan` ↔ `Measurement<TimeUnit>` conversions (`ToMeasurement`, `ToDecimalMeasurement`,
+`ToTimeSpan`: durations are `Measurement<TimeUnit>` here). (The other .NET numeric formats are **deferred**,
 not dropped — see phase 6.)
 
 ## Verification
@@ -230,6 +233,29 @@ not dropped — see phase 6.)
    - **`OleDate`** (`src/oledate.rs`): .NET ticks inside (user, 2026-12-14), .NET 8
      `FromOADate`/`ToOADate`/`AddMilliseconds`/`TotalMilliseconds`/`FFFFFFF` text reproduced
      bit for bit; see "Points in time" for the design as built.
+
+7. ✅ (2026-12-19) **C# 1.1.19** (`../../Gehtsoft.Measurements` `f03115f`; was 1.1.18 @ `bc3ce7c`),
+   version **0.1.1** (breaking API changes, released as a patch version by the user's decision, 2026-12-19):
+   - Any number of alternative names: `Variant: "w" | "W", 1 => Base;`; `UnitInfo.alternative_name:
+     Option<&str>` → `alternative_names: &'static [&'static str]` (breaking), `UnitInfo::names()`,
+     `Unit::alternative_names()`; `Unit::alternative_name()` = the first (C# `AlternativeName`).
+     The compile-time uniqueness check covers every name. SI spellings `W`, `kW`, `MW`, `Pa`, `Wh`,
+     `kWh` (+ `W·h`, `kW·h`) parse; `arcmin` parses as MOA; primary names unchanged.
+   - New kinds `AreaDensityUnit` (alias `AreaDensity`) and `MomentumUnit` (`Momentum`); `TimeUnit`
+     replaced by the C# table (base `Nanosecond`, `Week`, `sec`/`hr`/`day`/`week`, accuracy 3 —
+     breaking: the base and the `ND` text changed). New units in existing kinds (kN, ozf, ksi,
+     GPa, MJ, MWh, eV, kN·m, N·cm, ozf·in, rps, °/s, km/s, m/min, mm/s, µg, tr.lb, dwt, us.cwt,
+     uk.cwt, dl, cl, hl, mm³, g/l, streck), appended in the C# order. `TemperatureUnit::Rankin` →
+     `Rankine` (moved to the end, as C# appends it; `Rankin` a deprecated constant).
+   - `math`: `area_density`, `weight_from_area_density`, `sectional_density`, `momentum`,
+     `impulse`, `velocity_from_momentum` (C# overloads renamed as before).
+   - Tests: `tests/units_1119.rs` (port of `Units1119Test` without the decimal and `TimeSpan`
+     parts), `AngularTest` (360° = 1 turn = 6000 ths), `TemperatureTest` (`Rankine`), unit counts;
+     `for_every_kind!` covers the 20 kinds. `tools/compare-unit-tables.js` reads both C# `[Unit]`
+     forms and all alternatives: all 20 tables match. `tools/csharp-compat` (20 kinds, 201 units,
+     1 407 000 lines): no differences either way.
+   - Docs: README, the docgen site (unit tables regenerated from `Unit::units()`, two new kind
+     pages, the math and `Unit`/`UnitInfo` reference), `docs/` rebuilt.
 
 Phase 1–3 are what `BallisticCalculator` needs to start; 4–5 can overlap with its early phases;
 6 comes after the calculator.

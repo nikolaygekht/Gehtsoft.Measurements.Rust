@@ -22,14 +22,14 @@
     @ingroup=units
     @brief=Units of plane angle, the shooter's angular units included.
 
-    `AngularUnit` (alias `Angle`), 12 units; the base unit is `rad` (`Radian`): every conversion goes
+    `AngularUnit` (alias `Angle`), 13 units; the base unit is `rad` (`Radian`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
     |!26%,Unit|14%,Name|14%,Also|10%,Accuracy|36%,To the base unit| >
     |`Radian`|`rad`|-|6|base unit|
     |`Degree`|`°`|`deg`|4|÷ 180, then × 3.14159265358979|
-    |`MOA`|`moa`|-|2|÷ 10800, then × 3.14159265358979|
+    |`MOA`|`moa`|`arcmin`|2|÷ 10800, then × 3.14159265358979|
     |`Mil`|`mil`|-|2|÷ 3200, then × 3.14159265358979|
     |`MRad`|`mrad`|-|2|÷ 1000|
     |`Thousand`|`ths`|-|2|÷ 3000, then × 3.14159265358979|
@@ -39,6 +39,7 @@
     |`Turn`|`turn`|-|0|× 6.28318530717958|
     |`Gradian`|`gon`|`ᵍ`|0|× 6.28318530717958, then ÷ 400|
     |`ArcSecond`|`arcsec`|-|1|÷ 648000, then × 3.14159265358979|
+    |`Streck`|`streck`|-|2|÷ 3150, then × 3.14159265358979|
 @end
 
 @article
@@ -66,12 +67,35 @@
 @end
 
 @article
+    @key=units.area_density
+    @title=Area density
+    @ingroup=units
+    @brief=Units of area density (mass per area), the sectional density of a bullet included.
+
+    `AreaDensityUnit` (alias `AreaDensity`), 7 units; the base unit is `kg/m²` (`KilogramPerSquareMeter`): every conversion goes
+    through it. The conversion column gives the steps from a value in the unit to the base
+    unit, in order.
+
+    [clink=rust.math.sectional_density]math::sectional_density[/clink] gives the sectional density of a
+    bullet in `lb/in²`.
+
+    |!26%,Unit|14%,Name|14%,Also|10%,Accuracy|36%,To the base unit| >
+    |`KilogramPerSquareMeter`|`kg/m²`|`kg/m2`|3|base unit|
+    |`GramPerSquareMeter`|`g/m²`|`g/m2`, `gsm`|1|÷ 1000|
+    |`GramPerSquareCentimeter`|`g/cm²`|`g/cm2`|3|× 10|
+    |`GramPerSquareMillimeter`|`g/mm²`|`g/mm2`|3|× 1000|
+    |`PoundPerSquareInch`|`lb/in²`|`lb/in2`|3|× 703.0695796391593|
+    |`PoundPerSquareFoot`|`lb/ft²`|`lb/ft2`|3|× 4.88242763638305|
+    |`OuncePerSquareYard`|`oz/yd²`|`oz/yd2`|2|× 0.0339057474748823|
+@end
+
+@article
     @key=units.density
     @title=Density
     @ingroup=units
     @brief=Units of density.
 
-    `DensityUnit` (alias `Density`), 8 units; the base unit is `kg/m³` (`KilogramPerCubicMeter`): every conversion goes
+    `DensityUnit` (alias `Density`), 9 units; the base unit is `kg/m³` (`KilogramPerCubicMeter`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -84,6 +108,7 @@
     |`KilogramPerLiter`|`kg/l`|-|3|× 1000|
     |`PoundsPerGallon`|`lb/gal`|-|2|× 119.82642731689664|
     |`OuncesPerCubicInch`|`oz/in³`|`oz/in3`|0|× 1729.994|
+    |`GramPerLiter`|`g/l`|-|3|× 1|
 @end
 
 @article
@@ -124,7 +149,7 @@
     @ingroup=units
     @brief=Units of energy.
 
-    `EnergyUnit` (alias `Energy`), 10 units; the base unit is `J` (`Joule`): every conversion goes
+    `EnergyUnit` (alias `Energy`), 13 units; the base unit is `J` (`Joule`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -133,12 +158,15 @@
     |`Joule`|`J`|-|0|base unit|
     |`BTU`|`BTU`|-|0|× 1055.05585262|
     |`HpH`|`hp·h`|`hp-h`|0|× 2684519.5392|
-    |`Wh`|`w·h`|`wh`|0|× 3600|
-    |`kWh`|`kw·h`|`kwh`|0|× 3600000|
+    |`Wh`|`w·h`|`wh`, `W·h`, `Wh`|0|× 3600|
+    |`kWh`|`kw·h`|`kwh`, `kW·h`, `kWh`|0|× 3600000|
     |`Kilojoule`|`kJ`|-|0|× 1000|
     |`Calorie`|`cal`|-|0|× 4.184|
     |`Kilocalorie`|`kcal`|-|0|× 4184|
     |`Erg`|`erg`|-|0|÷ 10000000|
+    |`Megajoule`|`MJ`|-|3|× 1000000|
+    |`MWh`|`MW·h`|`MWh`, `MW-h`|3|× 3600000000|
+    |`Electronvolt`|`eV`|-|3|× 1.602176634e-19|
 @end
 
 @article
@@ -147,7 +175,7 @@
     @ingroup=units
     @brief=Units of force.
 
-    `ForceUnit` (alias `Force`), 5 units; the base unit is `N` (`Newton`): every conversion goes
+    `ForceUnit` (alias `Force`), 7 units; the base unit is `N` (`Newton`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -157,6 +185,8 @@
     |`KilogramForce`|`kp`|-|3|× 9.80665|
     |`PoundForce`|`lbf`|-|3|× 4.448222|
     |`Poundal`|`pdl`|-|3|× 0.138255|
+    |`Kilonewton`|`kN`|-|3|× 1000|
+    |`OunceForce`|`ozf`|-|3|× 0.278013875|
 @end
 
 @article
@@ -178,6 +208,24 @@
 @end
 
 @article
+    @key=units.momentum
+    @title=Momentum
+    @ingroup=units
+    @brief=Units of momentum and impulse.
+
+    `MomentumUnit` (alias `Momentum`), 5 units; the base unit is `N·s` (`NewtonSecond`): every conversion goes
+    through it. The conversion column gives the steps from a value in the unit to the base
+    unit, in order.
+
+    |!26%,Unit|14%,Name|14%,Also|10%,Accuracy|36%,To the base unit| >
+    |`NewtonSecond`|`N·s`|`N-s`, `kg·m/s`, `kg-m/s`|3|base unit|
+    |`DyneSecond`|`dyn·s`|`dyn-s`, `g·cm/s`, `g-cm/s`|1|÷ 100000|
+    |`KilogramForceSecond`|`kgf·s`|`kgf-s`|3|× 9.80665|
+    |`PoundForceSecond`|`lbf·s`|`lbf-s`|3|× 4.448222|
+    |`PoundFootPerSecond`|`lb·ft/s`|`lb-ft/s`|3|× 0.13825495437600002|
+@end
+
+@article
     @key=units.power
     @title=Power
     @ingroup=units
@@ -188,12 +236,12 @@
     unit, in order.
 
     |!26%,Unit|14%,Name|14%,Also|10%,Accuracy|36%,To the base unit| >
-    |`Watt`|`w`|-|1|base unit|
+    |`Watt`|`w`|`W`|1|base unit|
     |`FootPound`|`ft⋅lbf`|`ft-lbf`|1|× 1.3558179483314|
     |`MetricHorsePower`|`ps`|-|1|× 735.49875|
     |`MechanicalHorsePower`|`hp`|-|1|× 745.699872|
-    |`Kilowatt`|`kw`|-|1|× 1000|
-    |`Megawatt`|`Mw`|-|3|× 1000000|
+    |`Kilowatt`|`kw`|`kW`|1|× 1000|
+    |`Megawatt`|`Mw`|`MW`|3|× 1000000|
     |`BTUPerHour`|`BTU/h`|-|1|× 0.29307107|
 @end
 
@@ -203,12 +251,12 @@
     @ingroup=units
     @brief=Units of pressure.
 
-    `PressureUnit` (alias `Pressure`), 15 units; the base unit is `pa` (`Pascal`): every conversion goes
+    `PressureUnit` (alias `Pressure`), 17 units; the base unit is `pa` (`Pascal`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
     |!26%,Unit|14%,Name|14%,Also|10%,Accuracy|36%,To the base unit| >
-    |`Pascal`|`pa`|-|0|base unit|
+    |`Pascal`|`pa`|`Pa`|0|base unit|
     |`KiloPascal`|`kPa`|-|1|× 1000|
     |`Bar`|`bar`|-|3|× 100000|
     |`Millibar`|`mbar`|-|1|× 100|
@@ -223,6 +271,8 @@
     |`Torr`|`torr`|-|2|× 133.32236842105263|
     |`InchesOfWater`|`inH2O`|-|2|× 249.08890833|
     |`PoundsPerSquareFoot`|`psf`|`lbf/ft2`|2|× 47.88025898033333|
+    |`KilopoundsPerSquareInch`|`ksi`|-|3|× 6894760|
+    |`Gigapascal`|`GPa`|-|3|× 1000000000|
 @end
 
 @article
@@ -231,7 +281,7 @@
     @ingroup=units
     @brief=Units of rotational (angular) speed.
 
-    `RotationalSpeedUnit` (alias `RotationalSpeed`), 3 units; the base unit is `rad/s` (`RadianPerSecond`): every conversion goes
+    `RotationalSpeedUnit` (alias `RotationalSpeed`), 5 units; the base unit is `rad/s` (`RadianPerSecond`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -239,6 +289,8 @@
     |`RadianPerSecond`|`rad/s`|-|3|base unit|
     |`RevolutionsPerMinute`|`rpm`|-|1|× 0.10471975511965967|
     |`Hertz`|`Hz`|-|3|× 6.28318530717958|
+    |`RevolutionsPerSecond`|`rps`|-|3|× 6.28318530717958|
+    |`DegreePerSecond`|`°/s`|`deg/s`|2|× 0.017453292519943278|
 @end
 
 @article
@@ -271,29 +323,30 @@
     |`Fahrenheit`|`°F`|`F`|1|base unit|
     |`Celsius`|`°C`|`C`|1|× 1.8, then + 32|
     |`Kelvin`|`°K`|`K`|1|× 1.8, then − 459.67|
-    |`Rankin`|`°R`|`R`|1|− 459.67|
     |`Reaumur`|`°Re`|`Re`|1|× 2.25, then + 32|
     |`Delisle`|`°De`|`De`|1|× -1.2, then + 212|
+    |`Rankine`|`°R`|`R`|1|− 459.67|
 @end
 
 @article
     @key=units.time
     @title=Time
     @ingroup=units
-    @brief=Units of duration (not in the C# library).
+    @brief=Units of duration.
 
-    `TimeUnit` (alias `Time`), 7 units; the base unit is `ms` (`Millisecond`): every conversion goes
+    `TimeUnit` (alias `Time`), 8 units; the base unit is `ns` (`Nanosecond`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
     |!26%,Unit|14%,Name|14%,Also|10%,Accuracy|36%,To the base unit| >
-    |`Nanosecond`|`ns`|-|0|÷ 1000000|
-    |`Microsecond`|`µs`|`us`|0|÷ 1000|
-    |`Millisecond`|`ms`|-|1|base unit|
-    |`Second`|`s`|-|3|× 1000|
-    |`Minute`|`min`|-|2|× 60000|
-    |`Hour`|`h`|-|2|× 3600000|
-    |`Day`|`d`|-|2|× 86400000|
+    |`Nanosecond`|`ns`|-|0|base unit|
+    |`Microsecond`|`µs`|`us`|3|× 1000|
+    |`Millisecond`|`ms`|-|3|× 1000000|
+    |`Second`|`s`|`sec`|3|× 1000000000|
+    |`Minute`|`min`|-|3|× 60000000000|
+    |`Hour`|`h`|`hr`|3|× 3600000000000|
+    |`Day`|`d`|`day`|3|× 86400000000000|
+    |`Week`|`wk`|`week`|3|× 604800000000000|
 @end
 
 @article
@@ -302,7 +355,7 @@
     @ingroup=units
     @brief=Units of torque.
 
-    `TorqueUnit` (alias `Torque`), 4 units; the base unit is `N·m` (`NewtonMeter`): every conversion goes
+    `TorqueUnit` (alias `Torque`), 7 units; the base unit is `N·m` (`NewtonMeter`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -311,6 +364,9 @@
     |`KilogramForceMeter`|`kgf·m`|`kgf-m`|3|× 9.80665|
     |`FootPoundForce`|`ft·lbf`|`ft-lbf`|3|× 1.3558179483314|
     |`InchPoundForce`|`in·lbf`|`in-lbf`|3|× 0.11298482902761665|
+    |`KilonewtonMeter`|`kN·m`|`kN-m`|3|× 1000|
+    |`NewtonCentimeter`|`N·cm`|`N-cm`|2|÷ 100|
+    |`OunceForceInch`|`ozf·in`|`ozf-in`|2|× 0.007061551814226041|
 @end
 
 @article
@@ -319,7 +375,7 @@
     @ingroup=units
     @brief=Units of velocity.
 
-    `VelocityUnit` (alias `Velocity`), 8 units; the base unit is `m/s` (`MetersPerSecond`): every conversion goes
+    `VelocityUnit` (alias `Velocity`), 11 units; the base unit is `m/s` (`MetersPerSecond`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -332,6 +388,9 @@
     |`InchesPerSecond`|`in/s`|-|1|× 0.0254|
     |`CentimetersPerSecond`|`cm/s`|-|1|× 0.01|
     |`FeetPerMinute`|`ft/min`|-|1|× 0.00508|
+    |`KilometersPerSecond`|`km/s`|-|3|× 1000|
+    |`MetersPerMinute`|`m/min`|-|1|÷ 60|
+    |`MillimetersPerSecond`|`mm/s`|-|1|÷ 1000|
 @end
 
 @article
@@ -340,7 +399,7 @@
     @ingroup=units
     @brief=Units of volume.
 
-    `VolumeUnit` (alias `Volume`), 19 units; the base unit is `ml` (`Milliliter`): every conversion goes
+    `VolumeUnit` (alias `Volume`), 23 units; the base unit is `ml` (`Milliliter`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -364,6 +423,10 @@
     |`Teaspoon`|`tsp`|-|1|× 4.92892159375|
     |`Tablespoon`|`tbsp`|-|1|× 14.78676478125|
     |`Cup`|`cup`|-|1|× 236.5882365|
+    |`Deciliter`|`dl`|-|2|× 100|
+    |`Centiliter`|`cl`|-|1|× 10|
+    |`Hectoliter`|`hl`|-|3|× 100000|
+    |`CubicMillimeter`|`mm³`|`mm3`|0|÷ 1000|
 @end
 
 @article
@@ -372,7 +435,7 @@
     @ingroup=units
     @brief=Units of weight (mass).
 
-    `WeightUnit` (alias `Weight`), 15 units; the base unit is `gr` (`Grain`): every conversion goes
+    `WeightUnit` (alias `Weight`), 20 units; the base unit is `gr` (`Grain`): every conversion goes
     through it. The conversion column gives the steps from a value in the unit to the base
     unit, in order.
 
@@ -392,5 +455,10 @@
     |`Stone`|`st`|-|2|× 98000|
     |`Carat`|`ct`|-|2|× 3.08647167058|
     |`Slug`|`slug`|-|3|× 225218.33989431025|
+    |`Microgram`|`µg`|`ug`, `mcg`|0|× 0.0000154323583529|
+    |`TroyPound`|`tr.lb`|-|3|× 5760|
+    |`Pennyweight`|`dwt`|-|2|× 24|
+    |`USHundredweight`|`us.cwt`|-|3|× 700000|
+    |`UKHundredweight`|`uk.cwt`|-|3|× 784000|
 @end
 

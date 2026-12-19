@@ -12,11 +12,12 @@
       `round_to_default_accuracy`, and for angles `sin`, `cos`, `tan`, `asin`, `acos`, `atan`)
       are methods of [clink=rust.Measurement]Measurement[/clink], declared in this module;
     * the functions below combine kinds. The C# overloads get distinct names
-      (`velocity_from_acceleration`, `distance_traveled_with_acceleration`). Each converts its
+      (`velocity_from_acceleration`, `distance_traveled_with_acceleration`,
+      `weight_from_area_density`, `velocity_from_momentum`). Each converts its
       arguments to SI (or, for `pressure`, to pounds and square inches), computes, and returns
       the result in a fixed unit; convert it with `to` as needed. Durations are
       `Measurement<TimeUnit>` (`Time`) instead of the C# `TimeSpan`, so there are no 100 ns
-      ticks;
+      ticks (and no C# `ToMeasurement` / `ToTimeSpan`);
     * the average of measurements is [clink=rust.AverageExt]AverageExt[/clink]; their sum is the
       `Sum` implementation of [clink=rust.Measurement]Measurement[/clink]. Both accumulate in
       the unit of the first element, as C# does.
@@ -261,6 +262,106 @@
             @name=weight
             @params=density: Measurement<DensityUnit>, volume: Measurement<VolumeUnit>
             @return=Measurement<WeightUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=area_density
+        @key=area_density
+        @scope=class
+        @visibility=public
+        @brief=The area density of a mass spread over an area, in kilograms per square meter (C# MeasurementMath.AreaDensity).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=area_density
+            @params=weight: Measurement<WeightUnit>, area: Measurement<AreaUnit>
+            @return=Measurement<AreaDensityUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=weight_from_area_density
+        @key=weight_from_area_density
+        @scope=class
+        @visibility=public
+        @brief=The mass of an area of a material of an area density, in kilograms (C# MeasurementMath.Weight(areaDensity, area)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=weight_from_area_density
+            @params=area_density: Measurement<AreaDensityUnit>, area: Measurement<AreaUnit>
+            @return=Measurement<WeightUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=sectional_density
+        @key=sectional_density
+        @scope=class
+        @visibility=public
+        @brief=The sectional density of a projectile, in pounds per square inch (C# MeasurementMath.SectionalDensity).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=sectional_density
+            @params=weight: Measurement<WeightUnit>, diameter: Measurement<DistanceUnit>
+            @return=Measurement<AreaDensityUnit>
+        @end
+
+        The weight divided by the square of the diameter, without the factor π/4 a cross-section
+        area would have: the ballistic convention, the one the ballistic coefficients of the
+        standard drag tables are based on.
+    @end
+
+    @member
+        @type=function
+        @name=momentum
+        @key=momentum
+        @scope=class
+        @visibility=public
+        @brief=The momentum of a mass moving at a velocity, in newton-seconds (C# MeasurementMath.Momentum).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=momentum
+            @params=weight: Measurement<WeightUnit>, velocity: Measurement<VelocityUnit>
+            @return=Measurement<MomentumUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=impulse
+        @key=impulse
+        @scope=class
+        @visibility=public
+        @brief=The impulse of a constant force acting for a time, in newton-seconds (C# MeasurementMath.Impulse).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=impulse
+            @params=force: Measurement<ForceUnit>, time: Measurement<TimeUnit>
+            @return=Measurement<MomentumUnit>
+        @end
+    @end
+
+    @member
+        @type=function
+        @name=velocity_from_momentum
+        @key=velocity_from_momentum
+        @scope=class
+        @visibility=public
+        @brief=The velocity of a mass that has a momentum, in m/s (C# MeasurementMath.Velocity(momentum, weight)).
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=velocity_from_momentum
+            @params=momentum: Measurement<MomentumUnit>, weight: Measurement<WeightUnit>
+            @return=Measurement<VelocityUnit>
         @end
     @end
 @end

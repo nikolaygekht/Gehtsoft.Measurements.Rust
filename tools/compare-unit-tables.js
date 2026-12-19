@@ -1,7 +1,9 @@
 // Development check, not part of the crate. Run from the measurements/ folder, e.g.
 //   node tools/compare-unit-tables.js ../../Gehtsoft.Measurements/Gehtsoft.Measurements/DistanceUnit.cs src/units/distance.rs
 // Compares the unit tables of the C# enums with the Rust define_units! tables:
-// names (exact code points), alternative names, accuracy, conversion ops and factors.
+// names (exact code points), alternative names (all of them, in order), accuracy, conversion ops
+// and factors. Both [Unit] forms are understood: (name, alternative, accuracy) and
+// (name, accuracy, alternatives...).
 // usage: node tools/compare-unit-tables.js <cs-file> <rs-file>
 const fs = require('fs');
 const [csFile, rsFile] = process.argv.slice(2);
@@ -26,7 +28,8 @@ const STR = '"(?:[^"\\\\]|\\\\.)*"';
 function parseCs(text) {
   const units = [];
   const member = /((?:\[[^\]]*\]\s*(?:\/\/[^\n]*\s*)*)+)([A-Za-z_]\w*)\s*(?:=\s*\d+\s*)?[,}\r\n]/g;
-  const unitRe = new RegExp(`\\[Unit\\((${STR})(?:\\s*,\\s*(${STR}))?\\s*,\\s*(\\d+)\\)\\]`);
+  const unitRe = new RegExp(`\\[Unit\\(((?:\\s*(?:${STR}|\\d+|null)\\s*,?)+)\\)\\]`);
+  const tokenRe = new RegExp(`${STR}|\\d+|null`, 'g');
   for (const m of text.matchAll(member)) {
     const attributes = m[1];
     const u = attributes.match(unitRe);
@@ -44,17 +47,23 @@ function parseCs(text) {
       if (['Base', 'Negate', 'Tan', 'Atan'].includes(op)) { ops.push([op]); if (args[i + 1] !== undefined && !args[i + 1].startsWith('Conversion')) i++; }
       else { ops.push([op, num(args[i + 1])]); i++; }
     }
-    units.push({ id: m[2], name: lit(u[1]), alt: u[2] ? lit(u[2]) : null, acc: +u[3], ops });
+    const tokens = u[1].match(tokenRe);
+    const isStr = t => t.startsWith('"');
+    let alt, acc;
+    if (isStr(tokens[1])) { alt = [lit(tokens[1])]; acc = +tokens[2]; }
+    else { acc = +tokens[1]; alt = tokens.slice(2).filter(isStr).map(lit); }
+    units.push({ id: m[2], name: lit(tokens[0]), alt: alt.filter(a => a !== ''), acc, ops });
   }
   return units;
 }
 
 function parseRs(text) {
   const units = [];
-  const re = new RegExp(`(\\w+)\\s*:\\s*(${STR})(?:\\s*\\|\\s*(${STR}))?\\s*,\\s*(\\d+)\\s*=>\\s*([^;]*);`, 'g');
+  const re = new RegExp(`(\\w+)\\s*:\\s*(${STR})((?:\\s*\\|\\s*${STR})*)\\s*,\\s*(\\d+)\\s*=>\\s*([^;]*);`, 'g');
   for (const m of text.matchAll(re)) {
     const ops = [...m[5].matchAll(/(\w+)(?:\(([^)]*)\))?/g)].map(o => o[2] === undefined ? [o[1]] : [o[1], num(o[2])]);
-    units.push({ id: m[1], name: lit(m[2]), alt: m[3] ? lit(m[3]) : null, acc: +m[4], ops });
+    const alt = (m[3].match(new RegExp(STR, 'g')) || []).map(lit);
+    units.push({ id: m[1], name: lit(m[2]), alt, acc: +m[4], ops });
   }
   return units;
 }

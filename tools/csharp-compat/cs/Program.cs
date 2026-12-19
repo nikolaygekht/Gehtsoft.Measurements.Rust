@@ -45,16 +45,19 @@ if (args[0] == "gen")
     Gen<AccelerationUnit>(w, values);
     Gen<AngularUnit>(w, values);
     Gen<AreaUnit>(w, values);
+    Gen<AreaDensityUnit>(w, values);
     Gen<DensityUnit>(w, values);
     Gen<DistanceUnit>(w, values);
     Gen<EnergyUnit>(w, values);
     Gen<ForceUnit>(w, values);
     Gen<GasConsumptionUnit>(w, values);
+    Gen<MomentumUnit>(w, values);
     Gen<PowerUnit>(w, values);
     Gen<PressureUnit>(w, values);
     Gen<RotationalSpeedUnit>(w, values);
     Gen<SolidAngularUnit>(w, values);
     Gen<TemperatureUnit>(w, values);
+    Gen<TimeUnit>(w, values);
     Gen<TorqueUnit>(w, values);
     Gen<VelocityUnit>(w, values);
     Gen<VolumeUnit>(w, values);
@@ -72,16 +75,19 @@ else
             nameof(AccelerationUnit) => Check<AccelerationUnit>(f),
             nameof(AngularUnit) => Check<AngularUnit>(f),
             nameof(AreaUnit) => Check<AreaUnit>(f),
+            nameof(AreaDensityUnit) => Check<AreaDensityUnit>(f),
             nameof(DensityUnit) => Check<DensityUnit>(f),
             nameof(DistanceUnit) => Check<DistanceUnit>(f),
             nameof(EnergyUnit) => Check<EnergyUnit>(f),
             nameof(ForceUnit) => Check<ForceUnit>(f),
             nameof(GasConsumptionUnit) => Check<GasConsumptionUnit>(f),
+            nameof(MomentumUnit) => Check<MomentumUnit>(f),
             nameof(PowerUnit) => Check<PowerUnit>(f),
             nameof(PressureUnit) => Check<PressureUnit>(f),
             nameof(RotationalSpeedUnit) => Check<RotationalSpeedUnit>(f),
             nameof(SolidAngularUnit) => Check<SolidAngularUnit>(f),
             nameof(TemperatureUnit) => Check<TemperatureUnit>(f),
+            nameof(TimeUnit) => Check<TimeUnit>(f),
             nameof(TorqueUnit) => Check<TorqueUnit>(f),
             nameof(VelocityUnit) => Check<VelocityUnit>(f),
             nameof(VolumeUnit) => Check<VolumeUnit>(f),

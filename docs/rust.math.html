@@ -10,11 +10,12 @@
 <code class="ctag">round_to_default_accuracy</code>, and for angles <code class="ctag">sin</code>, <code class="ctag">cos</code>, <code class="ctag">tan</code>, <code class="ctag">asin</code>, <code class="ctag">acos</code>, <code class="ctag">atan</code>)
 are methods of <a href="rust.Measurement.html"><code>Measurement</code></a>, declared in this module;</p></li>
   <li><p>the functions below combine kinds. The C# overloads get distinct names
-(<code class="ctag">velocity_from_acceleration</code>, <code class="ctag">distance_traveled_with_acceleration</code>). Each converts its
+(<code class="ctag">velocity_from_acceleration</code>, <code class="ctag">distance_traveled_with_acceleration</code>,
+<code class="ctag">weight_from_area_density</code>, <code class="ctag">velocity_from_momentum</code>). Each converts its
 arguments to SI (or, for <code class="ctag">pressure</code>, to pounds and square inches), computes, and returns
 the result in a fixed unit; convert it with <code class="ctag">to</code> as needed. Durations are
 <code class="ctag">Measurement&lt;TimeUnit&gt;</code> (<code class="ctag">Time</code>) instead of the C# <code class="ctag">TimeSpan</code>, so there are no 100 ns
-ticks;</p></li>
+ticks (and no C# <code class="ctag">ToMeasurement</code> / <code class="ctag">ToTimeSpan</code>);</p></li>
   <li><p>the average of measurements is <a href="rust.AverageExt.html"><code>AverageExt</code></a>; their sum is the
 <code class="ctag">Sum</code> implementation of <a href="rust.Measurement.html"><code>Measurement</code></a>. Both accumulate in
 the unit of the first element, as C# does.</p></li>
@@ -145,6 +146,54 @@ println!(&quot;{:.0}&quot;, e.to(EnergyUnit::FootPound));   // 2,719ft·lb</code
     </td>
     <td class="tmain" width="69%">
       <p>The mass of a volume of a substance of a density, in kilograms (C# MeasurementMath.Weight).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.area_density.html">area_density</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The area density of a mass spread over an area, in kilograms per square meter (C# MeasurementMath.AreaDensity).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.weight_from_area_density.html">weight_from_area_density</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The mass of an area of a material of an area density, in kilograms (C# MeasurementMath.Weight(areaDensity, area)).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.sectional_density.html">sectional_density</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The sectional density of a projectile, in pounds per square inch (C# MeasurementMath.SectionalDensity).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.momentum.html">momentum</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The momentum of a mass moving at a velocity, in newton-seconds (C# MeasurementMath.Momentum).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.impulse.html">impulse</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The impulse of a constant force acting for a time, in newton-seconds (C# MeasurementMath.Impulse).</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="rust.math.velocity_from_momentum.html">velocity_from_momentum</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The velocity of a mass that has a momentum, in m/s (C# MeasurementMath.Velocity(momentum, weight)).</p>
     </td>
   </tr>
 </table><p>

@@ -28,7 +28,7 @@
 
     ```toml
     [dependencies]
-    gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.0" }
+    gehtsoft-measurements = { git = "https://github.com/nikolaygekht/Gehtsoft.Measurements.Rust", tag = "v0.1.1" }
     ```
 
     The cargo feature `serde` (on by default) adds the serde support
@@ -208,6 +208,10 @@
     |`power(torque, rotational_speed)`|watts|
     |`force(weight, acceleration)`|newtons|
     |`density(weight, volume)`, `weight(density, volume)`|kg/m³, kg|
+    |`area_density(weight, area)`, `weight_from_area_density(area_density, area)`|kg/m², kg|
+    |`sectional_density(weight, diameter)`|lb/in² (weight / d², the ballistic convention)|
+    |`momentum(weight, velocity)`, `impulse(force, time)`|N·s|
+    |`velocity_from_momentum(momentum, weight)`|m/s|
 
     The results are in SI units (psi for pressure), as in C#; convert them as needed. Durations
     are `Measurement<TimeUnit>` (the C# library uses `TimeSpan`).
@@ -239,8 +243,11 @@
 
     # Durations
 
-    `TimeUnit` (alias `Time`) is a measurement kind of its own (not in the C# library): `ns`,
-    `µs`, `ms` (the base unit), `s`, `min`, `h`, `d`. It converts and formats like any other kind.
+    `TimeUnit` (alias `Time`, C# `TimeUnit` of 1.1.19): `ns` (the base unit), `µs`, `ms`, `s`,
+    `min`, `h`, `d`, `wk`. It converts and formats like any other kind. Every unit converts to
+    nanoseconds with a whole-number factor; an `f64` holds whole nanoseconds exactly up to about
+    104 days, and the 1e-12 comparison tolerance makes durations past about 1000 s that differ by
+    one nanosecond equal.
 
     # Points in time: OleDate
 
@@ -378,7 +385,7 @@
     @ingroup=guide
     @brief=What is the same, what is different, and what is not ported.
 
-    **The same:** the units of the 17 C# kinds with their names, accuracies and conversion factors
+    **The same:** the units of the 20 C# kinds with their names, accuracies and conversion factors
     (the C# constants are copied verbatim, π approximation included); the conversion arithmetic;
     the tolerance of comparisons; the text form and the numeric formats; the C# tests, ported with
     their data.
@@ -389,10 +396,11 @@
       compare by the `f64` rules (C# sorts NaN first and makes infinity equal to every number).
     * Errors are `Result`s, not exceptions; `average` of nothing is `None`.
     * The overloads of `MeasurementMath` have distinct names (`velocity` /
-      `velocity_from_acceleration`, `distance_traveled` / `distance_traveled_with_acceleration`);
+      `velocity_from_acceleration` / `velocity_from_momentum`, `distance_traveled` /
+      `distance_traveled_with_acceleration`, `weight` / `weight_from_area_density`);
       `RecangularPrismVolume` (misspelled) is not ported.
     * Durations are `Measurement<TimeUnit>` instead of `TimeSpan` (no rounding to 100 ns ticks in
-      `travel_time`); `TimeUnit` and `OleDate` are new.
+      `travel_time`; no `ToMeasurement` / `ToTimeSpan`); `OleDate` is new.
     * Unit enums are declared with `define_units!` instead of attributes and reflection, and
       their mistakes are compile errors.
 

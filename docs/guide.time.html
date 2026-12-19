@@ -7,8 +7,11 @@
 <p>Durations as measurements and points in time as OLE Automation dates.</p>
 <h2>Details</h2><p></p>
 <h1>Durations</h1>
-<p><code class="ctag">TimeUnit</code> (alias <code class="ctag">Time</code>) is a measurement kind of its own (not in the C# library): <code class="ctag">ns</code>,
-<code class="ctag">µs</code>, <code class="ctag">ms</code> (the base unit), <code class="ctag">s</code>, <code class="ctag">min</code>, <code class="ctag">h</code>, <code class="ctag">d</code>. It converts and formats like any other kind.</p>
+<p><code class="ctag">TimeUnit</code> (alias <code class="ctag">Time</code>, C# <code class="ctag">TimeUnit</code> of 1.1.19): <code class="ctag">ns</code> (the base unit), <code class="ctag">µs</code>, <code class="ctag">ms</code>, <code class="ctag">s</code>,
+<code class="ctag">min</code>, <code class="ctag">h</code>, <code class="ctag">d</code>, <code class="ctag">wk</code>. It converts and formats like any other kind. Every unit converts to
+nanoseconds with a whole-number factor; an <code class="ctag">f64</code> holds whole nanoseconds exactly up to about
+104 days, and the 1e-12 comparison tolerance makes durations past about 1000 s that differ by
+one nanosecond equal.</p>
 <p></p>
 <h1>Points in time: OleDate</h1>
 <p><a href="rust.OleDate.html"><code>OleDate</code></a> is a date and time of day, stored as .NET <code class="ctag">DateTime</code> ticks

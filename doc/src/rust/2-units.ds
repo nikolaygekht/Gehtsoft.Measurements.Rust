@@ -106,13 +106,29 @@
         @key=alternative_name
         @scope=instance
         @visibility=public
-        @brief=The alternative name, if the unit has one; accepted by parsing only.
+        @brief=The first alternative name, if the unit has one (C# UnitAttribute.AlternativeName).
         @declaration
             @language=rust
             @prefix=
             @name=alternative_name
             @params=self
             @return=Option<&amp;'static str>
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=alternative_names
+        @key=alternative_names
+        @scope=instance
+        @visibility=public
+        @brief=All alternative names, accepted by parsing only (C# UnitAttribute.AlternativeNames).
+        @declaration
+            @language=rust
+            @prefix=
+            @name=alternative_names
+            @params=self
+            @return=&amp;'static [&amp;'static str]
         @end
     @end
 
@@ -263,16 +279,16 @@
 
     @member
         @type=field
-        @name=alternative_name
-        @key=alternative_name
+        @name=alternative_names
+        @key=alternative_names
         @scope=instance
         @visibility=public
-        @brief=The alternative name, accepted by parsing only (a double quote for inches).
+        @brief=The alternative names, accepted by parsing only (a double quote for inches; C# UnitAttribute.AlternativeNames).
         @declaration
             @language=rust
             @prefix=pub
-            @name=alternative_name
-            @return=Option<&amp;'static str>
+            @name=alternative_names
+            @return=&amp;'static [&amp;'static str]
         @end
     @end
 
@@ -303,6 +319,22 @@
             @prefix=pub
             @name=conversion
             @return=[clink=rust.Conversion]Conversion[/clink]
+        @end
+    @end
+
+    @member
+        @type=method
+        @name=names
+        @key=names
+        @scope=instance
+        @visibility=public
+        @brief=The primary name followed by the alternative names: every name parsing accepts.
+        @declaration
+            @language=rust
+            @prefix=pub
+            @name=names
+            @params=&amp;self
+            @return=impl Iterator<Item = &amp;'static str>
         @end
     @end
 @end
@@ -508,14 +540,15 @@
             (attributes and doc comments of the enum)
             [vis] enum Name {
                 (attributes and doc comments of the variant)
-                Variant: "name" [| "alternative name"], default_accuracy => first_step [, second_step];
+                Variant: "name" [| "alternative name" ...], default_accuracy => first_step [, second_step];
                 ...
             }
         }
         ```
 
         * `"name"`: the primary name (a string literal), used to write and to parse; the
-          optional `| "alternative"` is accepted by parsing only.
+          optional `| "alternative"` (any number of them, e.g. `"w" | "W"`) are accepted by
+          parsing only.
         * `default_accuracy`: an integer literal, the digits of `Format::DefaultAccuracy`.
         * A step is a [clink=rust.ConversionOp]ConversionOp[/clink] variant without the enum name:
           `Base`, `Add(f)`, `Subtract(f)`, `SubtractFromFactor(f)`, `Multiply(f)`, `Divide(f)`,

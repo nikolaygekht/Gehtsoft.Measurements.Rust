@@ -18,9 +18,10 @@ use crate::error::Error;
 use crate::measurement::Measurement;
 use crate::unit::Unit;
 use crate::units::{
-    AccelerationUnit, AngularUnit, AreaUnit, DensityUnit, DistanceUnit, EnergyUnit, ForceUnit,
-    GasConsumptionUnit, PowerUnit, PressureUnit, RotationalSpeedUnit, SolidAngularUnit,
-    TemperatureUnit, TimeUnit, TorqueUnit, VelocityUnit, VolumeUnit, WeightUnit,
+    AccelerationUnit, AngularUnit, AreaDensityUnit, AreaUnit, DensityUnit, DistanceUnit,
+    EnergyUnit, ForceUnit, GasConsumptionUnit, MomentumUnit, PowerUnit, PressureUnit,
+    RotationalSpeedUnit, SolidAngularUnit, TemperatureUnit, TimeUnit, TorqueUnit, VelocityUnit,
+    VolumeUnit, WeightUnit,
 };
 
 impl<U: Unit> Serialize for Measurement<U> {
@@ -156,11 +157,13 @@ unit_serde!(
     AccelerationUnit,
     AngularUnit,
     AreaUnit,
+    AreaDensityUnit,
     DensityUnit,
     DistanceUnit,
     EnergyUnit,
     ForceUnit,
     GasConsumptionUnit,
+    MomentumUnit,
     PowerUnit,
     PressureUnit,
     RotationalSpeedUnit,

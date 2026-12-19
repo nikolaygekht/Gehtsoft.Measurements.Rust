@@ -9,8 +9,12 @@
 //! - Functions that combine kinds (C# overloads get distinct names): [`velocity`],
 //!   [`velocity_from_acceleration`], [`acceleration`], [`travel_time`], [`distance_traveled`],
 //!   [`distance_traveled_with_acceleration`], [`kinetic_energy`], [`rectangle_area`],
-//!   [`rectangular_prism_volume`], [`pressure`], [`power`], [`force`], [`density`], [`weight`].
-//!   Durations are `Measurement<TimeUnit>` instead of the C# `TimeSpan` (no 100 ns ticks).
+//!   [`rectangular_prism_volume`], [`pressure`], [`power`], [`force`], [`density`], [`weight`],
+//!   [`area_density`], [`weight_from_area_density`], [`sectional_density`], [`momentum`],
+//!   [`impulse`], [`velocity_from_momentum`].
+//!   Durations are `Measurement<TimeUnit>` instead of the C# `TimeSpan` (no 100 ns ticks), so the
+//!   C# `TimeSpan` ↔ `Measurement<TimeUnit>` conversions (`ToMeasurement`, `ToTimeSpan`) have no
+//!   counterpart here.
 //! - Aggregation: `Sum` is implemented for measurements (`iter.sum::<Distance>()`), and
 //!   [`AverageExt::average`] averages an iterator. Both accumulate in the unit of the first
 //!   element, as C# does.
@@ -24,9 +28,9 @@ use crate::error::Error;
 use crate::measurement::Measurement;
 use crate::unit::Unit;
 use crate::units::{
-    AccelerationUnit, AngularUnit, AreaUnit, DensityUnit, DistanceUnit, EnergyUnit, ForceUnit,
-    PowerUnit, PressureUnit, RotationalSpeedUnit, TimeUnit, TorqueUnit, VelocityUnit, VolumeUnit,
-    WeightUnit,
+    AccelerationUnit, AngularUnit, AreaDensityUnit, AreaUnit, DensityUnit, DistanceUnit,
+    EnergyUnit, ForceUnit, MomentumUnit, PowerUnit, PressureUnit, RotationalSpeedUnit, TimeUnit,
+    TorqueUnit, VelocityUnit, VolumeUnit, WeightUnit,
 };
 
 impl Measurement<AngularUnit> {
@@ -363,6 +367,84 @@ pub fn weight(
         density.value_in(DensityUnit::KilogramPerCubicMeter)
             * volume.value_in(VolumeUnit::CubicMeter),
         WeightUnit::Kilogram,
+    )
+}
+
+/// The area density of a mass spread over an area, in kilograms per square meter (C#
+/// `MeasurementMath.AreaDensity`).
+pub fn area_density(
+    weight: Measurement<WeightUnit>,
+    area: Measurement<AreaUnit>,
+) -> Measurement<AreaDensityUnit> {
+    Measurement::new(
+        weight.value_in(WeightUnit::Kilogram) / area.value_in(AreaUnit::SquareMeter),
+        AreaDensityUnit::KilogramPerSquareMeter,
+    )
+}
+
+/// The mass of an area of a material of an area density, in kilograms (C#
+/// `MeasurementMath.Weight(areaDensity, area)`).
+pub fn weight_from_area_density(
+    area_density: Measurement<AreaDensityUnit>,
+    area: Measurement<AreaUnit>,
+) -> Measurement<WeightUnit> {
+    Measurement::new(
+        area_density.value_in(AreaDensityUnit::KilogramPerSquareMeter)
+            * area.value_in(AreaUnit::SquareMeter),
+        WeightUnit::Kilogram,
+    )
+}
+
+/// The sectional density of a projectile, in pounds per square inch (C#
+/// `MeasurementMath.SectionalDensity`).
+///
+/// The weight divided by the square of the diameter, without the factor π/4 a cross-section
+/// area would have: the ballistic convention, the one the ballistic coefficients of the standard
+/// drag tables are based on.
+pub fn sectional_density(
+    weight: Measurement<WeightUnit>,
+    diameter: Measurement<DistanceUnit>,
+) -> Measurement<AreaDensityUnit> {
+    let d = diameter.value_in(DistanceUnit::Inch);
+    Measurement::new(
+        weight.value_in(WeightUnit::Pound) / (d * d),
+        AreaDensityUnit::PoundPerSquareInch,
+    )
+}
+
+/// The momentum of a mass moving at a velocity, in newton-seconds (C#
+/// `MeasurementMath.Momentum`).
+pub fn momentum(
+    weight: Measurement<WeightUnit>,
+    velocity: Measurement<VelocityUnit>,
+) -> Measurement<MomentumUnit> {
+    Measurement::new(
+        weight.value_in(WeightUnit::Kilogram) * velocity.value_in(VelocityUnit::MetersPerSecond),
+        MomentumUnit::NewtonSecond,
+    )
+}
+
+/// The impulse of a constant force acting for a time, in newton-seconds (C#
+/// `MeasurementMath.Impulse`).
+pub fn impulse(
+    force: Measurement<ForceUnit>,
+    time: Measurement<TimeUnit>,
+) -> Measurement<MomentumUnit> {
+    Measurement::new(
+        force.value_in(ForceUnit::Newton) * time.value_in(TimeUnit::Second),
+        MomentumUnit::NewtonSecond,
+    )
+}
+
+/// The velocity of a mass that has a momentum, in m/s (C# `MeasurementMath.Velocity(momentum,
+/// weight)`).
+pub fn velocity_from_momentum(
+    momentum: Measurement<MomentumUnit>,
+    weight: Measurement<WeightUnit>,
+) -> Measurement<VelocityUnit> {
+    Measurement::new(
+        momentum.value_in(MomentumUnit::NewtonSecond) / weight.value_in(WeightUnit::Kilogram),
+        VelocityUnit::MetersPerSecond,
     )
 }
 

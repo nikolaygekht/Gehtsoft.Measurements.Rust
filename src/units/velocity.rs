@@ -19,5 +19,11 @@ crate::define_units! {
         CentimetersPerSecond: "cm/s", 1 => Multiply(0.01);
         /// Feet per minute.
         FeetPerMinute: "ft/min", 1 => Multiply(0.3048 / 60.0);
+        /// Kilometers per second.
+        KilometersPerSecond: "km/s", 3 => Multiply(1000.0);
+        /// Meters per minute.
+        MetersPerMinute: "m/min", 1 => Divide(60.0);
+        /// Millimeters per second.
+        MillimetersPerSecond: "mm/s", 1 => Divide(1000.0);
     }
 }

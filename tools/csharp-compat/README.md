@@ -39,6 +39,7 @@ bit for bit (fixed seed, so the output does not change between runs; columns des
 When a unit kind is added to the crate, add it to the `Gen`/`Check` dispatch in
 `cs/Program.cs` and to the dispatch in `rs/src/main.rs`.
 
-Last run 2026-12-14 (all 17 kinds, 155 units × 7000 values = 1 085 000 lines, 18 formats):
+Last run 2026-12-19 against C# 1.1.19 (all 20 kinds, 201 units × 7000 values = 1 407 000 lines,
+18 formats):
 no format differences, every C# string read by Rust (the four round-trip formats bit-exact),
 every Rust `NF` string read by C# bit-exact.

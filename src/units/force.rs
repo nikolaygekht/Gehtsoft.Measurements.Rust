@@ -13,5 +13,9 @@ crate::define_units! {
         PoundForce: "lbf", 3 => Multiply(4.448222);
         /// Poundal.
         Poundal: "pdl", 3 => Multiply(0.138255);
+        /// Kilonewton.
+        Kilonewton: "kN", 3 => Multiply(1000.0);
+        /// Ounce-force (1/16 of a pound-force).
+        OunceForce: "ozf", 3 => Multiply(4.448222 / 16.0);
     }
 }
